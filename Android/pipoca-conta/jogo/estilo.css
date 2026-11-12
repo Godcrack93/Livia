@@ -41,6 +41,12 @@ button { font: inherit; color: inherit; }
 #jogo { position: fixed; inset: 0; overflow: hidden; background: var(--ceu); touch-action: none; }
 #palco { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
 
+/* ---------- logo do estúdio ao abrir (index.html; o app.js põe .saindo e depois tira) ---------- */
+#lilumi { position: fixed; inset: 0; z-index: 2000; background: var(--ceu); display: grid; place-items: center; transition: opacity .35s ease; }
+#lilumi svg { height: min(58vh, 58vw); width: auto; display: block; animation: lilumiEntra .3s ease-out both; }
+#lilumi.saindo { opacity: 0; pointer-events: none; }
+@keyframes lilumiEntra { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
 /* ---------- telas ---------- */
 .tela { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; }
 .tela.entrando { animation: telaEntra .32s ease-out both; }

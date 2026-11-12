@@ -30,6 +30,20 @@
     return m ? Number(m[1]) : 0;
   }
 
+  /* Logo da Lilumi Estúdio ao abrir (o desenho fica no index.html, por cima de tudo). Fica na tela até LOGO_MS depois
+     do começo do carregamento (o tempo de carregar já conta) e some em LOGO_SAIDA_MS; a primeira tela só abre quando
+     ele começa a sumir, para a criança ver a abertura desde o começo. */
+  const LOGO_MS = 1300, LOGO_SAIDA_MS = 350;
+  function depoisDoLogo(fn, pular) {
+    const el = document.getElementById('lilumi');
+    if (!el || pular) { if (el) el.remove(); fn(); return; }
+    setTimeout(() => {
+      fn();
+      el.classList.add('saindo');
+      setTimeout(() => el.remove(), LOGO_SAIDA_MS + 60);
+    }, Math.max(300, LOGO_MS - performance.now()));
+  }
+
   function iniciar() {
     const app = PC.nativo.disponivel() && h.get('ponte') !== 'falsa';
     PC.modoApp = app;                 // true só dentro do app Android de verdade
@@ -85,6 +99,7 @@
     document.getElementById('jogo').appendChild(gire);
 
     // primeira tela
+    const abrirPrimeiraTela = () => {
     if (!app && h.get('atividade')) {
       let params = {};
       try { params = JSON.parse(h.get('params') || '{}'); } catch (e) { console.error('params inválidos na URL', e); }
@@ -100,8 +115,13 @@
     if (!app) instalarDebug();
     PC.pronto = true;
     PC.emitir('pronto');
+    };
     // avisa o Android que o jogo está ouvindo (ele responde com 'estado': voz, assinatura e insets)
-    PC.nativo.enviar('pronto', { versao: PC.versao });
+    const avisarAndroid = () => PC.nativo.enviar('pronto', { versao: PC.versao });
+    // nos testes pela URL (rapido, atividade, estacao, tela) o logo do estúdio não aparece
+    const semLogo = !app && !!(PC.config.rapido || h.get('atividade') || h.get('estacao') || h.get('tela'));
+    if (semLogo) { depoisDoLogo(abrirPrimeiraTela, true); avisarAndroid(); }
+    else { avisarAndroid(); depoisDoLogo(abrirPrimeiraTela, false); }
   }
 
   // ---------------------------------------------------------------- ajudas para testes (só no navegador)
