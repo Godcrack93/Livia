@@ -685,6 +685,8 @@
           v => { aj.vozDevagar = v; salvarAjustes(); exemploVoz(); }, 'devagar'));
         s.append(interruptor('Efeitos sonoros', 'Sons de encaixe, cliques e festas. A voz da Pipoca continua.', aj.som !== false,
           v => { aj.som = v; salvarAjustes(); if (v && PC.som) { PC.som.iniciar(); PC.som.encaixar(); } }, 'efeitos'));
+        s.append(interruptor('Música', 'Uma musiquinha baixinha de fundo. Ela abaixa quando a Pipoca fala.', aj.musica !== false,
+          v => { aj.musica = v; salvarAjustes(); }, 'musica'));
         s.append(U.el('div', { class: 'pc-pais-botoes', style: 'margin-top:14px' }, botao('Ouvir a Pipoca', exemploVoz, { teste: 'ouvir-voz', icone: 'falar' })));
         s.append(U.el('p', { class: 'pc-pais-nota', text: 'A voz não pode ser desligada: é ela que explica as brincadeiras para quem ainda não lê.' }));
         return s;

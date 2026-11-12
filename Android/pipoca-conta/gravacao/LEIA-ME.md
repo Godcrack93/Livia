@@ -59,6 +59,23 @@ pode descrever a voz, por exemplo `[soft, slow voice]`. A tag não aparece nem �
 
 Para ver no navegador quais falas ainda saem pela voz do aparelho, abra o jogo e veja `PC.debug.semGravacao` no console.
 
+## Música de fundo (Eleven Music)
+
+A música do jogo também vem do ElevenLabs, mas de outro jeito: ele **não lê partitura**. A gente descreve a música em
+texto, seção por seção, em `musica-plano.json`, e ele compõe. Cada geração sai com uma melodia diferente.
+
+1. Crie uma chave com a permissão **Music** e salve em `gravacao/chave-elevenlabs-musica.txt` (nunca vai para o git).
+2. `GERAR-MUSICA.bat --conferir` só confere o plano e mostra a duração, sem gastar nada.
+3. `GERAR-MUSICA.bat` gera **uma** versão e salva em `gravacao/musica/baiaozinho-N.mp3` (não apaga as anteriores).
+   Cada rodada gasta os créditos de uma música inteira.
+4. Gostou de uma? Copie para `jogo/musica/baiaozinho.mp3` e gere o APK de novo.
+
+A música que está no jogo é a `baiaozinho-1.mp3`, gerada em novembro de 2026.
+
+Os termos de música do ElevenLabs são separados dos de voz: os planos comuns não cobrem "jogos de estúdio", mas cobrem
+jogos independentes (receita do jogo abaixo de US$ 500 mil e do desenvolvedor abaixo de US$ 1 milhão por ano). Confira
+os termos atuais em elevenlabs.io/music-terms antes de publicar.
+
 ## Licença
 
 Só os áudios gerados num **plano pago** do ElevenLabs podem ser usados comercialmente. Gere tudo no mês em que a

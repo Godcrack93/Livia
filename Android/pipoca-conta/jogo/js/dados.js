@@ -8,6 +8,7 @@
   const CHAVE = 'pipoca-aprende:v1';
   const AJUSTES_PADRAO = () => ({
     som: true,               // efeitos sonoros
+    musica: true,            // música de fundo
     voz: true,               // só para testes; os pais ajustam volume e velocidade, não desligam a voz
     vozVolume: 1,            // 0.4 a 1
     vozDevagar: false,       // fala mais devagar
@@ -47,6 +48,7 @@
   }
   function aplicarAjustes() {
     if (PC.som) PC.som.ligado = d.ajustes.som !== false;
+    if (PC.musica) PC.musica.ligada = d.ajustes.musica !== false;
     if (PC.voz) PC.voz.ligada = d.ajustes.voz !== false;
   }
   const total = () => (PC.fases && PC.fases.length) || 60;

@@ -1,0 +1,63 @@
+{
+  "nome": "baiaozinho",
+  "modelo": "music_v2_5",
+  "formato": "mp3_44100_128",
+  "plano": {
+    "chunks": [
+      {
+        "text": "[Intro]\n{a triangle and a soft zabumba drum start a gentle baião groove, then the accordion plays a short pickup}",
+        "duration_ms": 8000,
+        "positive_styles": [
+          "baião", "forró pé-de-serra", "Brazilian northeastern folk", "children's music", "instrumental",
+          "accordion", "zabumba drum", "triangle", "marimba", "playful", "cheerful", "bouncy",
+          "112 bpm", "G major", "acoustic instruments", "warm", "light arrangement", "soft dynamics",
+          "good production quality"
+        ],
+        "negative_styles": ["vocals", "singing", "lyrics", "electric guitar", "heavy drums", "synthesizer", "distortion", "dark", "sad", "aggressive"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Theme A]\n{a marimba plays a simple, catchy, bouncy melody a small child could hum; the accordion accompanies softly}",
+        "duration_ms": 24000,
+        "positive_styles": ["baião", "children's music", "instrumental", "marimba melody", "accordion", "zabumba drum", "triangle", "playful", "cheerful", "simple catchy melody", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "electric guitar", "synthesizer", "heavy drums"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Theme B]\n{a wooden pífano flute answers with a new, lighter melody; the marimba rests}",
+        "duration_ms": 24000,
+        "positive_styles": ["baião", "children's music", "instrumental", "pífano wooden flute melody", "accordion", "zabumba drum", "triangle", "light", "sunny", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "electric guitar", "synthesizer", "heavy drums"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Theme A]\n{the first melody returns, now played by the accordion with the marimba doubling it}",
+        "duration_ms": 20000,
+        "positive_styles": ["baião", "children's music", "instrumental", "accordion melody", "marimba", "zabumba drum", "triangle", "playful", "cheerful", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "electric guitar", "synthesizer", "heavy drums"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Bridge]\n{quieter: only a plucked nylon guitar and a soft shaker, a playful call and response, like tiptoeing}",
+        "duration_ms": 20000,
+        "positive_styles": ["Brazilian folk", "children's music", "instrumental", "plucked nylon guitar", "soft shaker", "quiet", "tiptoeing", "playful", "sparse", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "electric guitar", "synthesizer", "heavy drums"],
+        "context_adherence": "medium"
+      },
+      {
+        "text": "[Theme A]\n{the full band comes back joyfully with the first melody on marimba and flute together, with light handclaps}",
+        "duration_ms": 24000,
+        "positive_styles": ["baião", "children's music", "instrumental", "marimba melody", "pífano wooden flute", "accordion", "zabumba drum", "triangle", "handclaps", "joyful", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "electric guitar", "synthesizer", "heavy drums"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Outro]\n{the melody winds down and ends on one soft final chord with a last triangle ting}",
+        "duration_ms": 10000,
+        "positive_styles": ["baião", "children's music", "instrumental", "accordion", "marimba", "triangle", "gentle ending", "final chord", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "electric guitar", "synthesizer", "fade out"],
+        "context_adherence": "high"
+      }
+    ]
+  }
+}

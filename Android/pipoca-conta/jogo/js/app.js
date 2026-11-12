@@ -46,14 +46,17 @@
     PC.assinatura.iniciar();
 
     // o som só pode começar depois de um toque
-    window.addEventListener('pointerdown', () => PC.som.iniciar(), { capture: true });
+    window.addEventListener('pointerdown', () => { PC.som.iniciar(); PC.musica.iniciar(); }, { capture: true });
 
     // app em segundo plano: cala a voz e pausa o som
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { PC.voz.parar(); PC.som.pausar(); } else PC.som.retomar();
+      if (document.hidden) { PC.voz.parar(); PC.som.pausar(); PC.musica.pausar(); } else { PC.som.retomar(); PC.musica.retomar(); }
     });
-    PC.on('nativo:retomar', () => PC.som.retomar());
-    PC.on('nativo:pausa', () => { PC.voz.parar(); PC.som.pausar(); });
+    PC.on('nativo:retomar', () => { PC.som.retomar(); PC.musica.retomar(); });
+    PC.on('nativo:pausa', () => { PC.voz.parar(); PC.som.pausar(); PC.musica.pausar(); });
+
+    // a música de fundo toca normal, baixinho ou não toca, conforme a tela
+    PC.on('tela:mudou', d => PC.musica.tela(d.id));
 
     // o Android só intercepta o voltar quando há para onde voltar (na abertura, o sistema cuida)
     PC.on('tela:mudou', d => PC.nativo.enviar('podeVoltar', { valor: d.id !== 'abertura' }));

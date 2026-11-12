@@ -25,3 +25,7 @@ ferramentas/saida/
 
 # Chave do ElevenLabs (cada um usa a sua; nunca vai para o git)
 gravacao/chave-elevenlabs.txt
+gravacao/chave-elevenlabs-musica.txt
+
+# Rascunhos de música gerados no ElevenLabs (a aprovada fica em jogo/musica/)
+gravacao/musica/
