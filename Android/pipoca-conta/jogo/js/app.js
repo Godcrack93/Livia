@@ -30,18 +30,28 @@
     return m ? Number(m[1]) : 0;
   }
 
-  /* Logo da Lilumi Estúdio ao abrir (o desenho fica no index.html, por cima de tudo). Fica na tela até LOGO_MS depois
-     do começo do carregamento (o tempo de carregar já conta) e some em LOGO_SAIDA_MS; a primeira tela só abre quando
-     ele começa a sumir, para a criança ver a abertura desde o começo. */
-  const LOGO_MS = 1300, LOGO_SAIDA_MS = 350;
+  /* Logo da Lilumi Estúdio ao abrir (o desenho fica no index.html, por cima de tudo; a entrada é do estilo.css:
+     0,5 s só de céu e 0,4 s de fade-in). Aos LOGO_MS contados do começo dessa entrada (o tempo de carregar já conta;
+     dá uns 0,9 s de logo inteiro) o logo some em LOGO_SAIDA_MS (fade-out); aí a primeira tela abre e o céu por cima
+     some em LOGO_FUNDO_MS, para a criança ver a abertura desde o começo. */
+  const LOGO_MS = 1800, LOGO_SAIDA_MS = 400, LOGO_FUNDO_MS = 250;
   function depoisDoLogo(fn, pular) {
     const el = document.getElementById('lilumi');
     if (!el || pular) { if (el) el.remove(); fn(); return; }
+    // quanto da entrada já passou: o relógio da própria animação (se não der, o tempo desde o carregamento)
+    let passou = performance.now();
+    try {
+      const anim = el.querySelector('svg').getAnimations()[0];
+      if (anim && anim.currentTime != null) passou = Number(anim.currentTime);
+    } catch (e) { /* WebView sem getAnimations: fica o tempo desde o carregamento */ }
     setTimeout(() => {
-      fn();
       el.classList.add('saindo');
-      setTimeout(() => el.remove(), LOGO_SAIDA_MS + 60);
-    }, Math.max(300, LOGO_MS - performance.now()));
+      setTimeout(() => {
+        fn();
+        el.classList.add('fim');
+        setTimeout(() => el.remove(), LOGO_FUNDO_MS + 60);
+      }, LOGO_SAIDA_MS);
+    }, Math.max(0, LOGO_MS - passou));
   }
 
   function iniciar() {

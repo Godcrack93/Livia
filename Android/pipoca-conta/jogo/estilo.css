@@ -41,11 +41,15 @@ button { font: inherit; color: inherit; }
 #jogo { position: fixed; inset: 0; overflow: hidden; background: var(--ceu); touch-action: none; }
 #palco { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
 
-/* ---------- logo do estúdio ao abrir (index.html; o app.js põe .saindo e depois tira) ---------- */
-#lilumi { position: fixed; inset: 0; z-index: 2000; background: var(--ceu); display: grid; place-items: center; transition: opacity .35s ease; }
-#lilumi svg { height: min(58vh, 58vw); width: auto; display: block; animation: lilumiEntra .3s ease-out both; }
-#lilumi.saindo { opacity: 0; pointer-events: none; }
-@keyframes lilumiEntra { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+/* ---------- logo do estúdio ao abrir (index.html; os tempos de saída ficam no app.js) ----------
+   0,5 s só de céu, o logo surge em 0,4 s (fade-in); o app.js põe .saindo (o logo some em 0,4 s) e depois .fim
+   (o céu some em 0,25 s e mostra a abertura). */
+#lilumi { position: fixed; inset: 0; z-index: 2000; background: var(--ceu); display: grid; place-items: center; transition: opacity .25s ease; }
+#lilumi svg { height: min(58vh, 58vw); width: auto; display: block; animation: lilumiEntra .4s ease-out .5s both; }
+#lilumi.saindo svg { animation: lilumiSai .4s ease-in both; }
+#lilumi.fim { opacity: 0; pointer-events: none; }
+@keyframes lilumiEntra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lilumiSai { from { opacity: 1; } to { opacity: 0; } }
 
 /* ---------- telas ---------- */
 .tela { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; }

@@ -47,7 +47,7 @@ abertura ──Jogar──> mapa ──estação──> atividade (──> Parab
 limite diário atingido ──> descanso (só um adulto libera, pelo portão)
 ```
 
-1. **Abertura**: antes dela, o logo da Lilumi Estúdio aparece sozinho sobre o céu por cerca de 1,3 s contados do começo do carregamento e some em 0,35 s (o desenho fica no `index.html`, os tempos em `js/app.js`; não aparece nos testes pela URL). Depois: logo, Pipoca acenando (tocar nela: ela se apresenta), botão grande **Jogar** (ícone play), cadeado pequeno dos adultos no canto. Se a voz do aparelho não estiver disponível, um aviso pequeno para o adulto ("Toque no cadeado: falta a voz em português").
+1. **Abertura**: antes dela, a tela fica 0,5 s só com o céu, o logo da Lilumi Estúdio surge em 0,4 s (fade-in), fica cerca de 1 s e some em 0,4 s (fade-out), tudo em uns 2,5 s contados do começo do carregamento (o desenho fica no `index.html`, a entrada no `estilo.css` e os tempos de saída em `js/app.js`; não aparece nos testes pela URL). Depois: logo, Pipoca acenando (tocar nela: ela se apresenta), botão grande **Jogar** (ícone play), cadeado pequeno dos adultos no canto. Se a voz do aparelho não estiver disponível, um aviso pequeno para o adulto ("Toque no cadeado: falta a voz em português").
 2. **Mapa (trilha)**: caminho que rola para os lados com o dedo (com inércia), atravessando Prado, Lagoa e Floresta. Ao abrir, rola sozinho até a estação atual, com a Pipoca em cima dela, apontando. Estados de estação:
    - **concluída**: colorida, com estrelinha e, ao lado, o bichinho da figurinha ganha ("o mundo cresce");
    - **atual (disponível)**: colorida e pulsando (a única que pulsa);
