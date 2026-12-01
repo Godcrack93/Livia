@@ -1,4 +1,4 @@
-/* Pipoca Aprende — figurinhas fig31–fig40 (Prado, estações de letras).
+/* Mundo da Pipoca — figurinhas fig31–fig40 (Prado, estações de letras).
    Mesmo estilo das fig01–fig30 (js/figurinhas.js): chibi, contorno #3A2A5A, cores chapadas, brilhos brancos.
    Cada função devolve o miolo SVG no quadro 200×200 (a borda branca do adesivo é posta pelo figurinhas.js).
    Posição no álbum: as que voam (bem-te-vi, carcará, papagaio, vaga-lume) no céu; sabiá e flor-de-maracujá no meio;

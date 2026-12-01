@@ -1,6 +1,6 @@
-/* Pipoca Aprende — telas dos adultos (PROJETO.md 4, itens 7, 8 e 10):
+/* Mundo da Pipoca — telas dos adultos (PROJETO.md 4, itens 7, 8 e 10):
      "pais"        área dos pais (aberta depois do portão): assinatura, voz e sons, supervisão (tempo de uso, limite
-                   diário, esconder ofertas), progresso por estação (e zerar, com confirmação dupla), privacidade,
+                   diário, esconder ofertas), a história até aqui (e zerar, com confirmação dupla), privacidade,
                    créditos e licenças, versão.
      "assinatura"  paywall, aberto só pela área dos pais: preço e condições sempre vindos do Google Play.
      "descanso"    limite diário atingido: a Pipoca boceja e se despede; só um adulto (portão) libera mais tempo hoje.
@@ -50,10 +50,6 @@
       background: linear-gradient(180deg, #EFEAF8, rgba(239, 234, 248, 0)); }
 
     /* ---------- faixa "falta a voz" (no alto da lista) ---------- */
-    .pc-pais-faixa-voz { display: flex; align-items: center; gap: 28px; margin: 0 0 26px; padding: 22px 26px 22px 32px; border-radius: 32px;
-      background: #FFF1CC; border: 4px solid #E5B23A; }
-    .pc-pais-faixa-voz > p { flex: 1; margin: 0; font: 600 36px/1.3 var(--fonte); color: #5A4300; }
-    .pc-pais-faixa-voz > .pc-pais-botao { flex: none; }
 
     /* ---------- índice ---------- */
     .pc-pais-indice { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 26px; }
@@ -232,40 +228,21 @@
     return h + ' h' + (m ? ' ' + m + ' min' : '');
   }
 
-  /** Nome da brincadeira de uma estação, para os adultos. */
-  function nomeEstacao(f) {
-    const p = f.params || {};
-    switch (f.atividade) {
-      case 'torre': return p.modo === 'comparar' ? 'Torre: comparar' : (p.dezenaPronta ? 'Torre: dezena e unidades' : 'Torre de cubinhos');
-      case 'pintinhos': return 'Pintinhos: ' + ({ olhadinha: 'olhadinha', comparar: 'comparar' }[p.modo] || 'contar');
-      case 'tracar': return Array.isArray(p.digitos) ? 'Traçar ' + p.digitos.join(', ').replace(/, (\d+)$/, ' e $1') : 'Traçar números';
-      case 'juntar': return p.alvoMin === 10 && p.alvoMax === 10 ? 'Juntar: amigos do 10' : 'Juntar (soma)';
-      case 'separar': return p.dezena ? 'Separar: com dezena' : 'Separar (subtração)';
-      case 'feirinha': return p.modo === 'troco' ? 'Feirinha: troco' : 'Feirinha: comprar';
-      case 'sapinho':
-        if (p.passo === -1) return 'Sapinho: para trás';
-        if (p.passo === 2) return 'Sapinho: de 2 em 2';
-        if (p.passo === 10) return 'Sapinho: de 10 em 10';
-        return 'Sapinho: sequência';
-      default: { const d = PC.atividades.obter(f.atividade); return (d && d.titulo) || f.atividade; }
-    }
-  }
-
   /** Resumo do estado da assinatura para a área dos pais. */
   function resumoAssinatura(e) {
     if (e.ativa) {
       if (e.origem === 'revisao') return { classe: 'ativa', titulo: 'Acesso de revisão ativo', texto: 'Tudo liberado pelo código de acesso.' };
-      if (e.origem === 'simulada') return { classe: 'ativa', titulo: 'Assinatura ativa (simulada)', texto: 'Simulação do navegador: todas as estações estão liberadas.' };
-      return { classe: 'ativa', titulo: 'Assinatura ativa', texto: 'As 60 estações estão liberadas, com as figurinhas que elas dão para a Casa da Pipoca.' };
+      if (e.origem === 'simulada') return { classe: 'ativa', titulo: 'Assinatura ativa (simulada)', texto: 'Simulação do navegador: a história inteira está liberada.' };
+      return { classe: 'ativa', titulo: 'Assinatura ativa', texto: 'A história inteira está liberada: a semana na escola, os passeios e as novidades para a casa.' };
     }
     if (e.carregando) return { classe: 'carregando', titulo: 'Consultando o Google Play…', texto: '' };
     if (e.pendente) return { classe: 'pendente', titulo: 'Compra aguardando pagamento ou aprovação', texto: 'Quando o Google Play confirmar, tudo é liberado sozinho.' };
     if (e.indisponivel) {
       return { classe: 'indisponivel', titulo: 'O Google Play não está disponível neste aparelho',
-        texto: 'Isso acontece, por exemplo, quando o modo infantil do fabricante bloqueia a loja. As estações 1 a 4 continuam grátis.' };
+        texto: 'Isso acontece, por exemplo, quando o modo infantil do fabricante bloqueia a loja. A casa e o primeiro dia de escola continuam grátis.' };
     }
     return { classe: 'inativa', titulo: 'Sem assinatura',
-      texto: 'Grátis: estações 1 a 4 e a Casa da Pipoca. A assinatura libera as estações 5 a 60 e as figurinhas que elas dão para a casa.' };
+      texto: 'Grátis: a casa da Pipoca e o primeiro dia de escola (a segunda-feira). A assinatura libera o resto da história: a semana na escola, os passeios e as novidades para a casa.' };
   }
 
   /**
@@ -456,7 +433,7 @@
     function acionar(b, ev) {
       if (!b || !b.isConnected || b.disabled) return;
       const agora = performance.now();                  // como no PC.aoTocar: toque duplo aciona uma vez só
-      if (agora - (ultimoAcionado.get(b) || -1e9) < 400) return;
+      if (!b.__semEspera && agora - (ultimoAcionado.get(b) || -1e9) < 400) return;
       ultimoAcionado.set(b, agora);
       if (PC.som) PC.som.clique();
       try { acoes.get(b)(ev); } catch (e) { console.error(e); }
@@ -547,7 +524,7 @@
     voltarPara: 'abertura',
     criar(raiz, params) {
       params = params || {};
-      let destruida = false, modal = null, esperouVoz = false;
+      let destruida = false, modal = null;
       const aj = PC.dados.ajustes;
 
       raiz.appendChild(fundo());
@@ -652,31 +629,8 @@
         return [0.4, 0.6, 0.8, 1].reduce((m, x) => (Math.abs(x - v) < Math.abs(m - v) ? x : m), 1);
       }
       function exemploVoz() { PC.voz.falar('Oi! Eu sou a Pipoca. Vamos contar até três?'); }
-      function instalarVoz() {
-        if (!podeAbrirFora('voz')) return;
-        if (PC.nativo.enviar('abrirAjustesVoz')) aviso('Abrindo os ajustes de voz do aparelho…');
-        else aviso('No celular, este botão abre a instalação da voz em português.');
-      }
-      // a voz do aparelho ainda pode estar ligando; se demorar demais (8 s), conta como faltando
-      const vozIniciando = () => !PC.voz.disponivel() && PC.voz.motivo() === 'iniciando' && !esperouVoz;
-      const vozFaltando = () => !PC.voz.disponivel() && !vozIniciando();
-      const TEXTO_SEM_VOZ = 'Falta a voz em português do Brasil neste aparelho. Sem ela, a Pipoca não consegue falar as instruções.';
-      /** Faixa no alto da lista quando falta a voz (a abertura manda o adulto para cá: "toque no cadeado"). */
-      function construirFaixaVoz() {
-        const s = U.el('div', { class: 'pc-pais-faixa-voz', 'data-secao': 'faixa-voz', role: 'note' });
-        if (!vozFaltando()) { s.hidden = true; return s; }
-        s.append(U.el('p', { text: TEXTO_SEM_VOZ }),
-          botao('Instalar voz em português', instalarVoz, { tipo: 'principal', teste: 'instalar-voz', icone: 'falar' }));
-        return s;
-      }
       function construirVoz() {
         const s = cartao('voz', 'Voz e sons');
-        if (vozIniciando()) s.append(U.el('p', { class: 'pc-pais-aviso info', text: 'Preparando a voz do aparelho…' }));
-        else if (vozFaltando()) {
-          s.append(U.el('p', { class: 'pc-pais-aviso', text: TEXTO_SEM_VOZ }));
-          s.append(U.el('div', { class: 'pc-pais-botoes', style: 'margin:0 0 10px' },
-            botao('Instalar voz em português', instalarVoz, { tipo: 'principal', teste: 'instalar-voz-2', icone: 'falar' })));
-        }
         s.append(U.el('p', { class: 'pc-pais-rotulo', text: 'Volume da voz da Pipoca' }));
         s.append(segmentado([40, 60, 80, 100].map(v => ({ valor: v / 100, texto: v + '%', teste: 'volume-' + v })), volumeAtual(),
           v => { aj.vozVolume = v; salvarAjustes(); exemploVoz(); }));
@@ -688,7 +642,9 @@
         s.append(interruptor('Música', 'Uma musiquinha baixinha de fundo. Ela abaixa quando a Pipoca fala.', aj.musica !== false,
           v => { aj.musica = v; salvarAjustes(); }, 'musica'));
         s.append(U.el('div', { class: 'pc-pais-botoes', style: 'margin-top:14px' }, botao('Ouvir a Pipoca', exemploVoz, { teste: 'ouvir-voz', icone: 'falar' })));
-        s.append(U.el('p', { class: 'pc-pais-nota', text: 'A voz não pode ser desligada: é ela que explica as brincadeiras para quem ainda não lê.' }));
+        s.append(interruptor('Voz da Pipoca', 'É ela que explica as brincadeiras para quem ainda não lê. Desligada, só fica o texto no balão.',
+          aj.voz !== false, v => { aj.voz = v; salvarAjustes(); }, 'voz-pipoca'));
+        s.append(U.el('p', { class: 'pc-pais-nota', text: 'Música e voz também ficam na engrenagem, em todas as telas. Lá, desligar a voz pede a conta dos adultos.' }));
         return s;
       }
 
@@ -718,40 +674,20 @@
         return s;
       }
 
-      // ------------------------------------------------ progresso por estação
+      // ------------------------------------------------ a história até aqui
+      const DIAS_ESCOLA = [['segunda', 'Segunda'], ['terca', 'Terça'], ['quarta', 'Quarta'], ['quinta', 'Quinta'], ['sexta', 'Sexta']];
       function construirProgresso() {
-        const s = cartao('progresso', 'Progresso');
-        const fases = PC.fases || [];
-        const total = fases.length || 30;
+        const s = cartao('progresso', 'A história até aqui');
+        const aula = PC.dados.extra('escolaAula') || {}, feitos = aula.feitos || {};
+        const nFeitos = DIAS_ESCOLA.filter(([id]) => feitos[id]).length;
         s.append(U.el('div', { class: 'pc-pais-numeros' },
-          numero(PC.dados.concluidas().length + ' de ' + total, 'estações concluídas'),
-          numero(PC.dados.figurinhas().size + ' de ' + total, 'figurinhas no álbum')));
-        const est = PC.dados.estatisticas();
-        const linhas = fases.filter(f => est[f.n] || PC.dados.estacaoConcluida(f.n));
-        if (!linhas.length) s.append(U.el('p', { class: 'pc-pais-nota', text: 'Nenhuma estação jogada ainda.' }));
-        else {
-          const tab = U.el('table', { class: 'pc-pais-tabela' });
-          tab.appendChild(U.el('thead', {}, U.el('tr', {},
-            U.el('th', { text: 'Estação' }), U.el('th', { text: 'Brincadeira' }), U.el('th', { class: 'num', text: 'Vezes' }),
-            U.el('th', { class: 'num', text: 'Erros' }), U.el('th', { class: 'num', text: 'Dicas' }), U.el('th', { class: 'num', text: 'Tempo' }))));
-          const corpo = U.el('tbody');
-          linhas.forEach(f => {
-            const e = est[f.n];
-            const feita = PC.dados.estacaoConcluida(f.n);
-            corpo.appendChild(U.el('tr', {},
-              U.el('td', { class: feita ? 'feita' : '', text: (feita ? '★ ' : '') + f.n }),
-              U.el('td', { text: nomeEstacao(f) }),
-              U.el('td', { class: 'num', text: e ? String(e.vezes) : '–' }),
-              U.el('td', { class: 'num', text: e ? String(e.erros) : '–' }),
-              U.el('td', { class: 'num', text: e ? String(e.dicas) : '–' }),
-              U.el('td', { class: 'num', text: e ? formatarTempo(e.segundos) : '–' })));
-          });
-          tab.appendChild(corpo);
-          s.append(tab);
-          s.append(U.el('p', { class: 'pc-pais-nota', text: '★ = estação concluída. Vezes, erros, dicas e tempo somam todas as jogadas.' }));
-        }
+          numero(nFeitos + ' de ' + DIAS_ESCOLA.length, 'dias de escola'),
+          numero(String((aula.lembrancas || []).length), 'lembranças levadas para casa')));
+        const agora = aula.dia ? (DIAS_ESCOLA.find(([id]) => id === aula.dia) || [aula.dia, aula.dia])[1] : null;
+        s.append(U.el('p', { class: 'pc-pais-texto', text: agora ? 'A Pipoca está no meio do dia de ' + agora + ' na escola: ao voltar, o dia continua de onde parou.' :
+          nFeitos ? 'Dias feitos: ' + DIAS_ESCOLA.filter(([id]) => feitos[id]).map(([, n]) => n).join(', ') + '.' : 'A Pipoca ainda não foi à escola. Para ir, toque no carro na frente da casa.' }));
         s.append(U.el('div', { class: 'pc-pais-botoes' }, botao('Zerar progresso', zerarPasso1, { tipo: 'perigo', teste: 'zerar' })));
-        s.append(U.el('p', { class: 'pc-pais-nota', text: 'Apaga as estações concluídas, as figurinhas, as estatísticas e o tempo de uso deste aparelho. Os ajustes e a assinatura continuam.' }));
+        s.append(U.el('p', { class: 'pc-pais-nota', text: 'Apaga a história, a casa montada e o tempo de uso deste aparelho. Os ajustes e a assinatura continuam.' }));
         return s;
       }
 
@@ -763,29 +699,32 @@
       }
       function construirPrivacidade() {
         const s = cartao('privacidade', 'Privacidade');
-        s.append(U.el('p', { class: 'pc-pais-texto', text: 'O Pipoca Aprende não coleta, não envia e não compartilha dados pessoais. Não tem anúncios nem ferramentas de análise.' }));
+        s.append(U.el('p', { class: 'pc-pais-texto', text: 'O Mundo da Pipoca não coleta, não envia e não compartilha dados pessoais. Não tem anúncios nem ferramentas de análise.' }));
         s.append(U.el('p', { class: 'pc-pais-texto', text: 'O progresso, os ajustes e o tempo de uso ficam só neste aparelho. A assinatura é cobrada pelo Google Play, que cuida do pagamento.' }));
         s.append(U.el('div', { class: 'pc-pais-botoes', style: 'margin-top:10px' }, botao('Ver a política completa', abrirPolitica, { teste: 'politica' })));
         return s;
       }
       function construirCreditos() {
         const s = cartao('creditos', 'Créditos e licenças');
-        s.append(U.el('p', { class: 'pc-pais-texto', text: 'Pipoca Aprende: brincadeiras, desenhos e sons originais.' }));
+        s.append(U.el('p', { class: 'pc-pais-texto', text: 'Mundo da Pipoca: brincadeiras, desenhos e sons originais.' }));
         s.append(U.el('p', { class: 'pc-pais-texto', text: 'Fonte Fredoka — Copyright 2016 The Fredoka Project Authors. Licenciada sob a SIL Open Font License 1.1 (o texto completo da licença acompanha o aplicativo).' }));
         const m = /Chrome\/(\d+)/.exec(navigator.userAgent || '');
         const versao = U.el('p', { class: 'pc-pais-texto', style: 'margin:0', 'data-teste': 'versao',
           text: 'Versão ' + PC.versao + (m ? ' · WebView ' + m[1] + (PC.webviewAntiga ? ' (desatualizado)' : '') : '') });
         // 7 toques seguidos na versão ligam/desligam o modo desenvolvedor (só no navegador e no APK de teste)
         let toques = 0, ultimoToque = 0;
-        versao.addEventListener('click', () => {
+        // (a linha entra nas "ações" da rolagem, como os botões: a rolagem captura o dedo, então um 'click' comum nunca
+        // chega aqui com toque; __semEspera: aceita toques seguidos, sem o intervalo mínimo dos botões)
+        versao.__semEspera = true;
+        acoes.set(versao, () => {
           if (!PC.dev.permitido()) return;
           const agora = Date.now();
-          toques = agora - ultimoToque < 1200 ? toques + 1 : 1; ultimoToque = agora;
+          toques = agora - ultimoToque < 1500 ? toques + 1 : 1; ultimoToque = agora;
           if (toques >= 4 && toques < 7) aviso('Faltam ' + (7 - toques) + ' toques para o modo desenvolvedor');
           if (toques < 7) return;
           toques = 0;
           const ligado = PC.dev.ligar(!PC.dev.ativo());
-          aviso(ligado ? 'Modo desenvolvedor ligado: todas as estações abertas.' : 'Modo desenvolvedor desligado.');
+          aviso(ligado ? 'Modo desenvolvedor ligado: o baú da casa com todos os itens.' : 'Modo desenvolvedor desligado.');
           refazer('dev');
         });
         s.append(versao);
@@ -796,12 +735,8 @@
       function construirDev() {
         if (!PC.dev.ativo()) return U.el('section', { 'data-secao': 'dev', hidden: true });
         const s = cartao('dev', 'Modo desenvolvedor');
-        s.append(U.el('p', { class: 'pc-pais-texto', text: 'Todas as estações estão abertas no mapa, fora da ordem e sem assinatura. Toque num número para jogar direto.' }));
-        const grade = U.el('div', { class: 'pc-pais-botoes', style: 'gap:14px' });
-        (PC.fases || []).forEach(f => grade.appendChild(botao(String(f.n), () => PC.telas.ir('atividade', { estacao: f.n }), { teste: 'dev-' + f.n })));
-        s.append(grade);
+        s.append(U.el('p', { class: 'pc-pais-texto', text: 'O baú da casa tem todos os itens, descobertos ou não.' }));
         s.append(U.el('div', { class: 'pc-pais-botoes' },
-          botao('Abrir o mapa', () => PC.telas.ir('mapa', {}), { teste: 'dev-mapa' }),
           botao('Desligar o modo desenvolvedor', () => { PC.dev.ligar(false); aviso('Modo desenvolvedor desligado.'); refazer('dev'); }, { tipo: 'perigo', teste: 'dev-desligar' })));
         return s;
       }
@@ -809,7 +744,7 @@
       // ------------------------------------------------ índice (atalhos para as seções)
       function indice() {
         const g = U.el('nav', { class: 'pc-pais-indice', 'aria-label': 'Seções' });
-        [['assinatura', 'Assinatura'], ['voz', 'Voz e sons'], ['supervisao', 'Tempo de uso'], ['progresso', 'Progresso'], ['privacidade', 'Privacidade']]
+        [['assinatura', 'Assinatura'], ['voz', 'Voz e sons'], ['supervisao', 'Tempo de uso'], ['progresso', 'A história'], ['privacidade', 'Privacidade']]
           .forEach(([id, texto]) => g.appendChild(botao(texto, () => { const s = secoes[id]; if (s) rol.irPara(rol.topoDe(s.el) - 16); }, { teste: 'ir-' + id })));
         return g;
       }
@@ -835,7 +770,7 @@
       function zerarPasso1() {
         abrirModal({
           titulo: 'Zerar o progresso?',
-          texto: 'Isso apaga as estações concluídas, as figurinhas, as estatísticas e o tempo de uso deste aparelho. Não dá para desfazer.',
+          texto: 'Isso apaga a história, a casa montada e o tempo de uso deste aparelho. Não dá para desfazer.',
           botoes: [
             { texto: 'Cancelar', teste: 'cancelar', acao: fecharModal },
             { texto: 'Continuar', teste: 'zerar-sim', tipo: 'perigo', acao: zerarPasso2 },
@@ -846,7 +781,7 @@
         PC.bloquearToques(500);                  // um toque duplo não confirma as duas janelas
         abrirModal({
           titulo: 'Tem certeza?',
-          texto: 'Todas as figurinhas do álbum e as estrelas da trilha vão sumir deste aparelho.',
+          texto: 'A Pipoca volta para o primeiro dia e a casa volta a ser como era no começo.',
           botoes: [                              // posições trocadas em relação à primeira janela, de propósito
             { texto: 'Apagar tudo', teste: 'zerar-confirmar', tipo: 'perigo', acao: zerarDeVez },
             { texto: 'Cancelar', teste: 'cancelar', acao: fecharModal },
@@ -859,7 +794,7 @@
         PC.dados.zerar();
         refazer('progresso');
         refazer('supervisao');
-        rol.irPara(rol.topoDe(secoes.progresso.el) - 16);   // mostra o resultado (a tabela encolheu)
+        rol.irPara(rol.topoDe(secoes.progresso.el) - 16);   // mostra o resultado
         aviso('Progresso zerado.');
       }
 
@@ -906,7 +841,6 @@
         c.appendChild(U.el('p', { class: 'pc-pais-aviso', style: 'margin:0 0 24px',
           text: 'O Android System WebView deste aparelho está desatualizado. Atualize-o pela Play Store para o jogo funcionar melhor.' }));
       }
-      c.appendChild(secao('faixa-voz', construirFaixaVoz));
       c.appendChild(indice());
       c.append(
         secao('assinatura', construirAssinatura),
@@ -921,9 +855,6 @@
       if (params.manterRolagem && rolagemGuardada) rol.irPara(rolagemGuardada, false);
 
       const offAssinatura = PC.assinatura.aoMudar(() => refazer('assinatura'));
-      const refazerVoz = () => { refazer('faixa-voz'); refazer('voz'); };
-      const offVoz = PC.voz.aoMudar(refazerVoz);
-      const timerVoz = setTimeout(() => { esperouVoz = true; if (!PC.voz.disponivel()) refazerVoz(); }, 8000);
       const pararVigia = vigiarInatividade(raiz, () => irSeguro('abertura', {}, () => !destruida));
 
       // testes (só no navegador): PC.debug.rolarAte('zerar') rola a lista até o botão, para o testador tocar nele
@@ -943,7 +874,7 @@
           destruida = true;
           rolagemGuardada = rol.y;
           if (rolarAte && PC.debug.rolarAte === rolarAte) delete PC.debug.rolarAte;
-          offAssinatura(); offVoz(); offPalco(); pararVigia(); clearTimeout(timerVoz);
+          offAssinatura(); offPalco(); pararVigia();
           fecharModal();
           rol.destruir();
         },
@@ -1003,7 +934,7 @@
           cartao.append(
             U.el('div', { class: 'pc-pais-assin-ok', html: PC.arte.icone('check') }),
             U.el('h1', { class: 'pc-pais-assin-titulo', text: 'Assinatura ativa! Bom divertimento!' }),
-            p('Todas as estações estão liberadas. Voltando para a área dos pais…'));
+            p('A história inteira está liberada. Voltando para a área dos pais…'));
           if (!comemorou) { comemorou = true; timerVolta = setTimeout(voltarParaPais, 2600); }
           return;
         }
@@ -1011,12 +942,12 @@
         const preco = e.precoFormatado || '';
         const dias = Number(e.diasTeste) || 7;
         const comTeste = !!(e.temTeste && preco) && !e.carregando && !e.pendente && !e.indisponivel;
-        cartao.append(U.el('p', { class: 'pc-pais-assin-marca', text: 'Pipoca Aprende – assinatura mensal' }));
+        cartao.append(U.el('p', { class: 'pc-pais-assin-marca', text: 'Mundo da Pipoca – assinatura mensal' }));
         cartao.append(U.el('h1', { class: 'pc-pais-assin-titulo', text: comTeste ? 'Experimente ' + dias + ' dias grátis' : 'Assinatura mensal' }));
 
         let rotulo = '', pode = false;
         const cancelar = 'Para cancelar: Google Play > Pagamentos e assinaturas > Assinaturas.';
-        const gratis = 'Sem assinar, as estações 1 a 4 continuam liberadas.';
+        const gratis = 'Sem assinar, a casa da Pipoca e o primeiro dia de escola continuam liberados.';
         if (e.carregando) {
           cartao.append(U.el('p', { class: 'pc-pais-assin-texto forte' }, U.el('i', { class: 'pc-pais-giro' }), 'Consultando o Google Play…'));
           cartao.append(p(gratis));
@@ -1048,8 +979,8 @@
         const libera = U.el('div', { class: 'pc-pais-assin-libera' },
           U.el('p', { text: 'A assinatura libera:' }),
           U.el('ul', {},
-            U.el('li', {}, check(), '56 estações a mais (da 5 à 60)'),
-            U.el('li', {}, check(), 'Figurinhas para a Casa da Pipoca')));
+            U.el('li', {}, check(), 'A semana inteira na escola e os passeios'),
+            U.el('li', {}, check(), 'Novidades para a casa da Pipoca ao longo da história')));
         cartao.append(libera);
 
         const erro = textoErro(e, { semPrecoJaAvisado: true });
@@ -1155,7 +1086,7 @@
           pedindo = false;
           if (!ok || ac.signal.aborted) return;
           PC.dados.liberarHoje();
-          irSeguro('mapa', {}, () => !ac.signal.aborted);
+          irSeguro('livre', { lugar: 'casa' }, () => !ac.signal.aborted);
         }, () => { pedindo = false; });
       }
 

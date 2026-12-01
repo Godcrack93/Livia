@@ -1,4 +1,4 @@
-/* Pipoca Aprende — arte desenhada em código (SVG). Dono: agente de arte (histórico em HISTORICO-ARTE.md).
+/* Mundo da Pipoca — arte desenhada em código (SVG). Dono: agente de arte (histórico em HISTORICO-ARTE.md).
    PC.arte.pipoca(pose)   -> texto SVG da Pipoca parada (viewBox 0 0 250 270). Quem desenha é js/pipoca.js (lá também
                              está a Pipoca viva, PC.pipoca.criar). Poses: PC.arte.poses().
    PC.arte.icone(nome)    -> texto SVG de um ícone (viewBox 0 0 64 64, contorno #3A2A5A). Lista: PC.arte.nomesIcones().
@@ -8,7 +8,7 @@
                              chão fica em y ≈ 800 (PC.layout.chao). opcoes (opcional): { sol: false } tira o sol.
                              Nome desconhecido: prado (e aviso no console só com PC.config.debug).
    PC.arte.mao()          -> texto SVG da mãozinha de dica.
-   PC.arte.logo()         -> HTML do logo "Pipoca Aprende" (letras coloridas; o pingo do i é a flor de ipê).
+   PC.arte.logo()         -> HTML do logo "Mundo da Pipoca" (letras coloridas; o pingo do i é a flor de ipê).
    PC.arte.flor()         -> texto SVG da flor de ipê-amarelo (a marca da Pipoca), viewBox -32 -32 64 64.
    PC.arte.cores          -> cores da Pipoca. PC.arte.nomesIcones() / nomesCenarios() / poses() -> listas de nomes.
    PC.arte.novoId(prefixo) -> id único para <defs> (gradientes, máscaras) de quem desenha SVG.
@@ -430,11 +430,11 @@
       .logo .pc-arte-pingo svg { width: 100%; height: 100%; display: block; overflow: visible; }
     `);
   }
-  /** Logo "Pipoca Aprende" (texto HTML, para dentro de um elemento com a classe .logo). */
+  /** Logo "Mundo da Pipoca" (texto HTML, para dentro de um elemento com a classe .logo). */
   function logo() {
     estiloLogo();
     let k = 0;
-    return 'Pipoca Aprende'.split(' ').map(p =>
+    return 'Mundo da Pipoca'.split(' ').map(p =>
       `<span class="logo-palavra">${[...p].map(ch => {
         const i = k++;
         const ehI = ch === 'i';

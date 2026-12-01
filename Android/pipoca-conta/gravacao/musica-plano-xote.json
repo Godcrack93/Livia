@@ -1,0 +1,63 @@
+{
+  "nome": "xote",
+  "modelo": "music_v2_5",
+  "formato": "mp3_44100_128",
+  "plano": {
+    "chunks": [
+      {
+        "text": "[Intro]\n{a strummed cavaquinho sets a light, swinging xote groove with a soft pandeiro and triangle}",
+        "duration_ms": 8000,
+        "positive_styles": [
+          "xote", "light forró", "Brazilian children's music", "instrumental", "strummed cavaquinho",
+          "glockenspiel", "recorder flute", "light pandeiro", "soft triangle", "upright bass",
+          "upbeat", "cheerful", "bouncy", "swinging rhythm", "104 bpm", "D major",
+          "acoustic instruments", "light arrangement", "good production quality"
+        ],
+        "negative_styles": ["vocals", "singing", "lyrics", "lullaby", "slow", "sleepy", "drum kit", "electric guitar", "synthesizer", "sad", "dark", "aggressive"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Theme A]\n{a glockenspiel plays a catchy, bouncy melody with short playful phrases a child could hum; cavaquinho, bass and pandeiro keep the swing}",
+        "duration_ms": 24000,
+        "positive_styles": ["xote", "Brazilian children's music", "instrumental", "bouncy glockenspiel melody", "strummed cavaquinho", "upright bass", "light pandeiro", "soft triangle", "cheerful", "playful", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "lullaby", "slow", "drum kit", "electric guitar", "synthesizer"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Theme B]\n{a recorder flute answers with a lively new melody, skipping and playful; the glockenspiel rests}",
+        "duration_ms": 24000,
+        "positive_styles": ["xote", "Brazilian children's music", "instrumental", "lively recorder flute melody", "strummed cavaquinho", "upright bass", "light pandeiro", "soft triangle", "sunny", "playful", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "lullaby", "slow", "drum kit", "electric guitar", "synthesizer"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Theme A]\n{the first melody returns on the glockenspiel with the recorder flute doubling it, a little brighter}",
+        "duration_ms": 20000,
+        "positive_styles": ["xote", "Brazilian children's music", "instrumental", "bouncy glockenspiel melody", "recorder flute", "strummed cavaquinho", "upright bass", "light pandeiro", "soft triangle", "cheerful", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "lullaby", "slow", "drum kit", "electric guitar", "synthesizer"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Bridge]\n{lighter but still moving: plucked cavaquinho and pandeiro trade playful phrases with soft handclaps, like a game of tag}",
+        "duration_ms": 18000,
+        "positive_styles": ["xote", "Brazilian children's music", "instrumental", "plucked cavaquinho", "light pandeiro", "soft handclaps", "playful", "steady groove", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "lullaby", "slow", "drum kit", "electric guitar", "synthesizer"],
+        "context_adherence": "medium"
+      },
+      {
+        "text": "[Theme A]\n{everyone returns happily with the first melody: glockenspiel and recorder flute together, cavaquinho, bass, pandeiro and triangle}",
+        "duration_ms": 24000,
+        "positive_styles": ["xote", "Brazilian children's music", "instrumental", "bouncy glockenspiel melody", "recorder flute", "strummed cavaquinho", "upright bass", "light pandeiro", "soft triangle", "joyful", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "lullaby", "slow", "drum kit", "electric guitar", "synthesizer"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Outro]\n{a short playful ending phrase and one final cavaquinho chord with a triangle ting}",
+        "duration_ms": 8000,
+        "positive_styles": ["xote", "Brazilian children's music", "instrumental", "strummed cavaquinho", "glockenspiel", "soft triangle", "playful ending", "final chord", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "drum kit", "electric guitar", "synthesizer", "fade out"],
+        "context_adherence": "high"
+      }
+    ]
+  }
+}

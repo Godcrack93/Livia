@@ -1,4 +1,4 @@
-// Pipoca Aprende — gera o ícone do aplicativo (vetor do Android) com o rosto da Pipoca sagui.
+// Mundo da Pipoca — gera o ícone do aplicativo (vetor do Android) com o rosto da Pipoca sagui.
 // O rosto usa as mesmas medidas de jogo/js/pipoca.js (espaço de 300 × 360, cabeça em volta de (150, 128)).
 // Uso: node ferramentas/icone-gerar.mjs   (reescreve ic_launcher_rosto.xml e ic_launcher_monocromatico.xml)
 import fs from 'node:fs';

@@ -1,4 +1,4 @@
-// Pipoca Aprende — frases que o robô de coleta (frases-coletar.mjs) não alcança: retornos de erro, ajudas, falas das
+// Mundo da Pipoca — frases que o robô de coleta (frases-coletar.mjs) não alcança: retornos de erro, ajudas, falas das
 // telas (abertura, mapa, álbum, brincar livre, pais) e as variantes sorteadas das instruções de cada estação.
 // Tudo gerado a partir das regras do código do jogo (jogo/js/...), com a mesma grafia, maiúsculas e pontuação.
 // Uso: import frasesExtras from './frases-extras.mjs'; frasesExtras() → [{ origem, texto }, ...]
@@ -59,36 +59,41 @@ const semAlgarismos = t => String(t).replace(/\d+/g, m => extenso(Number(m)));
 // ---------------------------------------------------------------- estações (cópia de jogo/js/fases.js)
 const E = (atividade, params) => ({ atividade, params });
 const FASES = [
-  E('torre', { min: 1, max: 3, rodadas: 3, demo: true, pontos: true, vozTotal: true, confirmar: false }),
-  E('pintinhos', { modo: 'contar', min: 1, max: 4, arranjo: 'solto', rodadas: 4, demo: true, vozConta: true }),
+  E('torre', { min: 1, max: 4, rodadas: 3, demo: true, pontos: true, vozTotal: true, confirmar: false }),
+  E('pintinhos', { modo: 'contar', min: 1, max: 5, arranjo: 'solto', rodadas: 4, demo: true, vozConta: true }),
   E('tracar', { digitos: [1, 2, 3], demo: true }),
-  E('juntar', { alvoMin: 3, alvoMax: 4, torres: 2, rodadas: 3, demo: true }),
+  E('juntar', { alvoMin: 2, alvoMax: 5, torres: 2, rodadas: 3, demo: true }),
   E('pintinhos', { modo: 'comparar', min: 0, max: 5, rodadas: 4, demo: true }),
-  E('torre', { min: 3, max: 5, rodadas: 4, pontos: true, vozTotal: false, confirmar: true }),
-  E('feirinha', { modo: 'comprar', precoMin: 1, precoMax: 3, moedas: [1], rodadas: 3, demo: true, confirmar: false }),
+  E('torre', { min: 1, max: 5, rodadas: 4, pontos: true, vozTotal: false, confirmar: true }),
+  E('feirinha', { modo: 'comprar', precoMin: 1, precoMax: 5, moedas: [1], rodadas: 3, demo: true, confirmar: false }),
   E('pintinhos', { modo: 'olhadinha', min: 1, max: 5, arranjo: 'dado', tempo: 2500, rodadas: 5, demo: true }),
-  E('sapinho', { inicio: 1, passo: 1, quantidade: 5, lacunas: 1, rodadas: 2, demo: true }),
-  E('separar', { totalMin: 3, totalMax: 5, rodadas: 3, demo: true, confirmar: false }),
+  E('sapinho', { inicios: [1, 0], passo: 1, quantidade: 5, lacunas: 1, rodadas: 2, demo: true }),
+  E('separar', { totalMin: 2, totalMax: 5, rodadas: 3, demo: true, confirmar: false }),
   E('tracar', { digitos: [4, 5, 6] }),
-  E('torre', { min: 6, max: 8, rodadas: 3, pontos: false, vozTotal: false, confirmar: true }),
-  E('pintinhos', { modo: 'contar', min: 5, max: 10, arranjo: 'solto', rodadas: 4, vozConta: false }),
-  E('juntar', { alvoMin: 5, alvoMax: 7, torres: 3, rodadas: 4 }),
-  E('sapinho', { inicio: 1, passo: 1, quantidade: 10, lacunas: 3, rodadas: 2 }),
+  E('torre', { min: 4, max: 10, rodadas: 3, pontos: false, vozTotal: false, confirmar: true }),
+  E('pintinhos', { modo: 'contar', min: 4, max: 10, arranjo: 'solto', rodadas: 4, vozConta: false }),
+  E('juntar', { alvoMin: 4, alvoMax: 10, torres: 3, rodadas: 4 }),
+  E('sapinho', { inicios: [1, 2, 3], passo: 1, quantidade: 8, lacunas: 3, rodadas: 2 }),
+  E('pintinhos', { modo: 'olhadinha', min: 3, max: 10, arranjo: 'dado', tempo: 3000, rodadas: 5 }),
   E('tracar', { digitos: [7, 8, 9] }),
-  E('feirinha', { modo: 'comprar', precoMin: 3, precoMax: 6, moedas: [1, 2], rodadas: 4, confirmar: true }),
+  E('feirinha', { modo: 'comprar', precoMin: 2, precoMax: 8, moedas: [1, 2], rodadas: 4, confirmar: true }),
   E('torre', { modo: 'comparar', min: 1, max: 10, rodadas: 4, demo: true }),
-  E('separar', { totalMin: 6, totalMax: 10, rodadas: 4, confirmar: true }),
+  E('separar', { totalMin: 4, totalMax: 10, rodadas: 4, confirmar: true }),
   E('juntar', { alvoMin: 10, alvoMax: 10, torres: 4, rodadas: 4 }),
-  E('pintinhos', { modo: 'olhadinha', min: 4, max: 10, arranjo: 'quadro10', tempo: 3000, rodadas: 5 }),
-  E('tracar', { digitos: [0, 10] }),
-  E('torre', { min: 11, max: 15, rodadas: 3, confirmar: true, dezenaPronta: true, demo: true }),
-  E('sapinho', { inicio: 10, passo: 1, quantidade: 11, lacunas: 3, rodadas: 2 }),
-  E('feirinha', { modo: 'comprar', precoMin: 5, precoMax: 10, moedas: [1, 2, 5], rodadas: 4, confirmar: true }),
-  E('sapinho', { inicio: 10, passo: -1, quantidade: 11, lacunas: 3, rodadas: 2, demo: true }),
-  E('sapinho', { inicio: 2, passo: 2, quantidade: 10, lacunas: 3, rodadas: 2, demo: true }),
-  E('separar', { totalMin: 11, totalMax: 19, rodadas: 4, confirmar: true, dezena: true, demo: true }),
   E('feirinha', { modo: 'troco', precoMin: 1, precoMax: 4, pagaCom: 5, rodadas: 3, confirmar: true, demo: true }),
-  E('sapinho', { inicio: 10, passo: 10, quantidade: 10, lacunas: 3, rodadas: 2, barras: true, demo: true }),
+  E('pintinhos', { modo: 'olhadinha', min: 3, max: 10, arranjo: 'quadro10', tempo: 3000, rodadas: 5 }),
+  E('tracar', { digitos: [0, 10] }),
+  E('torre', { min: 11, max: 20, rodadas: 3, confirmar: true, dezenaPronta: true, demo: true }),
+  E('pintinhos', { modo: 'contar', min: 8, max: 15, arranjo: 'solto', rodadas: 4, vozConta: false }),
+  E('sapinho', { inicios: [10, 11, 12, 13, 14, 15], passo: 1, quantidade: 8, lacunas: 3, rodadas: 2 }),
+  E('feirinha', { modo: 'comprar', precoMin: 5, precoMax: 10, moedas: [1, 2, 5], rodadas: 4, confirmar: true }),
+  E('pintinhos', { modo: 'comparar', min: 5, max: 10, rodadas: 4 }),
+  E('sapinho', { inicios: [10, 15, 20], passo: -1, quantidade: 11, lacunas: 3, rodadas: 2, demo: true }),
+  E('sapinho', { inicios: [2, 0], passo: 2, quantidade: 10, lacunas: 3, rodadas: 2, demo: true }),
+  E('separar', { totalMin: 11, totalMax: 19, rodadas: 4, confirmar: true, dezena: true, demo: true }),
+  E('feirinha', { modo: 'troco', precoMin: 1, precoMax: 4, pagaCom: 5, rodadas: 3, confirmar: true }),
+  E('feirinha', { modo: 'troco', precoMin: 1, precoMax: 9, pagaCom: 10, rodadas: 3, confirmar: true }),
+  E('sapinho', { inicios: [10, 0], passo: 10, quantidade: 10, lacunas: 3, rodadas: 2, barras: true, demo: true }),
 ];
 
 // ================================================================ telas
@@ -137,7 +142,36 @@ function ajudaTorre(f, alvos) {
   alvos.forEach(a => f(M(cubinhos(a)) + '! Toque no botão verde!'));
 }
 function contagemTorre(f) { for (let i = 1; i <= MAX_TORRE; i++) f(M(ext(i))); }
-function torreConstruir(f, p) {
+/** Nível 2 da torre: duas cores (até 10) e a torre que já começa ("Já temos dois. Monte até cinco!"). */
+function torreEstagios(f, p) {
+  const cores = [['vermelho', 'vermelhos'], ['azul', 'azuis']];
+  const nome = (c, q) => (q === 1 ? c[0] : c[1]);
+  const max = Math.min(p.max, 10);
+  for (let alvo = Math.max(p.min, 2); alvo <= max; alvo++) {
+    for (let a = 1; a < alvo; a++) {
+      const b = alvo - a;
+      [[cores[0], a, cores[1], b], [cores[1], b, cores[0], a]].forEach(([c1, q1, c2, q2]) => {
+        f(`Monte uma torre com ${ext(q1)} ${nome(c1, q1)} e ${ext(q2)} ${nome(c2, q2)}!`);
+        f(`${M(ext(q1))} ${nome(c1, q1)} e ${ext(q2)} ${nome(c2, q2)}. ${M(cubinhos(alvo))}!`);
+      });
+    }
+  }
+  if (p.min <= 10) {
+    cores.forEach(c => {
+      for (let tem = 0; tem <= 10; tem++) for (let precisa = 1; precisa <= 9; precisa++) {
+        if (tem === precisa) continue;
+        const d = Math.abs(precisa - tem);
+        f(`Temos ${ext(tem)} ${nome(c, tem)}. Precisamos de ${ext(precisa)}. ` + (tem < precisa ? `Coloque mais ${ext(d)}!` : `Tire ${ext(d)}!`));
+      }
+      for (let d = 1; d <= 9; d++) { f(`${d === 1 ? 'Falta' : 'Faltam'} ${ext(d)} ${nome(c, d)}!`); f(`${d === 1 ? 'Sobra' : 'Sobram'} ${ext(d)} ${nome(c, d)}!`); }
+    });
+  }
+  for (let alvo = Math.max(p.min, 3); alvo <= p.max; alvo++) {
+    const lo = alvo > 10 ? 10 : 2;
+    for (let ini = lo; ini <= Math.max(lo, alvo - 2) && ini < alvo; ini++) f(`Já temos ${ext(ini)}. Monte até ${ext(alvo)}!`);
+  }
+}
+function torreConstruir(f, p, estacao) {
   const alvos = faixa(p.min, p.max);
   alvos.forEach(a => f(`Monte uma torre de ${cubinhos(a)}!`));
   if (p.vozTotal) for (let n = 1; n < p.max; n++) f(M(ext(n)) + '!');
@@ -148,6 +182,7 @@ function torreConstruir(f, p) {
   if (!p.vozTotal) contagemTorre(f);
   else for (let n = 1; n <= p.max; n++) f(M(ext(n)));
   alvos.forEach(a => f(fraseTotalTorre(a)));
+  if (estacao > 1) torreEstagios(f, p);        // a 1ª torre da trilha é sempre o estágio 1
   if (!p.confirmar) return;                     // sem Pronto não há erro nem ajuda (a rodada acaba ao chegar em N)
   f('Dez! Uma dezena!');
   f('Vinte! Duas dezenas!');
@@ -166,6 +201,13 @@ function torreComparar(f, p) {
   const umaMais = faixa(min, max - 1);
   iguais.forEach(a => f(`${M(ext(a))} e ${ext(a)}. Iguais!`));
   umaMais.forEach(m => f(`Um a mais que ${ext(m)} é ${ext(m + 1)}!`));
+  // nível 2: "um a menos que esta"
+  f('Faça uma torre com um a menos que esta!');
+  f('Ficou igual a esta. Tire um!');
+  faixa(Math.max(min, 2), max).forEach(m => {
+    f(`Um a menos que ${ext(m)} é ${ext(m - 1)}!`);
+    for (let n = 1; n <= MAX_TORRE; n++) if (n !== m - 1 && n !== m) f(fraseErroTorre(n, m - 1));
+  });
   f('Dez! Uma dezena!');
   f('Vinte! Duas dezenas!');
   f('A torre está cheia!');
@@ -226,6 +268,37 @@ function pintinhosNumero(f, p) {
   f('Vamos contar juntos!');
   for (let k = 1; k <= p.max; k++) f(M(ext(k)));
   ns.forEach(n => f(M(pintinhos(n)) + '!'));
+  pintinhosEstagios(f, p, ns);
+}
+/** Nível 2 (estágios 2 e 3): critérios do contar, duas cores e passeio na olhadinha. */
+function pintinhosEstagios(f, p, ns) {
+  const cores = { amarelo: ['amarelinho', 'amarelinhos'], branco: ['branquinho', 'branquinhos'] };
+  const sono = { dormindo: ['dormindo', 'dormindo'], acordado: ['acordado', 'acordados'] };
+  const nome = (par, n) => (n === 1 ? par[0] : par[1]);
+  if (p.modo === 'contar') {
+    const fim = p.vozConta ? ' Toque em cada um!' : ' Toque em cada um e conte!';
+    const frases = [];
+    Object.values(cores).forEach(c => frases.push(['Conte só os ' + c[1] + '!', 'Quantos ' + c[1] + '?', n => ext(n) + ' ' + nome(c, n)]));
+    Object.values(sono).forEach(s => frases.push(['Conte os que estão ' + s[1] + '!', 'Quantos estão ' + s[1] + '?', n => pintinhos(n) + ' ' + nome(s, n)]));
+    Object.values(cores).forEach(c => Object.values(sono).forEach(s =>
+      frases.push(['Conte os ' + c[1] + ' que estão ' + s[1] + '!', 'Quantos ' + c[1] + ' ' + s[1] + '?', n => ext(n) + ' ' + nome(c, n) + ' ' + nome(s, n)])));
+    frases.forEach(([conte, quantos, total]) => {
+      f(conte); f(conte + fim); f('Ainda tem mais! ' + conte); f(quantos);
+      ns.forEach(n => f(M(total(n)) + '!'));
+    });
+    ['Esse é branquinho!', 'Esse é amarelinho!', 'Psiu, esse está dormindo!', 'Esse está acordado!'].forEach(f);
+    ns.forEach(n => triosOpcoes(n, 1, Math.max(p.max, 10)).forEach(t => t.forEach(v => {
+      if (v !== n) f((Math.abs(v - n) === 1 ? 'Quase! ' : '') + 'Esse é o ' + ext(v) + '.' + (v > n ? ' É menos.' : ' É mais.'));
+    })));
+  } else if (p.modo === 'olhadinha') {
+    Object.values(cores).forEach(c => {
+      f('Conte só os ' + c[1] + '!'); f('Toque na cerca e conte só os ' + c[1] + '!'); f('Quantos ' + c[1] + ' você viu?');
+      ns.forEach(n => f(M(ext(n) + ' ' + nome(c, n)) + '!'));
+    });
+    f('Quantos ficaram lá dentro?');
+    faixa(2, p.max).forEach(n => f('Eram ' + pintinhos(n) + '.'));
+    f('Um saiu para passear!'); f('Dois saíram para passear!'); f('Três saíram para passear!');
+  }
 }
 function pintinhosComparar(f, p) {
   f('Qual cercadinho tem mais pintinhos?');
@@ -254,10 +327,33 @@ function pintinhosComparar(f, p) {
   f('Vamos contar juntos!');
   for (let k = 1; k <= max; k++) f(M(ext(k)));
   faixa(piso, max).forEach(n => f(M(pintinhos(n)) + '!'));
+  // nível 2: "Qual tem menos?" (o cercadinho com mais vira a escolha errada) e a pegadinha do tamanho
+  f('Qual cercadinho tem menos pintinhos?');
+  f('Não se engane pelo tamanho!');
+  pares.forEach(([c, o]) => {
+    if (c < o) return;
+    f((c - o === 1 && o > 0 ? 'Quase! ' : '') + 'Esse tem ' + ext(c) + '. O outro tem ' + ext(o) + '.');
+  });
+  pares.forEach(([m, o]) => { if (m < o) f(M(ext(m)) + ' é menos que ' + ext(o) + '!'); });
 }
 
 // ================================================================ tracar (jogo/js/atividades/tracar.js)
 const TRACOS_EXTRA = { 4: ['Agora o outro risquinho!'], 5: ['Agora o chapéu do cinco!'], 10: ['Agora o zero!'] };
+/** Nível 2 do traçar números (estágio 3, da 3ª estação de traçar números em diante): "escreva quantos".
+ *  O estágio 2 (sem os pontinhos) não tem fala nova. */
+function tracarEstagios(f, p, estacao) {
+  const posicao = FASES.filter((e, i) => e.atividade === 'tracar' && 2 * i + 1 <= estacao).length;
+  if (posicao < 3) return;
+  f('Quantas estrelinhas tem aqui? Escolha o número e escreva!');
+  p.digitos.forEach(d => {
+    const vizinhos = [d - 1, d + 1].filter(v => v >= 0 && v <= 10);
+    [d, ...vizinhos].forEach(v => { f('É ' + ext(v) + ','); f('ou ' + ext(v) + '?'); });
+    f('Toque no ' + ext(d) + '!');
+    vizinhos.forEach(v => f('Esse é o ' + ext(v) + '. ' + (d === 0 ? 'Aqui não tem nenhuma estrelinha.' : 'Aqui tem ' + (v > d ? 'menos' : 'mais') + ' estrelinhas.')));
+    f(M(ext(d)) + '!');                                                    // cartão certo ("Zero!" também)
+    f(d === 10 ? 'Vamos escrever o dez! Comece pelo um.' : 'Vamos escrever o ' + ext(d) + '!');
+  });
+}
 function tracar(f, p) {
   p.digitos.forEach((d, i) => {
     const nome = ext(d);
@@ -300,6 +396,19 @@ function juntar(f, p) {
       f((falta === 1 ? 'Falta ' : 'Faltam ') + ext(falta) + '!');
     }
   });
+  // nível 2 (não na 1ª estação do juntar): "de outro jeito" e "qual completa" (a fixa vai de N/2 a N − 1, e a ajuda
+  // pode contar a partir dela)
+  if (p.demo) return;
+  alvos.forEach(N => {
+    if (N >= 4) { f(`Isso! Agora faça ${ext(N)} de outro jeito!`); f(`Agora faça ${ext(N)} de outro jeito!`); }
+    for (let a = Math.max(1, Math.floor(N / 2)); a < N; a++) {
+      f(`Já temos ${ext(a)}. Qual torre completa ${ext(N)}?`);
+      f('Esta torre tem ' + ext(a) + '.');
+      for (let v = a; v <= N; v++) f(ext(v));
+      f((N - a === 1 ? 'Falta ' : 'Faltam ') + ext(N - a) + '!');
+    }
+  });
+  f('Esse jeito já foi! Faça de outro jeito.');
 }
 
 // ================================================================ separar (jogo/js/atividades/separar.js)
@@ -349,6 +458,62 @@ function separar(f, p) {
   });
   const maxT = Math.max(...pares.map(x => x[0]));
   for (let v = 1; v <= maxT; v++) f(ext(v));
+  // nível 2: "quantos ficaram?" (não na 1ª estação do separar) e, com dezena, o mistério do paninho
+  if (p.dezena) { separarFicaram(f, true, 11, 19); separarMisterio(f, true, 11, 19); }
+  else if (!p.demo) separarFicaram(f, false, Math.max(4, p.totalMin), Math.min(10, p.totalMax));
+}
+// ---- separar, nível 2 (as mesmas regras de sorteio de jogo/js/atividades/separar.js)
+const totalFaladoS = n => (n >= 16 && n <= 19 ? dezEMais(n) : ext(n));
+const ficouS = n => (n === 0 ? 'não ficou nenhum' : (n === 1 ? 'ficou um' : 'ficaram ' + ext(n)));
+const saiuS = n => (n === 0 ? 'não saiu nenhum' : (n === 1 ? 'saiu um' : 'saíram ' + ext(n)));
+function opcoesS(resp, piso, teto) {
+  teto = Math.max(teto, piso + 2);
+  return [[resp - 1, resp, resp + 1], [resp - 2, resp - 1, resp], [resp, resp + 1, resp + 2]].filter(c => c[0] >= piso && c[2] <= teto);
+}
+function leituraS(f, sets, resp, comp) {
+  for (const c of sets) {
+    f('É ' + ext(c[0]) + ','); f(ext(c[1]) + ','); f('ou ' + ext(c[2]) + '?');
+    for (const fora of c.filter(v => v !== resp)) { const v2 = c.filter(v => v !== fora); f('É ' + ext(v2[0]) + ','); f('ou ' + ext(v2[1]) + '?'); }
+    f('Toque no ' + ext(resp) + '!');
+    for (const v of c) if (v !== resp) f((Math.abs(v - resp) === 1 ? 'Quase! ' : '') + 'Esse é o ' + ext(v) + '. ' + comp(v > resp));
+  }
+}
+function separarFicaram(f, dezena, min, max) {
+  let cands = [];
+  faixa(min, max).forEach(t => faixa(dezena ? 10 : 1, t - 1).forEach(n => cands.push([t, n])));
+  const bons = cands.filter(q => (!dezena && q[0] < 6) || q[0] - q[1] >= 2);
+  if (bons.length) cands = bons;
+  for (const [T, N] of cands) {
+    const K = T - N;
+    f(`A torre tem ${totalFaladoS(T)}. Tire ${ext(K)}!`);
+    f(`Precisamos tirar ${ext(K)}. Depois, toque no botão verde!`);
+    f(`A torre ainda tem ${ext(T)}. Tire ${ext(K)}!`);
+    for (let k = 1; k < K; k++) f(`${M(saiuS(k))}. Tire mais!`);
+    for (let k = K + 1; k <= T; k++) {
+      f(`${k - K === 1 ? 'Quase! ' : ''}${M(saiuS(k))}. Precisamos tirar ${ext(K)}.`);
+      f(`${M(saiuS(k))}. Precisamos tirar ${ext(K)}. Toque na pilhinha para devolver!`);
+    }
+    f(`${M(saiuS(K))}! Toque no botão verde!`);
+    for (let k = 0; k < K; k++) f(`${M(saiuS(k))}. Precisamos tirar ${ext(K)}.` + (k > 0 ? ' Tire mais!' : ''));
+    f('Quantos ficaram?');
+    leituraS(f, opcoesS(N, dezena ? 10 : 1, T - 1), N, maior => (maior ? 'Ficaram menos.' : 'Ficaram mais.'));
+    f('Vamos contar juntos!');
+    f(`${M(ficouS(N))}!`);
+    f(`Eram ${ext(T)}, tiramos ${ext(K)}, ${ficouS(N)}!`);
+  }
+}
+function separarMisterio(f, dezena, min, max) {
+  let cands = [];
+  faixa(min, max).forEach(t => faixa(1, dezena ? t - 10 : t - 1).forEach(k => cands.push([t, k])));
+  for (const [T, K] of cands) {
+    const N = T - K;
+    f(`Eram ${ext(T)}.`);
+    f(`Agora tem ${ext(N)}. Quantos eu tirei?`);
+    leituraS(f, opcoesS(K, 1, dezena ? T - 10 : T - 1), K, maior => (maior ? 'Eu tirei menos.' : 'Eu tirei mais.'));
+    f('Vamos contar juntos!');
+    f(`Eu tirei ${ext(K)}!`);
+    f(`Eram ${ext(T)}, tiramos ${ext(K)}, ${ficouS(N)}!`);
+  }
 }
 
 // ================================================================ feirinha (jogo/js/atividades/feirinha.js)
@@ -358,6 +523,66 @@ const PRODUTOS = [
 ].map(([nome, artigo]) => artigo + ' ' + nome);
 const FREGUESES = ['o tucano', 'a arara', 'o quati'];
 const MAX_BALCAO = 12;
+/** Nível 2 da feirinha (jogo/js/atividades/feirinha.js, ctx.estagio): as falas novas das variações. O estágio vem da
+ *  posição da estação entre as feirinhas do mesmo modo (PC.jogoDa): a 1ª é só o estágio 1; a 2ª tem rodadas no 2;
+ *  da 3ª em diante, rodadas no 2 e no 3. Falas do freguês: "Eu quero…", "Eu tenho…". */
+function feirinhaEstagios(f, p, estacao) {
+  const troco = p.modo === 'troco';
+  const posicao = FASES.filter((e, i) => e.atividade === 'feirinha' && (e.params.modo === 'troco') === troco && 2 * i + 1 <= estacao).length;
+  if (posicao < 2) return;
+  const tres = posicao >= 3;
+  const conf = !!p.confirmar;
+  const pagaCom = troco ? (p.pagaCom === 10 ? 10 : 5) : 0;
+  const teto = troco ? pagaCom - 1 : 10;
+  const min = Math.min(Math.max(p.precoMin, 1), teto), max = Math.min(Math.max(p.precoMax, min), teto);
+  const moedas = troco ? [1] : [...new Set([1].concat(p.moedas || []))];
+  const maxTotal = MAX_BALCAO * Math.max(...moedas);
+  const moedinhas = n => quantidade(n, 'moedinha', 'moedinhas', { feminino: true });
+  const pedidoDuplo = () => PRODUTOS.forEach(a => PRODUTOS.forEach(b => { if (a !== b) f(`Eu quero ${a} e ${b}!`); }));
+  // as variações sorteiam preços fora da faixa da estação para os outros produtos da barraca (toque no caixote)
+  PRODUTOS.forEach(pr => faixa(1, troco ? 9 : 10).forEach(v => f(`${M(pr)} custa ${ext(v)}.`)));
+
+  if (troco) {
+    // estágio 2 "a notinha" (e as rodadas de estágio 2 da 3ª): o mesmo troco, pagando com 10
+    feirinha(f, Object.assign({}, p, { pagaCom: 10, demo: false }));
+    if (!tres) return;
+    // estágio 3 "duas coisas": preços diferentes dentro da faixa da estação, soma de 3 a 9, paga com 10
+    pedidoDuplo();
+    const somas = new Set();
+    for (let a = 1; a <= max; a++) for (let b = 1; b <= max; b++) if (a !== b && a + b >= 3 && a + b <= 9) somas.add(a + b);
+    [...somas].sort((x, y) => x - y).forEach(S => {
+      FREGUESES.forEach(fr => f(`Os dois custam ${ext(S)}. ${M(fr)} pagou com dez.`));
+      f(`Os dois custam ${ext(S)}...`);                      // recontar no acerto e ajuda
+      f(`${M(ext(10 - S))} de troco.`);
+    });
+    return;
+  }
+
+  // comprar, estágio 2 "duas coisas": a soma vai de 3 (ou do mínimo da estação) ao máximo da estação (até 10)
+  pedidoDuplo();
+  f('Pague os dois!');
+  faixa(Math.max(3, min), Math.min(10, max)).forEach(S => {
+    f(`O balcão está vazio. Os dois custam ${ext(S)}.`);
+    for (let t = conf ? 1 : S + 1; t <= maxTotal; t++) {
+      if (t === S) continue;
+      f((Math.abs(t - S) === 1 ? 'Quase! ' : '') + `Deu ${ext(t)}. Os dois custam ${ext(S)}.`);
+    }
+  });
+  if (!tres) return;
+  // comprar, estágio 3 "o que dá para comprar?": o freguês tem de 2 a 8 moedinhas; um produto custa de tem − 2 a tem,
+  // os outros dois de tem + 1 a tem + 4 (até 10)
+  let tens = faixa(Math.max(2, min), Math.min(8, max));
+  if (!tens.length) tens = [Math.min(8, Math.max(2, max))];
+  tens.forEach(tem => {
+    f(`Eu tenho ${moedinhas(tem)}. O que dá para comprar?`);
+    FREGUESES.forEach(fr => {
+      f(`${M(fr)} tem ${moedinhas(tem)}.`);                  // ajuda
+      faixa(tem + 1, Math.min(10, tem + 4)).forEach(v => f(`Esse custa ${ext(v)}. ${M(fr)} só tem ${ext(tem)}.`));
+    });
+    faixa(Math.max(1, Math.min(min, tem), tem - 2), tem).forEach(P => PRODUTOS.forEach(pr => f(`${M(pr)} custa ${ext(P)}. Dá para comprar!`)));
+  });
+}
+
 function feirinha(f, p) {
   const troco = p.modo === 'troco';
   const pagaCom = troco ? (p.pagaCom === 10 ? 10 : 5) : 0;
@@ -447,7 +672,98 @@ function distratores(certo, passo) {
   for (let d = 1; r.length < 2 && d < 50; d++) for (const v of [certo + d, certo - d]) if (r.length < 2 && pode(v)) r.push(v);
   return r;
 }
+/** Nível 2 do sapinho (jogo/js/atividades/sapinho.js, ctx.estagio): a 1ª rodada é sempre o estágio 1; na 2ª estação
+ *  do sapinho as outras rodadas são do estágio 2 ("folha trocada"); da 3ª em diante alternam 3 ("a folha que fugiu")
+ *  e 2. A posição vem de FASES (todas as estações de sapinho são o mesmo jogo, PC.jogoDa). */
+function sapinhoEstagios(f, p, estacao) {
+  if (Array.isArray(p.inicios)) { p.inicios.forEach(i => sapinhoEstagios(f, Object.assign({}, p, { inicios: null, inicio: i }), estacao)); return; }
+  const rodadas = p.rodadas || 2;
+  const posicao = FASES.slice(0, (estacao + 1) / 2).filter(e => e.atividade === 'sapinho').length;
+  const base = Math.min(3, Math.max(1, posicao));
+  if (base === 1 || rodadas < 2) return;
+  const estagios = base === 2 ? [2] : (rodadas >= 3 ? [2, 3] : [3]);
+  const { valores, passo, n } = sequencia(p);
+  const P = Math.abs(passo);
+  const regra = passo < 0 ? (P > 1 ? `De ${ext(P)} em ${ext(P)} para trás! ` : 'Contando para trás! ') : (P > 1 ? `De ${ext(P)} em ${ext(P)}! ` : '');
+  // a lacuna g, perguntada como 1ª (e única) da rodada: pergunta curta, com a regra (repetição), erros e acerto
+  const lacuna = g => {
+    const c = valores[g - 1];
+    const temProx = g + 1 < n;
+    const prox = temProx ? valores[g + 1] : null;
+    let tipos;
+    if (passo > 0) tipos = ['depois'].concat(temProx && P === 1 ? ['entre'] : []).concat(temProx ? ['antes'] : []);
+    else tipos = ['depois'].concat(temProx && P === 1 ? ['entre'] : []);
+    tipos.forEach(tipo => {
+      let texto;
+      if (tipo === 'entre') texto = `Qual fica entre o ${ext(Math.min(c, prox))} e o ${ext(Math.max(c, prox))}?`;
+      else if (tipo === 'antes') texto = P === 1 ? `Qual número vem antes do ${ext(prox)}?` : `Qual vem antes do ${ext(prox)}?`;
+      else if (passo < 0) texto = `Qual vem depois do ${ext(c)}?`;
+      else {
+        texto = P === 1 ? `Qual número vem depois do ${ext(c)}?` : `Qual vem depois do ${ext(c)}?`;
+        if (P === 1 && valores[0] === 1 && g - 1 < ORDINAIS.length) {
+          const ord = `O Pulo está na ${ORDINAIS[g - 1]} folha. ` + texto;
+          f(ord);
+          if (regra) f(regra + ord);
+        }
+      }
+      f(texto);
+      if (regra) f(regra + texto);
+    });
+    const certo = valores[g];
+    distratores(certo, passo).forEach(errado => {
+      const quase = Math.abs(errado - certo) === 1;
+      let contar = 'Vamos contar';
+      if (P > 1) contar = `De ${ext(P)} em ${ext(P)}`;
+      if (passo < 0) contar = P > 1 ? contar + ', para trás' : 'Vamos contar para trás';
+      f(`${quase ? 'Quase! ' : ''}Esse é o ${ext(errado)}. ${contar}: ${ext(valores[g - 2])}, ${ext(valores[g - 1])}...?`);
+    });
+    const dito = P === 1 && certo >= 16 && certo <= 19 ? dezEMais(certo) : ext(certo);
+    f(M(dito) + '!');
+  };
+  if (estagios.indexOf(2) >= 0) {
+    // estágio 2, "folha trocada": a folha t (de 2 a n − 1) mostra um número errado (sortearTroca)
+    f('Ops! Uma folha está errada! Toque nela.');
+    f(regra + 'Uma folha está errada! Toque nela.');
+    valores.forEach(v => f(`O ${ext(v)} está no lugar certo.`));
+    faixa(2, n - 1).forEach(t => {
+      const v = valores[t], vizinhos = [valores[t - 1], valores[t + 1]];
+      let niveis;
+      if (P === 1) niveis = [[v + 3, v - 3], [v + 2, v - 2]];
+      else if (passo === 2) niveis = [[v + 1, v - 1], [v + 3, v - 3]];
+      else if (passo === 10) niveis = [[v + 1, v - 1], [v + 5, v - 5]];
+      else niveis = [[v + 1, v - 1], [v + 2, v - 2]];
+      const pode = w => w >= 0 && w !== v && vizinhos.indexOf(w) < 0;
+      const permitidos = niveis.map(nv => nv.filter(pode));
+      const fora = permitidos.map(nv => nv.filter(w => valores.indexOf(w) < 0));
+      let errados = fora.find(nv => nv.length);
+      if (!errados) errados = permitidos.find(nv => nv.length);
+      if (!errados) errados = [v + P + 1];
+      errados.forEach(w => f(`Achou! O ${ext(w)} não é dessa folha.`));
+      lacuna(t);                                         // depois de achar, a folha vazia é uma lacuna comum
+    });
+  }
+  if (estagios.indexOf(3) >= 0) {
+    // estágio 3, "a folha que fugiu": some a folha g (de 2 a n − 2)
+    f('Uma folha fugiu! Qual número falta?');
+    f(regra + 'Uma folha fugiu! Qual número falta?');
+    faixa(2, n - 2).forEach(g => {
+      const certo = valores[g];
+      distratores(certo, passo).forEach(errado => {
+        const quase = Math.abs(errado - certo) === 1;
+        let contar = 'Vamos contar';
+        if (P > 1) contar = `De ${ext(P)} em ${ext(P)}`;
+        if (passo < 0) contar = P > 1 ? contar + ', para trás' : 'Vamos contar para trás';
+        f(`${quase ? 'Quase! ' : ''}Esse é o ${ext(errado)}. ${contar}: ${ext(valores[g - 2])}, ${ext(valores[g - 1])}...?`);
+      });
+      const dito = P === 1 && certo >= 16 && certo <= 19 ? dezEMais(certo) : ext(certo);
+      f(M(dito) + '!');
+    });
+  }
+}
+
 function sapinho(f, p, estacao) {
+  // com params.inicios, cada começo possível é uma fileira diferente: todas as falas de todas elas
+  if (Array.isArray(p.inicios)) { p.inicios.forEach(i => sapinho(f, Object.assign({}, p, { inicios: null, inicio: i }), estacao)); return; }
   const { valores, passo, n } = sequencia(p);
   const P = Math.abs(passo);
   const seguidas = estacao > 27;                       // permiteSeguidas: só depois da estação 27 (a 14ª de números)
@@ -546,6 +862,20 @@ function album(f) {
 }
 // Casa da Pipoca (jogo/js/telas/casa.js): falas da Pipoca e o nome de cada item (tocar no item ou na cartinha do baú).
 // Os nomes vêm de jogo/js/casa/itens.js (lidos do arquivo, sem carregar os desenhos).
+// o dia de aula da segunda-feira na escola (jogo/js/escola/segunda.js). As falas da CAPI precisam da voz da professora
+// (origem 'escola-capi'); as da Pipoca, da voz de sempre (origem 'escola-pipoca'). Os nomes das coisas da cestinha do
+// P ('Pincel!', 'Pá!', 'Pote!', 'Bola!', 'Tambor!') e os números da contagem ('um' a 'quatro') são da Pipoca.
+function escolaCapi(f) {
+  ['Bom dia, Pipoca! Que bom que você chegou!', 'Vamos fazer a roda!', 'Bolota?', 'Kiko?', 'Tuca?', 'Pipoca?',
+    'Quantos amigos vieram hoje?', 'Quatro amigos! Que turma bonita!', 'Como está o tempo hoje?',
+    'Hoje a ajudante é a Pipoca! Pipoca começa com P!', 'Pipoca começa com P!', 'Pincel, pá e pote! Todos começam com P!',
+    'Vamos pintar!', 'Azul com amarelo fica verde!', 'Que flor linda! Você vai levar para casa no fim do dia.',
+    'Antes do lanche, mãos limpinhas!', 'Cada um com a sua lancheira!', 'Hora do recreio!', 'Vamos plantar uma cenoura!',
+    'Tchau, Pipoca! Até amanhã!'].forEach(t => f(t));
+}
+function escolaPipoca(f) {
+  ['Presente!', 'Pincel!', 'Pá!', 'Pote!', 'Bola!', 'Tambor!', 'Chegamos na escola!'].forEach(t => f(t));
+}
 function livre(f) {
   f('Esta é a minha casa! Tire coisas do baú e arrume do seu jeito.');
   f('Que bom que você voltou!');
@@ -573,9 +903,12 @@ function pais(f) {
 
 // ================================================================ montagem
 const ATIVIDADES = {
-  torre: (f, p) => (p.modo === 'comparar' ? torreComparar(f, p) : torreConstruir(f, p)),
+  torre: (f, p, n) => (p.modo === 'comparar' ? torreComparar(f, p) : torreConstruir(f, p, n)),
   pintinhos: (f, p) => (p.modo === 'comparar' ? pintinhosComparar(f, p) : pintinhosNumero(f, p)),
-  tracar, juntar, separar, feirinha, sapinho,
+  tracar: (f, p, n) => { tracar(f, p); tracarEstagios(f, p, n); },
+  juntar, separar,
+  feirinha: (f, p, n) => { feirinha(f, p); feirinhaEstagios(f, p, n); },
+  sapinho: (f, p, n) => { sapinho(f, p, n); sapinhoEstagios(f, p, n); },
 };
 
 export default function frasesExtras() {
@@ -599,6 +932,8 @@ export default function frasesExtras() {
   });
   album(coletor('album'));
   livre(coletor('livre'));
+  escolaCapi(coletor('escola-capi'));
+  escolaPipoca(coletor('escola-pipoca'));
   pais(coletor('pais'));
   return lista;
 }

@@ -43,12 +43,19 @@
     s += f('M-156 -58 H156 V-46 Q156 -28 138 -28 H-138 Q-156 -28 -156 -46 Z', S1);
     s += costura('M-140 -40 H140', S2);
     // almofadas do assento (o assento fica a -150)
-    for (const x0 of [-126, 0]) {
+    [-126, 0].forEach((x0, k) => {
+      if (op.senta === k) {
+        // a Pipoca está sentada aqui: a almofada afunda no meio
+        s += p(`M${x0 + 18} -158 Q ${x0 + 63} -140 ${x0 + 108} -158 Q ${x0 + 126} -158 ${x0 + 126} -140 V -124 Q ${x0 + 126} -106 ${x0 + 108} -106 H ${x0 + 18} Q ${x0} -106 ${x0} -124 V -140 Q ${x0} -158 ${x0 + 18} -158 Z`, S, 5);
+        s += fr(x0 + 6, -126, 114, 14, S1, 6);
+        s += f(`M${x0 + 26} -154 Q ${x0 + 63} -138 ${x0 + 100} -154 Q ${x0 + 63} -128 ${x0 + 26} -154 Z`, S2, .5);
+        return;
+      }
       s += r(x0, -158, 126, 52, S, 18, 5);
       s += fr(x0 + 6, -128, 114, 16, S1, 6);
       s += costura(`M${x0 + 14} -146 H${x0 + 112}`, SL, 3, '6 6');
       s += brilho(x0 + 40, -148, 28, 5, -2, .45);
-    }
+    });
     // braços com rolinho na frente
     for (const lado of [-1, 1]) {
       const x = lado * 150;
@@ -382,8 +389,12 @@
     return s;
   }
 
-  /** Rede listrada num suporte de madeira (fica de pé sozinha). */
-  function rede(op = {}) {
+  /** Rede listrada num suporte de madeira (fica de pé sozinha). Desenhada no tamanho antigo e ampliada (K_REDE) para a
+   *  Pipoca caber deitada com folga. */
+  const K_REDE = 1.42;
+  function rede(op = {}) { return em(0, 0, K_REDE, redeBase(op)); }
+  function redeBase(op = {}) {
+    // limpa: pano cru liso com duas listras na barra, uma travessa de madeira em cada ponta e três cordas de cada lado
     const M = COR.mad2;
     let s = sombra(0, 2, 200, 12);
     // suporte
@@ -392,28 +403,35 @@
     s += l('M178 -18 Q200 -150 164 -262', T, 18) + l('M178 -18 Q200 -150 164 -262', M, 10);
     s += l('M-186 -120 Q-196 -170 -180 -220', tom(M, .3), 3) + l('M186 -120 Q196 -170 180 -220', tom(M, .3), 3);
     s += c(-164, -262, 10, COR.mad3, 4) + c(164, -262, 10, COR.mad3, 4);
-    // cordinhas
     const ini = s.length;
+    // cordas
     let cord = '';
-    for (const k of [-1, 1]) for (let j = 0; j < 5; j++) cord += `M${k * 164} -258 L${k * (120 - j * 2)} ${-176 + j * 12} `;
+    for (const k of [-1, 1]) for (const y of [-178, -152, -128]) cord += `M${k * 164} -258 L${k * 121} ${y} `;
     s += l(cord, '#E8D5B0', 3);
-    // pano (barriga para baixo) em faixas coloridas
-    const cores = [COR.coral, COR.amarelo2, COR.agua, COR.roxo, COR.rosa, COR.verde];
-    const tt = x => Math.max(0, Math.min(1, (x + 120) / 240)), topo = x => -176 - 96 * tt(x) * (1 - tt(x)), fundo = x => -128 + 216 * tt(x) * (1 - tt(x));
-    s += p('M-122 -176 Q0 -224 122 -176 L120 -128 Q0 -20 -120 -128 Z', COR.coral, 6);
-    for (let i = 1; i < cores.length; i += 2) {
-      const xa = -120 + i * 40, xb = Math.min(118, xa + 40), pts = [0, .25, .5, .75, 1].map(t => xa + (xb - xa) * t);
-      s += f('M' + pts.map(x => `${n(x)} ${n(topo(x) + 5)}`).join(' L') + ' L' + pts.reverse().map(x => `${n(x)} ${n(fundo(x) - 5)}`).join(' L') + ' Z', cores[i]);
-    }
-    s += l('M-100 -184 Q0 -214 100 -184', COR.creme, 4);
-    s += f('M-112 -122 Q0 -36 112 -122 L116 -126 Q0 -22 -116 -126 Z', T, .15);
-    // franja
-    let fr2 = '';
-    for (let x = -110; x <= 110; x += 12) { const y = fundo(x) - 2; fr2 += `M${x} ${n(y)} l ${x / 40} 22 `; }
-    s += l(fr2, COR.amarelo2, 4);
-    s += l('M-120 -128 Q0 -20 120 -128', T, 5);
-    s += brilho(-60, -168, 30, 5, 4, .45);
+    // pano (o fundo: a parte de trás da rede)
+    s += p('M-122 -176 Q0 -224 122 -176 L120 -128 Q0 -20 -120 -128 Z', PANO_REDE, 6);
+    s += f('M-112 -122 Q0 -36 112 -122 L116 -126 Q0 -22 -116 -126 Z', T, .1);
+    s += l('M-108 -182 Q0 -216 108 -182', '#FFFFFF', 4);
+    s += listrasDaRede() + l('M-120 -128 Q0 -20 120 -128', T, 5) + travessasDaRede();
+    s += brilho(-60, -168, 30, 5, 4, .5);
     if (op.balanca) s = s.slice(0, ini) + `<g class="${op.balanca}">${s.slice(ini)}</g>`;
+    return s;
+  }
+  const PANO_REDE = '#FFF6E8';
+  /** as duas listras da barra de baixo (acompanham a barriga do pano) */
+  const listrasDaRede = () => l('M-114 -136 Q0 -40 114 -136', COR.coral, 6) + l('M-110 -147 Q0 -58 110 -147', COR.agua, 3.5);
+  /** as travessas de madeira das pontas, onde as cordas prendem */
+  const travessasDaRede = () => [-1, 1].map(k => l(`M${k * 121} -182 V -124`, T, 11) + l(`M${k * 121} -182 V -124`, COR.mad1, 5)).join('');
+
+  /** A beirada da frente do pano da rede (fica por cima da Pipoca deitada: ela aparece dentro da rede). */
+  function redeFrente() { return em(0, 0, K_REDE, redeFrenteBase()); }
+  function redeFrenteBase() {
+    const tt = x => Math.max(0, Math.min(1, (x + 120) / 240)), fundo = x => -128 + 216 * tt(x) * (1 - tt(x)), topo = x => -152 + 112 * tt(x) * (1 - tt(x));
+    const xs = [-120, -90, -60, -30, 0, 30, 60, 90, 120];
+    const beira = 'M' + xs.map(x => `${x} ${n(topo(x))}`).join(' L');
+    let s = p(beira + ' L' + xs.slice().reverse().map(x => `${x} ${n(fundo(x))}`).join(' L') + ' Z', PANO_REDE, 5);
+    s += f('M-112 -122 Q0 -36 112 -122 L116 -126 Q0 -22 -116 -126 Z', T, .1);
+    s += l(beira, '#FFFFFF', 4) + listrasDaRede() + l('M-120 -128 Q0 -20 120 -128', T, 5) + travessasDaRede();
     return s;
   }
 
@@ -451,7 +469,8 @@
   }
 
   /** Aquário redondinho num móvel baixo, com peixinhos, alga e bolhas. */
-  function aquario() {
+  /** semPeixes: os peixes (e as bolhinhas) ficam de fora: na casa eles nadam por cima (ver A.aquario em acoes.js). */
+  function aquario(semPeixes = false) {
     const M = COR.mad2;
     let s = sombra(0, 2, 84, 10);
     // móvel
@@ -466,8 +485,10 @@
     s += l('M-44 -110 Q-54 -130 -44 -148 Q-36 -164 -46 -178 M-34 -110 Q-28 -126 -36 -142', '#3FA35A', 6);
     // peixinhos
     const peixe = (x, y, cor, ld) => p(`M${x} ${y} q ${ld * 16} -14 ${ld * 30} 0 q ${-ld * 14} 14 ${-ld * 30} 0 Z`, cor, 3.5) + p(`M${x} ${y} l ${-ld * 12} -9 v 18 Z`, cor, 3.5) + fe(x + ld * 22, y - 2, 2.5, 2.5, T);
-    s += peixe(4, -158, COR.coral, 1) + peixe(30, -128, COR.amarelo2, -1);
-    for (const [x, y, rr] of [[30, -166, 5], [36, -180, 3.5], [32, -192, 2.5]]) s += `<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+    if (!semPeixes) {
+      s += peixe(4, -158, COR.coral, 1) + peixe(30, -128, COR.amarelo2, -1);
+      for (const [x, y, rr] of [[30, -166, 5], [36, -180, 3.5], [32, -192, 2.5]]) s += `<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+    }
     s += l('M-64 -184 H64', '#fff', 3) + r(-76, -214, 152, 16, COR.agua, 6, 5);
     s += brilho(-52, -170, 6, 22, 0, .55);
     return s;
@@ -597,7 +618,7 @@
       fb('sala-onda', '50% 100%', 'salaOnda .7s ease-out'),
       '@keyframes salaOnda{25%{transform:scale(1.03,.6)}55%{transform:scale(.99,1.25)}80%{transform:scale(1.01,.92)}}',
       fb('sala-rede', '50% 0', 'salaRede 1.3s ease-in-out infinite alternate'),
-      '@keyframes salaRede{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}',
+      '@keyframes salaRede{from{transform:scale(.955,.82)}to{transform:scale(1.045,1.06)}}',   // inclina: as pontas de cima, presas nos ganchos, não saem do lugar
       fb('sala-livro', '50% 100%', 'salaLivro 1s ease-in-out'),
       '@keyframes salaLivro{35%,65%{transform:translateY(-44px) rotate(-6deg)}}',
       fb('sala-piao', 'center', 'salaPiao .24s linear 6'),
@@ -641,17 +662,22 @@
   const ACOES = {
     // almofadas dão um pulinho
     sofa: {
-      desenho: e => (ativo(e, 'alm') ? variante('sofa-pula', () => sofa({ alm: 'sala-pula' })) : CASA.desenho('sofa')),
-      tocar(ctx) { momento(ctx, 'alm', 800); ctx.som('pulo'); ctx.particulas('coracao', 0, -250, 2, { dy: -90, espalha: 70 }); },
+      desenho: e => (ativo(e, 'alm') ? variante('sofa-pula' + (e.pip != null ? e.pip : ''), () => sofa({ alm: 'sala-pula', senta: e.pip }))
+        : e && e.pip != null ? variante('sofa-senta' + e.pip, () => sofa({ senta: e.pip })) : CASA.desenho('sofa')),
+      // a Pipoca senta numa das duas almofadas do assento (ela afunda)
+      lugares: [{ x: -63, y: -98, pose: 'sentada', alcance: [70, 300, 170] }, { x: 63, y: -98, pose: 'sentada', alcance: [70, 300, 170] }],
+      tocar(ctx) { momento(ctx, 'alm', 800); ctx.som('pulo'); ctx.particulas('coracao', 0, -250, 2, { dy: -90, espalha: 70 }); if (ctx.estado.pip != null) ctx.pipocaCara({ feliz: 1, bAbre: .8 }, 800); },
     },
     poltrona: {
       desenho: e => (ativo(e, 'alm') ? variante('poltrona-pula', () => poltrona({ alm: 'sala-pula' })) : CASA.desenho('poltrona')),
-      tocar(ctx) { momento(ctx, 'alm', 700); ctx.som('pulo'); ctx.particulas('coracao', 0, -240, 1, { dy: -90 }); },
+      lugares: [{ x: 0, y: -98, pose: 'sentada', alcance: [90, 300, 170] }],
+      tocar(ctx) { momento(ctx, 'alm', 700); ctx.som('pulo'); ctx.particulas('coracao', 0, -240, 1, { dy: -90 }); if (ctx.estado.pip != null) ctx.pipocaCara({ feliz: 1, bAbre: .8 }, 800); },
     },
     // amassa e volta
     pufe: {
       desenho: e => (ativo(e, 'amassa') ? `<g class="sala-amassa">${CASA.desenho('pufe')}</g>` : CASA.desenho('pufe')),
-      tocar(ctx) { momento(ctx, 'amassa', 750); ctx.som('bolha'); ctx.particulas('estrela', 0, -70, 3, { dy: -60, espalha: 90 }); },
+      lugares: [{ x: 0, y: -36, pose: 'sentada', alcance: [80, 300, 120] }],
+      tocar(ctx) { momento(ctx, 'amassa', 750); ctx.som('bolha'); ctx.particulas('estrela', 0, -70, 3, { dy: -60, espalha: 90 }); if (ctx.estado.pip != null) ctx.pipocaCara({ feliz: 1, bAbre: .8 }, 800); },
     },
     // ondula como um lençol sacudido
     tapeteSala: {
@@ -664,6 +690,19 @@
       sobre: e => (e.balanca === 2
         ? [[-20, 0], [10, 1.1]].map(([x, d]) => `<text class="casa-sobe" style="animation-delay:${d}s" x="${x}" y="-150" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="34" fill="#fff" stroke="${T}" stroke-width="5" paint-order="stroke">z</text>`).join('')
         : ''),
+      // a Pipoca deita na rede (a beirada da frente do pano fica por cima dela); tocar: a rede balança com ela dentro
+      lugares: [{
+        x: 150, y: -226, pegaX: -150, alcance: [190, 330, 250], deitada: true, pose: 'deitada',
+        frente: e => variante('rede-frente', redeFrente),
+        mexe: e => (e.balanca ? { tipo: 'escala', de: [.955, .82], ate: [1.045, 1.06], pivo: [0, -258 * K_REDE], ms: 1300 } : null),
+        tocar(ctx) {
+          const e = ctx.estado;
+          e.balanca = e.balanca ? 0 : 1;
+          ctx.som(e.balanca ? 'pegar' : 'clique');
+          if (e.balanca) ctx.pipocaCara({ feliz: 1, bAbre: .7 }, 1200);
+          ctx.mudou();
+        },
+      }],
       tocar(ctx) {
         const e = ctx.estado;
         e.balanca = ((e.balanca || 0) + 1) % 3;
@@ -690,6 +729,8 @@
         return CASA.desenho('estante');
       },
       tocar(ctx) {
+        // a Pipoca está sentada ou deitada na sala, de mãos vazias: ela pega um livro da estante para ler
+        if (CASA.LIVRO_NA_MAO && ctx.pipocaPega(CASA.LIVRO_NA_MAO)) { momento(ctx, 'livro', 1000); return; }
         const vez = (vezEstante.get(ctx.estado) || 0) + 1, q = ['livro', 'piao', 'bola'][(vez - 1) % 3];
         vezEstante.set(ctx.estado, vez);
         momento(ctx, q, q === 'livro' ? 1000 : q === 'piao' ? 1500 : 1100);

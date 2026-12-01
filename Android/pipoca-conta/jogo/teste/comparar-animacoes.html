@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparar animações</title>
+<style>
+  :root { --tinta: #3A2A5A; --fundo: #FFF8EE; --cartao: #FFFFFF; --borda: #E3D8F0; --roxo: #9B7BFF; --coral: #FF7A6B; --verde: #2E9E57; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; color: var(--tinta); background: var(--fundo); }
+  header { padding: 14px 20px 8px; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  header p { margin: 0; font-size: 14px; opacity: .8; }
+  .lista { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; }
+  .lista button { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--borda); background: var(--cartao); color: var(--tinta); cursor: pointer; }
+  .lista button.atual { border-color: var(--roxo); background: #EFE8FF; font-weight: 700; }
+  .info { margin: 0 20px; padding: 12px 16px; background: var(--cartao); border: 2px solid var(--borda); border-radius: 14px; }
+  .info h2 { margin: 0 0 4px; font-size: 18px; }
+  .info p { margin: 0; font-size: 15px; line-height: 1.4; }
+  .info .acoes { margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .info .acoes button { font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 10px; border: 0; background: var(--roxo); color: #fff; cursor: pointer; }
+  .info .estado { font-size: 13px; opacity: .75; }
+  .lado { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px 20px 30px; }
+  .lado figure { margin: 0; }
+  .lado figcaption { font-weight: 700; margin-bottom: 6px; }
+  .lado figure:first-child figcaption { color: var(--coral); }
+  .lado figure:last-child figcaption { color: var(--verde); }
+  iframe { width: 100%; aspect-ratio: 16 / 9; border: 3px solid var(--borda); border-radius: 14px; background: #BFE8FF; }
+  @media (max-width: 800px) { .lado { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Comparar animações da Casa da Pipoca</h1>
+  <p>Escolha uma animação: as duas casas recarregam e fazem a mesma coisa ao mesmo tempo. À esquerda, as animações de antes (anim=velha); à direita, as de agora. Pode também mexer nas casas com o mouse.</p>
+</header>
+<div class="lista" id="lista"></div>
+<div class="info"><h2 id="titulo"></h2><p id="texto"></p>
+  <div class="acoes"><button id="repetir">Repetir</button><span class="estado" id="estado"></span></div></div>
+<div class="lado">
+  <figure><figcaption>Antes</figcaption><iframe id="velho" title="Antes"></iframe></figure>
+  <figure><figcaption>Agora</figcaption><iframe id="novo" title="Depois"></iframe></figure>
+</div>
+<script>
+(() => {
+  const BASE = '#tela=livre&assinante=1&dados=memoria&voz=muda&semente=7';
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  // ---------------------------------------------------------------- ajudantes que agem dentro de uma casa (W = janela do iframe)
+  const casa = W => W.PC.debug.casa;
+  /** posição na tela do iframe (px do cliente) de um ponto do mundo da casa */
+  function naTela(W, x, y) {
+    const m = W.document.querySelector('.pc-casa-mundo').getBoundingClientRect(), k = m.width / W.CASA.W;
+    return { x: m.left + x * k, y: m.top + y * k };
+  }
+  function evento(W, alvo, tipo, p) {
+    alvo.dispatchEvent(new W.PointerEvent(tipo, { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: tipo === 'pointerup' ? 0 : 1, clientX: p.x, clientY: p.y }));
+  }
+  /** arrasta a Pipoca pelo meio do corpo, passando pelos pontos (do mundo), e solta */
+  async function arrastarPipoca(W, pontos, msPorTrecho = 260) {
+    const el = W.document.querySelector('.pc-casa-pipoca'), r = el.getBoundingClientRect();
+    let p = { x: r.left + r.width / 2, y: r.top + r.height * .45 };
+    const alvo = W.document.elementFromPoint(p.x, p.y) || el;
+    evento(W, alvo, 'pointerdown', p);
+    for (const w of pontos) {
+      const q = naTela(W, w[0], w[1]), n = Math.max(6, Math.round(msPorTrecho / 16));
+      for (let i = 1; i <= n; i++) { evento(W, alvo, 'pointermove', { x: p.x + (q.x - p.x) * i / n, y: p.y + (q.y - p.y) * i / n }); await espera(16); }
+      p = q;
+    }
+    evento(W, alvo, 'pointerup', p);
+  }
+  const garantir = (C, id, x, y) => { if (!C.estado().itens.find(i => i.id === id)) C.por(id, x, y); };
+
+  // ---------------------------------------------------------------- as animações
+  const DEMOS = [
+    { n: 1, nome: 'Pegar e soltar a Pipoca', texto: 'Ao pegar, ela estica um pouco; arrastando, balança pendurada no dedo, atrasada em relação ao movimento; ao pousar, achata no chão e volta com mola (mais forte quanto mais alta a queda).',
+      async rodar(W) { const C = casa(W); C.zoom(.9); C.camera(1350, 1300); C.pipoca(2300, 1910); await espera(600);
+        await arrastarPipoca(W, [[2000, 1650], [2600, 1550], [2150, 1450], [2450, 1400]], 300); } },
+    { n: 2, nome: 'Comer', texto: 'Respira e abre a boca antes de cada mordida, a cabeça avança na mordida, mastiga abrindo e fechando a boca, e o ritmo entre as mordidas varia. Em pé, comemora no fim.',
+      async rodar(W) { const C = casa(W); C.zoom(1.35); C.camera(4600, 1420); C.pipoca(5080, 1910); C.brincar('geladeira'); await espera(900); C.solta('geladeira', 'melancia', 5080, 1760); } },
+    { n: 3, nome: 'Chute na bola', texto: 'Antecipação: a perna vai para trás antes do chute; depois do chute, a perna continua para a frente e o corpo inclina.',
+      async rodar(W) { const C = casa(W); C.zoom(.8); C.camera(1500, 1150); C.pipoca(2300, 1910); garantir(C, 'bola', 2900, 1910); await espera(700); C.largar('bola', 2330, 1800); } },
+    { n: 4, nome: 'Bola quicando', texto: 'A bola achata ao bater no chão, nas paredes e nos móveis, e estica na direção do movimento quando está rápida.',
+      async rodar(W) { const C = casa(W); C.zoom(.62); C.camera(600, 1000); C.pipoca(3600, 1910); garantir(C, 'bola', 2300, 1910); await espera(600); C.jogar('bola', 2300, 1700, -1500, -1300); } },
+    { n: 5, nome: 'Comemoração (secar com a toalha)', texto: 'Ao ficar seca, em vez do pulinho com braços para cima, pula mais alto com os punhos para cima e segura a pose um instante. O "joia" depois da privada também ficou maior.',
+      async rodar(W) { const C = casa(W); C.zoom(1); C.camera(4700, 420); C.pipoca(7016, 850); await espera(500); C.pipoca(5700, 1010); await espera(900);
+        C.solta('toalhas', 'toalha', 5700, 860); } },
+    { n: 6, nome: 'Comida voando até a mão', texto: 'A comida vai de onde foi solta até a mão dela num arco, em vez de aparecer direto na mão.',
+      async rodar(W) { const C = casa(W); C.zoom(1.35); C.camera(4600, 1420); C.pipoca(5080, 1910); C.brincar('geladeira'); await espera(900); C.solta('geladeira', 'bolo', 4930, 1620); } },
+    { n: 7, nome: 'Beber', texto: 'Respira antes, a cabeça vai para trás junto com a garrafa a cada gole, e termina com um "ahh" (boca aberta, sorriso, ombros relaxando).',
+      async rodar(W) { const C = casa(W); C.zoom(1.35); C.camera(4600, 1420); C.pipoca(5080, 1910); C.brincar('geladeira'); await espera(900); C.solta('geladeira', 'suco', 5080, 1760); } },
+    { n: 8, nome: 'Sentar e deitar', texto: 'Em vez de aparecer no lugar, ela vai do ponto onde foi solta até o assento num arco curto e se acomoda com um achatadinho. Na demonstração: sofá e depois a cama.',
+      async rodar(W) { const C = casa(W); C.zoom(1); C.camera(1200, 1350); C.pipoca(2300, 1910); await espera(500); C.pipoca(1620, 1640); await espera(2200);
+        C.camera(350, 480); await espera(400); C.pipoca(760, 880); } },
+    { n: 9, nome: 'Carrinho e pião', texto: 'O carrinho arranca com um tranquinho para trás e para balançando. O pião vai perdendo força, bamboleia cada vez mais, cai de lado e levanta.',
+      async rodar(W) { const C = casa(W); C.zoom(.8); C.camera(1500, 1150); C.pipoca(2300, 1910); garantir(C, 'carrinho', 2900, 1910); garantir(C, 'piao', 3300, 1910); await espera(700);
+        C.largar('carrinho', 2330, 1800); await espera(2000); C.brincar('piao'); await espera(400); C.brincar('carrinho'); } },
+    { n: 10, nome: 'Abraço no ursinho', texto: 'Os braços dela passam por cima do ursinho (antes ficavam atrás dele) e ela aperta: o ursinho achata duas vezes.',
+      async rodar(W) { const C = casa(W); C.zoom(1.35); C.camera(1900, 1400); C.pipoca(2300, 1910); garantir(C, 'ursinho', 2700, 1910); await espera(700); C.largar('ursinho', 2300, 1800); } },
+    { n: 12, nome: 'Objetos de pulinho', texto: 'Agacham antes de pular (antecipação) e cada um pula numa altura um pouco diferente. Na demonstração: as almofadas do sofá, o pufe e a poltrona, várias vezes.',
+      async rodar(W) { const C = casa(W); C.zoom(.9); C.camera(1350, 1300); garantir(C, 'pufe', 2500, 1910); garantir(C, 'poltrona', 2800, 1910); C.pipoca(3300, 1910); await espera(600);
+        for (let k = 0; k < 3; k++) { C.brincar('sofa'); await espera(150); C.brincar('pufe'); await espera(150); C.brincar('poltrona'); await espera(1100); } } },
+    { n: 13, nome: 'Rede e balanço', texto: 'O vaivém para um instante nas pontas, como um balanço de verdade (antes era um ir e vir sem pausa).',
+      async rodar(W) { const C = casa(W); C.zoom(.9); C.camera(2300, 1300); garantir(C, 'rede', 3000, 1910); await espera(500); C.pipoca(3000, 1700); C.brincar('rede'); await espera(5000);
+        C.camera(7850, 1150); C.pipoca(8300, 1800); C.brincar('balanco'); } },
+    { n: 14, nome: 'Enfeites balançando', texto: 'Cada enfeite balança com uma amplitude um pouco diferente, para não parecerem iguais. Na demonstração: bandeirinhas, vasinho, luzinhas e a toalha.',
+      async rodar(W) { const C = casa(W); C.zoom(.62); C.camera(700, 300); await espera(500);
+        for (let k = 0; k < 2; k++) { ['bandeirinhas', 'vasinho', 'mobile', 'portaRetrato'].forEach(id => C.brincar(id)); await espera(2200); } } },
+  ];
+
+  // ---------------------------------------------------------------- tela
+  const lista = document.getElementById('lista'), velho = document.getElementById('velho'), novo = document.getElementById('novo');
+  const estado = document.getElementById('estado');
+  let atual = DEMOS[0], vez = 0;
+  DEMOS.forEach(d => {
+    const b = document.createElement('button');
+    b.textContent = d.n + '. ' + d.nome;
+    b.onclick = () => { atual = d; mostrar(); };
+    d.botao = b; lista.appendChild(b);
+  });
+  document.getElementById('repetir').onclick = () => mostrar();
+  function carregar(fr, url) {
+    return new Promise(ok => {
+      fr.onload = async () => {
+        for (let k = 0; k < 120; k++) { const W = fr.contentWindow; if (W.PC && W.PC.debug && W.PC.debug.casa && W.document.querySelector('.pc-casa-pipoca svg')) break; await espera(100); }
+        await espera(1600);
+        ok(fr.contentWindow);
+      };
+      fr.src = '../index.html?r=' + Date.now() + url;          // (o ?r= muda a cada vez: só mudar o # não recarrega)
+    });
+  }
+  async function mostrar() {
+    const minha = ++vez, d = atual;
+    DEMOS.forEach(x => x.botao.classList.toggle('atual', x === d));
+    document.getElementById('titulo').textContent = d.n + '. ' + d.nome;
+    document.getElementById('texto').textContent = d.texto;
+    estado.textContent = 'Carregando as duas casas...';
+    const [Wv, Wn] = await Promise.all([carregar(velho, BASE + '&anim=velha'), carregar(novo, BASE)]);
+    if (minha !== vez) return;
+    estado.textContent = 'Rodando.';
+    try { await Promise.all([d.rodar(Wv), d.rodar(Wn)]); } catch (e) { estado.textContent = 'Erro: ' + e.message; console.error(e); return; }
+    if (minha === vez) estado.textContent = 'Pronto. Use "Repetir" para ver de novo.';
+  }
+  mostrar();
+})();
+</script>
+</body>
+</html>

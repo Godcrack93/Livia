@@ -1,4 +1,4 @@
-/* Pipoca Aprende — banco de palavras das brincadeiras de letras (PROJETO.md 5.8 a 5.14). Dono: núcleo.
+/* Mundo da Pipoca — banco de palavras das brincadeiras de letras (PROJETO.md 5.8 a 5.14). Dono: núcleo.
    Cada palavra: { id, texto: 'BANANA', silabas: ['BA', 'NA', 'NA'], inicial: 'B', figura, rima?, bicho? }
      figura   'obj:<id>' (desenho de objeto: js/palavras-arte.js) ou 'fig:<figNN>' (o bicho do álbum)
      rima     grupo de rima ('ato', 'ao', ...): palavras do mesmo grupo rimam (PC.palavras.gruposDeRima() = grupos com 2 ou mais)

@@ -1,4 +1,4 @@
-// Pipoca Aprende — monta gravacao/frases.json: a lista de TODAS as frases que a Pipoca fala, na ordem em que a criança
+// Mundo da Pipoca — monta gravacao/frases.json: a lista de TODAS as frases que a Pipoca fala, na ordem em que a criança
 // as encontra no jogo, cada uma com o nome do arquivo de áudio e a tag de emoção para o ElevenLabs.
 // Fontes:
 //   ferramentas/saida/falas-coletadas.json   (frases-coletar.mjs: o robô jogando as 60 estações)

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pipoca Aprende — manifesto (PROJETO.md, seção 11).
+<!-- Mundo da Pipoca — manifesto (PROJETO.md, seção 11).
      O app NÃO declara a permissão INTERNET: o jogo vem todo de dentro do APK e a WebView bloqueia a rede.
      O manifesto mesclado é o que vale. Com a Billing 9.1.0 ele fica com:
        com.android.vending.BILLING    (cobrança: conversa com o app da Play Store)
        INTERNET e ACCESS_NETWORK_STATE (datatransport, que a biblioteca de cobrança usa para mandar os registros dela)
-       br.livia.pipocaaprende.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION (androidx.core; interna, só o próprio app)
+       br.livia.mundodapipoca.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION (androidx.core; interna, só o próprio app)
      Confira de novo a cada atualização de biblioteca (app/build/intermediates/merged_manifest/). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -16,13 +16,6 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
 
-    <!-- A partir do Android 11, o app só enxerga os motores de voz (TextToSpeech) declarados aqui. -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
-    </queries>
-
     <application
         android:allowBackup="true"
         android:appCategory="game"
@@ -33,7 +26,7 @@
         android:label="@string/nome_app"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Tema.PipocaAprende"
+        android:theme="@style/Tema.MundoDaPipoca"
         android:usesCleartextTraffic="false"
         tools:targetApi="33">
 

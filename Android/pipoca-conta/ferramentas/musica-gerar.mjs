@@ -1,4 +1,4 @@
-// Pipoca Aprende — gera a música de fundo no ElevenLabs (Eleven Music) a partir de um plano por seções.
+// Mundo da Pipoca — gera a música de fundo no ElevenLabs (Eleven Music) a partir de um plano por seções.
 // Lê:  gravacao/musica-plano.json (modelo, formato e as seções), gravacao/chave-elevenlabs-musica.txt (chave com permissão "Music").
 // Grava: gravacao/musica/<nome>-<n>.mp3 — cada rodada cria um arquivo novo (nunca apaga os anteriores), para ouvir e escolher.
 // CADA RODADA GASTA CRÉDITO (a música inteira). O ElevenLabs não segue partitura: cada rodada sai com uma melodia diferente.

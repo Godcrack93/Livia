@@ -1,4 +1,4 @@
-/* Pipoca Aprende — música de fundo (PROJETO.md 6.6): um arquivo só, em loop, bem baixinho.
+/* Mundo da Pipoca — música de fundo (PROJETO.md 6.6): um arquivo só, em loop, bem baixinho.
    Toca num <audio> (não decodifica a música inteira na memória, o que pesaria em aparelho fraco).
    A música abaixa sozinha enquanto a Pipoca fala e dentro das brincadeiras, e para na tela de descanso.
    PC.musica.iniciar() precisa ser chamado num toque (o app chama no primeiro toque da tela); o app também

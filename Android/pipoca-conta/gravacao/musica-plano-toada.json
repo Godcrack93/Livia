@@ -1,0 +1,63 @@
+{
+  "nome": "toada",
+  "modelo": "music_v2_5",
+  "formato": "mp3_44100_128",
+  "plano": {
+    "chunks": [
+      {
+        "text": "[Intro]\n{a fingerpicked nylon guitar starts alone, gentle and welcoming}",
+        "duration_ms": 8000,
+        "positive_styles": [
+          "Brazilian toada", "gentle children's music", "instrumental", "fingerpicked nylon guitar",
+          "glockenspiel", "recorder flute", "soft upright bass", "light egg shaker", "calm", "warm",
+          "welcoming", "sunny", "84 bpm", "D major", "acoustic instruments", "sparse arrangement",
+          "soft dynamics", "background music", "good production quality"
+        ],
+        "negative_styles": ["vocals", "singing", "lyrics", "drum kit", "electric guitar", "synthesizer", "loud", "busy", "sad", "melancholic", "dark"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Theme A]\n{a glockenspiel plays a simple, sweet melody a small child could hum, over the guitar and a soft upright bass}",
+        "duration_ms": 24000,
+        "positive_styles": ["Brazilian toada", "gentle children's music", "instrumental", "glockenspiel melody", "fingerpicked nylon guitar", "soft upright bass", "calm", "warm", "simple sweet melody", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "drum kit", "electric guitar", "synthesizer", "loud"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Theme B]\n{a recorder flute answers with a new gentle melody; the glockenspiel rests; a light egg shaker joins}",
+        "duration_ms": 24000,
+        "positive_styles": ["Brazilian toada", "gentle children's music", "instrumental", "recorder flute melody", "fingerpicked nylon guitar", "soft upright bass", "light egg shaker", "calm", "sunny", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "drum kit", "electric guitar", "synthesizer", "loud"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Theme A]\n{the first melody returns on the glockenspiel, with the recorder flute playing a soft harmony}",
+        "duration_ms": 20000,
+        "positive_styles": ["Brazilian toada", "gentle children's music", "instrumental", "glockenspiel melody", "recorder flute harmony", "fingerpicked nylon guitar", "soft upright bass", "calm", "warm", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "drum kit", "electric guitar", "synthesizer", "loud"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Bridge]\n{quieter: only the guitar and a kalimba trading short, curious phrases}",
+        "duration_ms": 20000,
+        "positive_styles": ["gentle children's music", "instrumental", "fingerpicked nylon guitar", "kalimba", "quiet", "curious", "sparse", "calm", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "drum kit", "electric guitar", "synthesizer", "loud"],
+        "context_adherence": "medium"
+      },
+      {
+        "text": "[Theme A]\n{everyone returns warmly with the first melody: glockenspiel, recorder flute, guitar, bass and the light shaker}",
+        "duration_ms": 22000,
+        "positive_styles": ["Brazilian toada", "gentle children's music", "instrumental", "glockenspiel melody", "recorder flute", "fingerpicked nylon guitar", "soft upright bass", "light egg shaker", "warm", "happy", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "drum kit", "electric guitar", "synthesizer", "loud"],
+        "context_adherence": "high"
+      },
+      {
+        "text": "[Outro]\n{the melody slows a little and ends on one soft final guitar chord with a last glockenspiel note}",
+        "duration_ms": 8000,
+        "positive_styles": ["Brazilian toada", "gentle children's music", "instrumental", "fingerpicked nylon guitar", "glockenspiel", "gentle ending", "final chord", "acoustic instruments", "good production quality"],
+        "negative_styles": ["vocals", "singing", "drum kit", "electric guitar", "synthesizer", "fade out"],
+        "context_adherence": "high"
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-/* Pipoca Aprende — figurinhas fig51–fig59 (Floresta, estações de letras).
+/* Mundo da Pipoca — figurinhas fig51–fig59 (Floresta, estações de letras).
    Mesmo estilo das figurinhas de figurinhas.js (chibi, contorno #3A2A5A, cores chapadas, brilhos brancos), com as
    peças de PC.figurinhas.pecas. Cada função devolve o miolo SVG no quadro 200×200 (a borda de adesivo é aplicada
    por figurinhas.js). A fig60 (a Pipoca lendo) fica em figurinhas.js.

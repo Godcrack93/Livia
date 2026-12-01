@@ -1,4 +1,4 @@
-/* Pipoca Aprende — assinatura.
+/* Mundo da Pipoca — assinatura.
    No app Android, quem fala com o Google Play Billing é o código nativo (ponte PipocaAndroid); aqui só guardamos
    o estado e avisamos as telas. No navegador (sem a ponte), a assinatura é simulada para testes; no APK a simulação
    não existe, porque a ponte sempre existe lá.

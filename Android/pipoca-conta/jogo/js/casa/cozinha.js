@@ -17,14 +17,6 @@
     kx = kx == null ? Math.min(w * .16, 20) : kx; ky = ky == null ? Math.min(h * .14, 12) : ky;
     return r(x, y, w, h, tom(cor, -.16), rx, 0) + fr(x, y, w - kx, h - ky, cor, rx) + ro(x, y, w, h, rx, sw);
   };
-  /** letrinha desenhada por traço (com contorno) */
-  const LETRAS = {
-    A: 'M-12 15 L 0 -15 L 12 15 M-6.5 4 H 6.5',
-    B: 'M-9 -15 V 15 M-9 -15 H 1 Q 10 -15 10 -7.5 Q 10 0 1 0 H -9 M1 0 Q 12 0 12 7.5 Q 12 15 1 15 H -9',
-    C: 'M11 -9 Q 7 -15 0 -15 Q -12 -15 -12 0 Q -12 15 0 15 Q 7 15 11 9',
-    D: 'M-10 -15 V 15 H -2 Q 12 15 12 0 Q 12 -15 -2 -15 Z',
-    E: 'M10 -15 H -9 V 15 H 10 M-9 0 H 5',
-  };
   /** uma pipoquinha (tufo creme) */
   const pipoca = (x, y, k = 1) => em(x, y, k,
     p('M-9 4 Q -14 -4 -7 -8 Q -5 -15 2 -12 Q 9 -15 11 -7 Q 16 0 9 6 Q 4 11 -2 8 Q -8 10 -9 4 Z', '#FFF8E8', 3) +
@@ -35,9 +27,13 @@
   };
 
   // ================================================================ OBJETOS
-  /** geladeira retrô branca-azulada (os ímãs de letra são figurinhas à parte: imaLetra) */
-  function geladeira(aberta = false) {
-    // larga (220): a porta da geladeira é grande o bastante para os ímãs de letrinha ficarem espaçados
+  /** geladeira retrô branca-azulada */
+  /** A geladeira é desenhada nas medidas de sempre (220 × 384) e ampliada por K_GEL: ficou maior para as comidas de
+   *  dentro caberem grandes (o dedo da criança pega fácil no celular). */
+  const K_GEL = 1.18;
+  function geladeira(aberta = false, fora = {}) { return em(0, 0, K_GEL, geladeiraBase(aberta, fora)); }
+  function geladeiraBase(aberta = false, fora = {}) {
+    // larga (220)
     const w = 220, h = 384, x = -w / 2, y = -h;
     let s = sombra(0, 2, 124, 12);
     s += r(-90, -14, 26, 16, FERRO, 5, 4) + r(64, -14, 26, 16, FERRO, 5, 4);            // pezinhos
@@ -59,46 +55,89 @@
     // brilhos
     // brilhos (o reflexo da luz), ao lado dos puxadores, sem passar por cima deles
     s += brilho(x + 50, y + 60, 7, 34, 0, .9) + (aberta ? '' : brilho(x + 50, -200, 6, 50, 0, .9)) + brilho(x + 66, y + 18, 20, 5, 0, .8);
-    if (aberta) s += dentroDaGeladeira();
+    if (aberta) s += dentroDaGeladeira(fora);
     return s;
   }
+  /** Uma parte que o dedo tira do item: o desenho dela e, por baixo, uma almofada invisível maior (o dedo da criança
+   *  acerta fácil). cx, cy = o meio; mw, mh = meia largura e meia altura da almofada. */
+  const parteSolta = (nome, arte, cx, cy, mw, mh) =>
+    `<g data-solta="${nome}"><rect x="${n(cx - mw)}" y="${n(cy - mh)}" width="${n(mw * 2)}" height="${n(mh * 2)}" fill="#000" fill-opacity="0"/>${arte}</g>`;
+  /** As comidas da geladeira que a criança pode pegar: nome -> [desenho (no lugar dela na prateleira), x, y do meio,
+   *  tipo, cor (do suco ou do prato que ela vira)]. */
+  // Cada comida é desenhada com o (0, 0) no meio do pé dela (em cima da prateleira).
+  const COMIDA = {
+    leite: () => p('M-19 0 V -40 L -11 -54 H 11 L 19 -40 V 0 Z', '#FFFFFF', 4) + f('M9 -52 L 17 -40 V -2 H 9 Z', '#E3EAF4') +
+      r(-11, -62, 22, 9, '#FFFFFF', 3, 4) + l('M-19 -40 H 19', T, 3.5) +
+      fr(-17, -34, 34, 20, AZUL) + p('M0 -31 Q 7 -22 0 -17 Q -7 -22 0 -31 Z', '#FFFFFF', 0) + fr(-17, -10, 34, 4, '#BFE1FF') +
+      p('M-19 0 V -40 L -11 -54 H 11 L 19 -40 V 0 Z', 'none', 4),
+    queijo: () => p('M-30 0 H 28 V -30 Q -4 -36 -30 -10 Z', AMA2, 4) + f('M-28 -9 Q -4 -33 26 -29 V -22 Q -2 -25 -28 -3 Z', '#FFE98A') +
+      c(10, -11, 6, '#F2B21B', 0) + c(-10, -6, 4, '#F2B21B', 0) + c(20, -21, 3.5, '#F2B21B', 0) + c(-1, -19, 2.6, '#F2B21B', 0) +
+      fe(8, -13, 2, 1.4, '#FFE98A') + brilho(-12, -18, 9, 2.5, -38, .7),
+    gelatina: () => e(0, -3, 27, 6, '#FFFFFF', 3.5) + fe(0, -2, 19, 3, '#E3EAF4') +
+      p('M-21 -5 Q -22 -24 -15 -34 Q -8 -42 0 -42 Q 8 -42 15 -34 Q 22 -24 21 -5 Z', '#FF6FA8', 4) +
+      f('M-21 -5 Q -22 -14 -19 -22 Q 0 -14 19 -22 Q 22 -14 21 -5 Z', '#F2528F') + fe(-9, -28, 3, 7, '#FFFFFF', .6) + fe(-14, -16, 2, 4, '#FFFFFF', .45) +
+      p('M-8 -42 Q -4 -50 0 -46 Q 4 -50 8 -42 Q 0 -38 -8 -42 Z', '#FFFFFF', 3) + c(0, -50, 5.5, '#F2524E', 3) + l('M0 -55 q 2 -6 7 -7', VERDE, 2.5),
+    suco: () => r(-15, -44, 30, 44, '#FF9F3C', 9, 4) + fr(5, -40, 7, 36, '#F08A22', 3) + r(-8, -54, 16, 13, '#FFC27A', 3, 4) + r(-10, -62, 20, 9, VERDE, 4, 3.5) +
+      r(-12, -31, 24, 19, '#FFFFFF', 4, 2.5) + c(0, -21.5, 6, '#FF9F3C', 2.5) + l('M0 -27.5 V -15.5 M-6 -21.5 H 6', '#FFD9A8', 1.6) + brilho(-9, -38, 2, 5, 0, .7),
+    melancia: () => p('M-32 -6 Q 0 -66 32 -6 Q 0 6 -32 -6 Z', '#FF5D6C', 4) + l('M-30 -5 Q 0 7 30 -5', T, 11) + l('M-30 -5 Q 0 7 30 -5', VERDE, 6) +
+      l('M-27 -8 Q 0 2 27 -8', '#D9F7C4', 2.5) + [[-12, -16], [0, -26], [12, -16], [-4, -40], [6, -38]].map(([x, y]) => p(`M${x} ${y - 4} q 3 5 0 8 q -3 -3 0 -8 Z`, T, 0)).join('') +
+      brilho(-13, -30, 3, 8, 30, .5),
+    bolo: () => e(0, -1, 32, 6, '#FFFFFF', 3.5) + fe(0, 0, 23, 3, '#E3EAF4') +
+      p('M-25 -3 V -34 H 25 V -3 Z', '#F6CF8E', 4) + fr(-23, -22, 46, 6, '#FF8FC2') + fr(-23, -10, 46, 3, '#E0B26A') + f('M15 -32 H 23 V -5 H 15 Z', '#E0B26A', .55) +
+      p('M-28 -33 Q -28 -45 -15 -45 H 15 Q 28 -45 28 -33 Q 22 -25 17 -32 Q 12 -24 6 -32 Q 0 -24 -6 -32 Q -12 -24 -17 -32 Q -22 -26 -28 -33 Z', '#FFFFFF', 4) +
+      c(0, -50, 6, '#F2524E', 3) + fe(-2, -52, 1.6, 1.4, '#FFFFFF', .8) + l('M0 -55 q 2 -6 7 -6', VERDE, 2.5) + fe(-14, -40, 5, 2, '#FFFFFF', .0),
+  };
+  /** As comidas da geladeira (todas saem no dedo): nome -> [prateleira (0 a 2), coluna (-1 esquerda, 1 direita),
+   *  tamanho, tipo, cor (do suco ou do prato que ela vira)]. */
+  const NA_GELADEIRA = {
+    leite: [0, -1, 1.08, 'bebida', '#FFFFFF'], queijo: [0, 1, 1.2, 'comida', AMA2],
+    gelatina: [1, -1, 1.25, 'comida', '#FF6FA8'], suco: [1, 1, 1.04, 'bebida', '#FF9F3C'],
+    melancia: [2, -1, 1.1, 'comida', '#FF5D6C'], bolo: [2, 1, 1.2, 'comida', '#F6CF8E'],
+  };
+  const PISOS_GEL = [-208, -132, -54];                    // onde as comidas apoiam, em cada prateleira
+  /** nome -> [desenho no lugar, x e y do meio, tipo, cor] (o formato de soltasDe) */
+  const COMIDAS_GELADEIRA = () => {
+    const t = {};
+    Object.keys(NA_GELADEIRA).forEach(nome => {
+      const [prat, col, k, tipo, cor] = NA_GELADEIRA[nome], cx = col * 46, piso = PISOS_GEL[prat];
+      t[nome] = [em(cx, piso, k, COMIDA[nome]()), cx, piso - 30, tipo, cor];
+    });
+    return t;
+  };
+  /** As partes soltas de um item a partir de uma tabela de comidas (cada uma lembra que foi comida em e.comeu). */
+  function soltasDe(tabela, escala, depois, kg = 1) {
+    const res = {};
+    Object.keys(tabela).forEach(nome => {
+      const [arte, cx, cy, tipo, cor] = tabela[nome];
+      res[nome] = {
+        tipo, cor, escala, gancho: [cx * kg, cy * kg], desenho: () => em(-cx * 1, -cy * 1, 1, arte),
+        comido(ctx) { (ctx.estado.comeu = ctx.estado.comeu || {})[nome] = 1; if (depois) depois(ctx); },
+      };
+    });
+    return res;
+  }
+  /** O que está fora do item agora: o que já foi comido e o que o dedo está levando. */
+  const foraDe = e => Object.assign({}, e && e.comeu, e && e.solta ? { [e.solta]: 1 } : null);
 
   /** a geladeira de porta aberta: prateleiras com comidinhas, a luzinha e a porta (dobradiça à direita) aberta para
-   *  o lado (os ímãs grudados na porta somem enquanto ela está aberta: acao.portaEsconde) */
-  function dentroDaGeladeira() {
-    // por dentro: fundo claro, luzinha
-    let s = r(-98, -282, 196, 236, '#CFE6F7', 14, 5) + fr(-92, -276, 178, 222, '#F2FAFF', 10);
-    s += r(-14, -280, 28, 10, '#FFF3A6', 4, 3);
-    // prateleira de cima: leite, geleia, queijo e um potinho
-    s += em(-30, 0, 1, p('M-52 -218 V -250 L -46 -260 H -32 L -26 -250 V -218 Z', '#FFFFFF', 4) + fr(-50, -242, 22, 10, AZUL) + l('M-46 -260 L -39 -250 L -32 -260', T, 3));
-    s += em(-24, 0, 1, r(-18, -246, 24, 28, '#E8476A', 6, 4) + r(-20, -252, 28, 8, AMA, 3, 4) + fe(-12, -236, 3, 6, '#FFFFFF', .5));
-    s += em(-10, 0, 1, p('M14 -218 H 54 V -240 Z', AMA2, 4) + fe(42, -226, 3, 3, '#F2B21B') + fe(48, -232, 2, 2, '#F2B21B') + fe(30, -222, 2.5, 2, '#F2B21B'));
-    s += r(58, -240, 26, 22, '#FFFFFF', 6, 4) + fr(60, -236, 22, 6, ROSA);
-    s += r(-94, -220, 188, 7, VIDRO, 3, 3);
-    // do meio: ovos, gelatina com cereja, suco e garrafinhas
-    s += em(-30, 0, 1, r(-56, -168, 50, 8, '#F5D7B0', 3, 3) + [-46, -31, -16].map(v => e(v, -178, 7, 10, '#FFF8EE', 3)).join(''));
-    s += em(-14, 0, 1, e(16, -160, 22, 4, '#FFFFFF', 3) + p('M-2 -162 Q -2 -192 16 -192 Q 34 -192 34 -162 Z', ROSA, 4) + fe(8, -180, 3, 6, '#FFFFFF', .55) + c(16, -197, 5, '#F2524E', 3));
-    s += r(30, -200, 14, 38, '#FF9F3C', 5, 4) + r(32, -208, 10, 9, VERDE, 2, 3);
-    s += r(54, -194, 10, 32, VERDE, 3, 3) + r(70, -198, 11, 36, CORAL, 3, 3);
-    s += r(-94, -162, 188, 7, VIDRO, 3, 3);
-    // de baixo: melancia e iogurtes
-    s += em(-24, 0, 1, p('M-54 -108 Q -32 -150 -10 -108 Z', '#FF5D6C', 4) + l('M-50 -110 H -14', VERDE, 5) + fe(-38, -122, 1.6, 3, T) + fe(-26, -124, 1.6, 3, T) + fe(-32, -134, 1.6, 3, T));
-    s += r(4, -132, 18, 24, '#FFFFFF', 4, 4) + fr(5, -131, 16, 6, ROXO) + r(28, -126, 18, 18, '#FFFFFF', 4, 4) + fr(29, -125, 16, 5, VERDE);
-    s += r(52, -130, 18, 22, '#FFFFFF', 4, 4) + fr(53, -129, 16, 6, AMA);
-    // gaveta de verduras (cenoura e alface aparecendo)
-    s += l('M-50 -100 l -6 -16 M-46 -100 l 2 -18 M-42 -100 l 8 -14', VERDE, 4) + c(14, -100, 12, '#8FE07A', 4) + c(30, -102, 10, '#5CC84A', 4) + c(48, -100, 11, '#8FE07A', 4);
-    s += vol(-92, -104, 184, 50, '#BDEBCB', 8, 4, 8, 6) + l('M-30 -84 H 30', '#7FC995', 4);
+   *  o lado */
+  function dentroDaGeladeira(fora = {}) {
+    const CG = COMIDAS_GELADEIRA(), comida = nome => (fora[nome] ? '' : parteSolta(nome, CG[nome][0], CG[nome][1], CG[nome][2], 45, 36));
+    // por dentro: paredes azuladas, fundo claro com a luz no alto
+    let s = r(-98, -282, 196, 236, '#BFD9F0', 14, 5) + fr(-91, -276, 182, 224, '#EAF6FF', 10);
+    s += f('M-91 -276 H 91 V -236 Q 0 -216 -91 -236 Z', '#FFFBE0', .75);                       // clarão da lâmpada
+    s += fr(-91, -276, 12, 224, '#D6E8F7', 6) + fr(79, -276, 12, 224, '#D6E8F7', 6);             // as paredes de lado
+    s += r(-16, -281, 32, 11, '#FFF3A6', 5, 3) + fe(0, -276, 9, 2.5, '#FFFFFF', .9);
+    // três prateleiras: duas de vidro e o fundo; duas comidas em cada uma, todas de pegar
+    const prateleira = y => fr(-91, y + 6, 182, 5, '#C4DCEF', 2, .7) + r(-93, y, 186, 7, VIDRO, 3.5, 3) + l(`M-84 ${y + 2.5} H -40`, '#FFFFFF', 2);
+    s += comida('leite') + comida('queijo') + prateleira(PISOS_GEL[0]);
+    s += comida('gelatina') + comida('suco') + prateleira(PISOS_GEL[1]);
+    s += fr(-91, -56, 182, 6, '#C4DCEF', 2) + comida('melancia') + comida('bolo');
     // a porta da geladeira, aberta para a direita (vista de fora, de lado): branca, com o puxador
     s += p('M110 -290 L 178 -304 L 178 -30 L 110 -46 Z', BRANCO, 6) + f('M166 -298 L 178 -301 L 178 -34 L 166 -36 Z', '#DDE6F3');
     s += vol(162, -230, 8, 76, METAL, 4, 3, 3, 4);
     s += brilho(124, -230, 4, 40, 0, .8);
     return s;
-  }
-
-  /** ímã de letra para a geladeira (centro da letra em 0,0) */
-  function imaLetra(letra, cor) {
-    const d = LETRAS[letra];
-    return l(d, T, 14) + l(d, cor, 8) + l(d, '#FFFFFF', 2).replace('stroke-width', 'opacity=".35" stroke-width') ;
   }
 
   /** bancada da pia: armário de madeira com portas verde-água, tampo de mármore, cuba de avental e torneira */
@@ -139,12 +178,27 @@
   }
 
   /** liquidificador com suco de manga */
-  function liquidificador() {
+  /** copo (0,0 = o meio): vidro com a bebida da cor dada */
+  function copo(cor) {
+    return p('M-10 -15 H 10 L 8 15 H -8 Z', '#EAF7FF', 3.5) + f('M-8.6 -5 H 8.6 L 7.4 13 H -7.4 Z', cor) + fe(0, -5, 8.6, 2, tom(cor, .3)) + brilho(-5, 3, 1.6, 6, 0, .8);
+  }
+  /** prato pronto (0,0 = o meio): um montinho de comida da cor do ingrediente, com vaporzinho */
+  function prato(cor) {
+    return e(0, 8, 30, 8, '#FFFFFF', 4) + fe(0, 7, 20, 4, '#E3EAF4') + p('M-20 6 Q -20 -14 0 -14 Q 20 -14 20 6 Z', cor, 4) +
+      fe(-7, -6, 4, 3, '#FFFFFF', .5) + c(6, -2, 3, tom(cor, -.2), 0) + c(-4, 2, 2.5, tom(cor, -.2), 0) + vapor(-6, -18, 22, 4) + vapor(8, -20, 26, 4);
+  }
+  /** suco: cor do suco na jarra (sem cor: o suco amarelo de sempre). copoAoLado: o copo de suco pronto, que sai no dedo. */
+  function liquidificador(suco = null, copoAoLado = false) {
+    let s = liquidificadorBase(suco || AMA2);
+    if (suco && copoAoLado) s += parteSolta('suco', em(46, -15, 1, copo(suco)), 46, -15, 20, 24);
+    return s;
+  }
+  function liquidificadorBase(cor) {
     let s = sombra(0, 0, 28, 5);
     s += vol(-22, -30, 44, 30, CORAL, 9, 5, 6, 5);
     s += c(-9, -15, 4.5, '#FFFFFF', 3) + c(4, -15, 4.5, AMA, 3) + r(11, -18, 6, 6, '#FFFFFF', 2, 3);
     const jarra = 'M-17 -30 L -21 -94 H 21 L 17 -30 Z';
-    s += f(jarra, '#E6F6FF') + f('M-17.6 -36 L -19.8 -66 Q 0 -60 19.8 -66 L 17.6 -36 Z', AMA2) + fe(0, -66, 20, 3, '#FFE27A');
+    s += f(jarra, '#E6F6FF') + f('M-17.6 -36 L -19.8 -66 Q 0 -60 19.8 -66 L 17.6 -36 Z', cor) + fe(0, -66, 20, 3, tom(cor, .3));
     s += fr(-13, -90, 5, 50, '#FFFFFF', 3, .9) + l(jarra, T, 5);
     s += l('M21 -84 Q 34 -80 32 -62 Q 30 -48 19 -46', T, 5);                    // alça
     s += vol(-25, -104, 50, 12, CORAL, 6, 5, 5, 3) + c(0, -108, 5, CORAL, 4);
@@ -187,20 +241,21 @@
   }
 
   /** pipoqueira de alumínio com manivela, estourando pipoca */
-  function pipoqueira(gira = false) {
+  /** Panela de pipoca: uma panela comum, de tampa fechada. estoura (no fogão aceso): a pipoca empurra a tampa por
+   *  baixo e ela chacoalha sem parar; a pipoca aparece só na frestinha, sem pular para fora. */
+  function pipoqueira(estoura = false, gira = false) {
     let s = '';
-    // pipocas pulando (atrás da tampa)
-    s += pipoca(-26, -72, 1.25) + pipoca(-4, -78, 1.35) + pipoca(18, -72, 1.25) + pipoca(-14, -104, 1.1) + pipoca(32, -112, 1) + pipoca(-38, -122, .9) + pipoca(8, -134, .85);
-    s += l('M-24 -114 l -5 -4 M40 -122 l 4 -5 M-46 -130 l -4 -4 M16 -146 l 2 -6', '#FFC93C', 3);
     // cabo de madeira
     s += vol(30, -42, 46, 12, MAD3, 6, 4, 4, 3) + c(78, -36, 6, MAD3, 4);
+    // a pipoca na frestinha, entre a panela e a tampa (só estourando)
+    if (estoura) s += `<g class="coz-pipoca-treme">${pipoca(-22, -49, 1) + pipoca(0, -51, 1.1) + pipoca(22, -49, 1)}</g>`;
     // corpo
     s += vol(-34, -50, 68, 48, METAL, 12, 6, 12, 9);
     s += [-20, -6, 8, 22].map(v => l(`M${v} -44 V -12`, '#E9EEF5', 3)).join('') + brilho(-24, -34, 4, 10, 0, .8);
-    // tampa levantadinha e manivela
-    s += em(0, -52, 1, p('M-38 0 Q -34 -16 0 -18 Q 34 -16 38 0 Z', '#E4EAF2', 5) + brilho(-16, -10, 10, 3, -10, .8), -6);
-    const m = l('M0 -70 V -92 H 24 V -100', T, 10) + l('M0 -70 V -92 H 24 V -100', METAL, 4) + vol(17, -122, 14, 24, CORAL, 7, 4, 3, 4);
-    s += gira ? `<g class="coz-manivela">${m}</g>` : m;
+    // tampa e manivela
+    const m = l('M0 -68 V -90 H 24 V -98', T, 10) + l('M0 -68 V -90 H 24 V -98', METAL, 4) + vol(17, -120, 14, 24, CORAL, 7, 4, 3, 4);
+    const tampa = em(0, -49, 1, p('M-38 0 Q -34 -16 0 -18 Q 34 -16 38 0 Z', '#E4EAF2', 5) + brilho(-16, -10, 10, 3, -10, .8)) + (gira ? `<g class="coz-manivela">${m}</g>` : m);
+    s += estoura ? `<g class="coz-estoura">${tampa}</g>` : tampa;
     return s;
   }
 
@@ -248,14 +303,23 @@
   }
 
   /** fruteira roxa com banana, maçã e laranja */
-  function fruteira(pula = 0) {
-    const fruta = (k, svg) => (pula === k ? `<g class="coz-pula">${svg}</g>` : svg);     // pula: 1 laranja, 2 maçã, 3 banana
+  const FRUTAS = () => ({
+    laranja: [c(-15, -42, 15, '#FF9F3C', 4) + fe(-19, -47, 5, 3, '#FFFFFF', .5) + c(-15, -55, 1.5, T, 0), -15, -42, 'comida', '#FF9F3C'],
+    maca: [p('M14 -34 Q 0 -36 2 -48 Q 4 -60 14 -56 Q 24 -60 26 -48 Q 28 -36 14 -34 Z', '#F2524E', 4) + l('M14 -56 Q 14 -62 17 -65', MAD3, 3) +
+      p('M16 -60 Q 24 -66 28 -60 Q 22 -56 16 -60 Z', VERDE, 2) + fe(8, -50, 3, 5, '#FFFFFF', .45), 14, -48, 'comida', '#F2524E'],
+    banana: [p('M-34 -52 Q -12 -30 22 -50 Q 34 -58 36 -70 Q 38 -74 34 -72 Q 26 -54 4 -50 Q -16 -46 -30 -58 Z', AMA2, 4) +
+      l('M-34 -54 l -4 -2', MAD3, 4) + l('M-24 -51 Q 0 -42 26 -56', '#F2B21B', 3), 2, -58, 'comida', AMA2],
+  });
+  /** fora: frutas que não estão na fruteira agora (comidas, ou no dedo). Cada fruta sai no dedo (ver ACOES.fruteira). */
+  function fruteira(pula = 0, fora = {}) {
+    const F = FRUTAS(), ordem = ['laranja', 'maca', 'banana'], almofada = { laranja: [20, 22], maca: [18, 22], banana: [38, 16] };
+    const fruta = (k, nome) => {
+      if (fora[nome]) return '';
+      const svg = parteSolta(nome, F[nome][0], F[nome][1], F[nome][2], almofada[nome][0], almofada[nome][1]);
+      return pula === k ? `<g class="coz-pula">${svg}</g>` : svg;     // pula: 1 laranja, 2 maçã, 3 banana
+    };
     let s = sombra(0, 0, 34, 5);
-    s += fruta(1, c(-15, -42, 15, '#FF9F3C', 4) + fe(-19, -47, 5, 3, '#FFFFFF', .5) + c(-15, -55, 1.5, T, 0));
-    s += fruta(2, p('M14 -34 Q 0 -36 2 -48 Q 4 -60 14 -56 Q 24 -60 26 -48 Q 28 -36 14 -34 Z', '#F2524E', 4) + l('M14 -56 Q 14 -62 17 -65', MAD3, 3) +
-      p('M16 -60 Q 24 -66 28 -60 Q 22 -56 16 -60 Z', VERDE, 2) + fe(8, -50, 3, 5, '#FFFFFF', .45));
-    s += fruta(3, p('M-34 -52 Q -12 -30 22 -50 Q 34 -58 36 -70 Q 38 -74 34 -72 Q 26 -54 4 -50 Q -16 -46 -30 -58 Z', AMA2, 4) +
-      l('M-34 -54 l -4 -2', MAD3, 4) + l('M-24 -51 Q 0 -42 26 -56', '#F2B21B', 3));
+    s += ordem.map((nome, k) => fruta(k + 1, nome)).join('');
     s += p('M-38 -38 Q -36 -10 0 -10 Q 36 -10 38 -38 Z', ROXO, 5) + f('M14 -14 Q 32 -18 34 -36 H 38 Q 36 -12 6 -10 Z', tom(ROXO, -.18));
     s += l('M-34 -32 Q 0 -28 34 -32', tom(ROXO, .4), 3);
     s += r(-12, -12, 24, 12, ROXO, 4, 4);
@@ -282,9 +346,16 @@
   }
 
   /** balde listrado cheio de pipoca (a Pipoca adora!) */
-  function baldeDePipoca(pula = false) {
+  const nivelDoBalde = e => (e && e.nivel != null ? e.nivel : 3);
+  /** nivel: 3 cheio ... 0 vazio. pegavel: o montinho de cima sai no dedo (ACOES.baldePipoca.solta). */
+  function baldeDePipoca(pula = false, nivel = 3, pegavel = false) {
     let s = sombra(0, 0, 30, 5);
-    s += pipoca(-16, -64, 1.1) + (pula ? `<g class="coz-pula">${pipoca(4, -72, 1.2)}</g>` : pipoca(4, -72, 1.2)) + pipoca(20, -62, 1) + pipoca(-4, -58, 1) + pipoca(12, -54, .9) + pipoca(-20, -52, .9);
+    const topo = pipoca(4, -72, 1.2);
+    let monte = '';
+    if (nivel >= 3) monte += pipoca(-16, -64, 1.1) + (pula ? `<g class="coz-pula">${topo}</g>` : topo) + pipoca(20, -62, 1);
+    if (nivel >= 2) monte += pipoca(-4, -58, 1) + pipoca(12, -54, .9);
+    if (nivel >= 1) monte += pipoca(-20, -52, .9) + pipoca(16, -50, .8);
+    s += nivel >= 1 && pegavel ? parteSolta('pipoca', monte, 2, -66, 34, 22) : monte;
     const d = 'M-26 -52 L -18 -2 H 18 L 26 -52 Z';
     s += f(d, '#FFFFFF');
     for (let i = 0; i < 4; i++) {
@@ -491,6 +562,10 @@
       '.coz-pula{transform-box:fill-box;transform-origin:50% 100%;animation:cozPula .75s ease-out}' +
       '@keyframes cozPula{30%{transform:translateY(-46px) rotate(-12deg)}60%{transform:translateY(0) rotate(4deg)}78%{transform:translateY(-8px)}}' +
       '.coz-tampa{transform-box:fill-box;transform-origin:50% 100%;animation:cozTampa .3s ease-in-out 3}' +
+      '.coz-estoura{transform-box:fill-box;transform-origin:50% 100%;animation:cozEstoura .26s ease-in-out infinite alternate}' +
+      '@keyframes cozEstoura{from{transform:translateY(-2px) rotate(-5deg)}to{transform:translateY(-12px) rotate(6deg)}}' +
+      '.coz-pipoca-treme{animation:cozPipocaTreme .18s ease-in-out infinite alternate}' +
+      '@keyframes cozPipocaTreme{from{transform:translateY(1px)}to{transform:translateY(-4px)}}' +
       '@keyframes cozTampa{25%{transform:translateY(-10px) rotate(-6deg)}50%{transform:translateY(-2px)}75%{transform:translateY(-8px) rotate(5deg)}}' +
       '.coz-erva{transform-box:fill-box;transform-origin:50% 100%;animation:cozErva 1s ease-in-out}' +
       '@keyframes cozErva{20%{transform:rotate(-9deg)}45%{transform:rotate(7deg)}70%{transform:rotate(-4deg)}90%{transform:rotate(2deg)}}' +
@@ -517,24 +592,39 @@
     const dx = (b.x - a.x) / k, dy = (b.y - a.y) / k;
     return Math.abs(dx) <= meiaLargura && dy >= y0 && dy <= y1;
   }
-  const FOGO = [-100, -250, -130];                                   // em cima do fogão: meia largura, faixa de altura
+  const FOGO = [100, -250, -130];                                    // em cima do fogão: meia largura, faixa de altura
   const noFogoAceso = ctx => ctx.perto(320).some(o => o.id === 'fogao' && o.estado.aceso && emCima(o.contexto(), ctx, ...FOGO));
 
+  // liquidificador (a ação fica em casa/acoes.js, com o fio): uma fruta solta nele vira suco da cor dela, e o copo de
+  // suco aparece ao lado para a criança levar até a Pipoca
+  CASA.LIQ = {
+    desenho: e => liquidificador((e && e.suco) || null, !(e && e.solta)),
+    solta: { suco: { tipo: 'bebida', escala: 1.6, gancho: [46, -15], desenho: e => copo((e && e.suco) || AMA2), comido(ctx) { delete ctx.estado.suco; } } },
+    recebe(ctx, nome, parte) {
+      const e = ctx.estado;
+      if (parte.tipo !== 'comida' || e.suco) return false;
+      CASA.acoes.liquidificador.tocar(ctx);
+      ctx.depois(1500, () => { e.suco = parte.cor || AMA2; ctx.mudou(); ctx.som('figurinha'); });
+      return true;
+    },
+  };
   const ACOES = {
     geladeira: {
-      desenho: e => geladeira(!!e.aberta),
-      // porta de baixo aberta: o que vemos é o lado de dentro, então os ímãs grudados nela somem (e voltam ao fechar)
-      portaEsconde: e => (e.aberta ? [-110, -290, 110, -12] : null),
-      sobre: e => (e.aberta ? `<g class="casa-brilha"><ellipse cx="0" cy="-246" rx="84" ry="36" fill="#FFF6C8" opacity=".4"/></g>` : ''),
+      desenho: e => geladeira(!!e.aberta, foraDe(e)),
+      // com a porta aberta, as seis comidas (leite, queijo, gelatina, suco, melancia, bolo) saem no dedo (a Pipoca come); fechar repõe tudo
+      solta: soltasDe(COMIDAS_GELADEIRA(), 1.2 * K_GEL, null, K_GEL),
+      sobre: e => (e.aberta ? em(0, 0, K_GEL, `<g class="casa-brilha"><ellipse cx="0" cy="-252" rx="84" ry="26" fill="#FFF6C8" opacity=".35"/></g>`) : ''),
       tocar(ctx) {
         const e = ctx.estado;
         e.aberta = !e.aberta;
-        ctx.som(e.aberta ? 'clique' : 'encaixar');
+        if (!e.aberta) delete e.comeu;
+        ctx.som(e.aberta ? 'rangido' : 'encaixar');
         ctx.mudou();
         if (e.aberta) ctx.particulas('vapor', 10, -170, 3, { dx: 40, dy: -50, espalha: 40 });
       },
     },
     piaCozinha: {
+      somLigado: e => (e.aberta ? 'agua' : null),
       // a torneira aberta: um fiozinho de água que brilha e respinga no tampo
       sobre: e => (e.aberta
         ? `<path d="M38 -240 Q 37 -214 39 -186 H 47 Q 48 -214 46 -240 Z" fill="#9FD8FF" stroke="${T}" stroke-width="3"/>` +
@@ -552,6 +642,7 @@
       },
     },
     fogao: {
+      somLigado: e => (e.aceso ? 'fogo' : null),
       // as quatro bocas com foguinho
       sobre: e => (e.aceso ? [-60, -22, 22, 60].map(v =>
         `<g class="casa-treme"><path d="M${v - 11} -186 Q ${v - 13} -200 ${v - 4} -206 Q ${v - 2} -198 ${v} -214 Q ${v + 12} -200 ${v + 11} -186 Z" fill="#FF8A3D" stroke="${T}" stroke-width="3" stroke-linejoin="round"/>` +
@@ -559,7 +650,7 @@
       tocar(ctx) {
         const e = ctx.estado;
         e.aceso = !e.aceso;
-        ctx.som(e.aceso ? 'clique' : 'soltar');
+        ctx.som(e.aceso ? 'acender' : 'soltar');
         ctx.mudou();
         if (!e.aceso) return;
         ctx.particulas('faisca', 0, -196, 3, { dy: -60, espalha: 70 });
@@ -569,7 +660,20 @@
       },
     },
     panela: {
-      desenho: e => panela(mexe(e)),
+      desenho: e => panela(mexe(e)) + (e && e.prato && e.solta !== 'prato' ? parteSolta('prato', em(78, -12, 1, prato(e.prato)), 78, -12, 34, 24) : ''),
+      // uma comida solta na panela, com ela no fogo ACESO: cozinha (a tampa chacoalha, sai vapor) e vira um prato pronto
+      // ao lado, que a criança leva até a Pipoca
+      solta: { prato: { tipo: 'comida', escala: 1.5, gancho: [78, -12], desenho: e => prato((e && e.prato) || CORAL), comido(ctx) { delete ctx.estado.prato; } } },
+      recebe(ctx, nome, parte) {
+        const e = ctx.estado;
+        if (parte.tipo !== 'comida' || e.prato || mexe(e) || !noFogoAceso(ctx)) return false;
+        ctx.som('bolha');
+        mexerPor(ctx, 1900);
+        ctx.particulas('vapor', 0, -96, 7, { dy: -120, espalha: 36, seguidas: 240 });
+        ctx.depois(1000, () => ctx.som('bolha'));
+        ctx.depois(1900, () => { e.prato = parte.cor || CORAL; ctx.mudou(); ctx.som('figurinha'); ctx.particulas('estrela', 70, -40, 4, { dy: -80, espalha: 60 }); });
+        return true;
+      },
       tocar(ctx) {
         mexerPor(ctx, 900);
         ctx.som('bolha');
@@ -577,24 +681,39 @@
       },
     },
     pipoqueira: {
-      desenho: e => pipoqueira(mexe(e)),
+      // em cima do fogão ACESO a pipoca estoura sem parar (a tampa chacoalha, empurrada por baixo); fora dele é uma
+      // panela comum. Nada pula para fora.
+      desenho: (e, ligado, sobre) => pipoqueira(!!(sobre && sobre.id === 'fogao' && sobre.e && sobre.e.aceso), mexe(e)),
       tocar(ctx) {
         mexerPor(ctx, 1300);
         ctx.tremer();
-        ctx.som('pulo');
-        ctx.particulas('pipoca', 0, -100, noFogoAceso(ctx) ? 8 : 6, { dy: -170, espalha: 70, cai: true, seguidas: 120 });
-        ctx.depois(500, () => ctx.som('pulo'));
+        if (!noFogoAceso(ctx)) { ctx.som('clique'); return; }
+        ctx.som('estalos');
+        // no fogo aceso, a pipoca que estoura enche o balde que estiver por perto
+        if (noFogoAceso(ctx)) ctx.perto(1100).filter(o => o.id === 'baldePipoca').forEach(o =>
+          ctx.depois(900, () => { delete o.estado.nivel; const c = o.contexto(); c.mudou(); c.pular(); c.particulas('pipoca', 0, -70, 4, { dy: -110, espalha: 50, cai: true }); }));
       },
     },
     baldePipoca: {
-      desenho: e => baldeDePipoca(mexe(e)),
+      desenho: e => baldeDePipoca(mexe(e), nivelDoBalde(e) - (e && e.solta ? 1 : 0), !(e && e.solta)),
+      // um punhado de pipoca sai no dedo e a Pipoca come; o balde vai esvaziando (a pipoqueira no fogo enche de novo)
+      solta: { pipoca: { tipo: 'comida', cor: '#FFF8E8', escala: 1.5, gancho: [2, -66], desenho: () => pipoca(-12, 4, 1.1) + pipoca(10, 2, 1.1) + pipoca(0, -10, 1.2),
+        comido(ctx) { ctx.estado.nivel = Math.max(0, nivelDoBalde(ctx.estado) - 1); } } },
       tocar(ctx) { mexerPor(ctx, 800); ctx.som('pulo'); ctx.particulas('pipoca', 4, -78, 1, { dy: -130, espalha: 30, cai: true, ms: 1000 }); },
     },
     filtro: {
-      tocar(ctx) { ctx.som('bolha'); ctx.particulas('gota', 40, -10, 1, { dy: 34, espalha: 2, ms: 700 }); },
+      // um copo d'água ao lado da torneirinha: sai no dedo e a Pipoca bebe (sempre tem outro)
+      desenho: e => CASA.desenho('filtro') + (e && e.solta ? '' : parteSolta('agua', em(60, -15, 1, copo('#8FD0FF')), 60, -15, 20, 24)),
+      solta: { agua: { tipo: 'bebida', cor: '#8FD0FF', escala: 1.6, gancho: [60, -15], desenho: () => copo('#8FD0FF') } },
+      tocar(ctx) { ctx.som('gluglu'); ctx.particulas('gota', 40, -10, 1, { dy: 34, espalha: 2, ms: 700 }); },
     },
     fruteira: {
-      desenho: e => fruteira(mexe(e) ? (vez.get(e) || 1) : 0),
+      desenho: e => fruteira(mexe(e) ? (vez.get(e) || 1) : 0, foraDe(e)),
+      // cada fruta sai no dedo: a Pipoca come, ou vira suco no liquidificador, ou comida na panela. Acabou? Enche de novo.
+      solta: soltasDe(FRUTAS(), 1.7, ctx => {
+        if (Object.keys(ctx.estado.comeu || {}).length < 3) return;
+        ctx.depois(1300, () => { delete ctx.estado.comeu; ctx.mudou(); ctx.pular(); ctx.som('figurinha'); ctx.particulas('estrela', 0, -50, 4, { dy: -80, espalha: 60 }); });
+      }),
       tocar(ctx) { vez.set(ctx.estado, (vez.get(ctx.estado) || 0) % 3 + 1); mexerPor(ctx, 800); ctx.som('pulo'); },
     },
     mesa: {
@@ -604,8 +723,9 @@
         ctx.perto(260).filter(o => emCima(ctx, o.contexto(), 110, -230, -120)).forEach(o => o.contexto().pular());
       },
     },
-    cadeiraAmarela: { tocar(ctx) { ctx.pular(); ctx.som('pulo'); ctx.particulas('coracao', 0, -220, 1, { dy: -80, espalha: 20 }); } },
-    cadeiraRosa: { tocar(ctx) { ctx.pular(); ctx.som('pulo'); ctx.particulas('coracao', 0, -220, 1, { dy: -80, espalha: 20 }); } },
+    // a Pipoca senta nas cadeiras
+    cadeiraAmarela: { lugares: [{ x: 0, y: -58, pose: 'sentada', alcance: [70, 300, 150] }], tocar(ctx) { ctx.pular(); ctx.som('pulo'); ctx.particulas('coracao', 0, -220, 1, { dy: -80, espalha: 20 }); } },
+    cadeiraRosa: { lugares: [{ x: 0, y: -58, pose: 'sentada', alcance: [70, 300, 150] }], tocar(ctx) { ctx.pular(); ctx.som('pulo'); ctx.particulas('coracao', 0, -220, 1, { dy: -80, espalha: 20 }); } },
     panoDePrato: { tocar(ctx) { ctx.balancar(); ctx.som('pagina'); } },
     escorredor: {
       tocar(ctx) { ctx.tremer(); ctx.som('bolha'); ctx.particulas('gota', -4, -2, 3, { dy: 10, espalha: 20, cai: true, seguidas: 220 }); },
@@ -616,17 +736,6 @@
     ACOES[id] = {
       desenho: e => vasoDeErvas(tipo, cor, mexe(e)),
       tocar(ctx) { mexerPor(ctx, 1000); ctx.som('pagina'); ctx.particulas('folha', 0, -60, 2, { dy: -50, espalha: 40, cai: true }); },
-    };
-  });
-  // ímãs de letra: o ímã pula e a Pipoca diz o nome da letra
-  ['A', 'B', 'C', 'D', 'E'].forEach(L => {
-    ACOES['ima' + L] = {
-      tocar(ctx) {
-        ctx.pular(); ctx.som('pulo');
-        ctx.particulas('estrela', 0, -10, 2, { dy: -70, espalha: 40 });
-        const nome = (PC.palavras && PC.palavras.falaLetra(L)) || L;
-        ctx.diz(nome.charAt(0).toUpperCase() + nome.slice(1) + '!');
-      },
     };
   });
 
@@ -717,7 +826,7 @@
       s += piso({ x0, x1: x1 + 18, piso: L.piso });
       s += l(`M${x0} ${chao} H ${x1 + 18}`, T, 5);
       // fixos na parede e no teto
-      s += relogio(MONTA.geladeira, 1418) + armarioDeParede(MONTA.pia - 100, 1316) + coifa(MONTA.fogao, topo, 1372);
+      s += relogio(MONTA.geladeira, 1384) + armarioDeParede(MONTA.pia - 100, 1316) + coifa(MONTA.fogao, topo, 1372);
       s += janela(MONTA.janelas[0], 1344) + janela(MONTA.janelas[1], 1344, AMA, false);
       s += prateleira(MONTA.prateleira, 1500);   // (a luz do teto é o lustre de luz.lustre: acende pelo interruptor)
       s += portaDosFundos(L, dx, dy) + capacho(dx + 2, x1 + 14, L.piso - 30);
@@ -728,10 +837,8 @@
     objetos(L) {
       const P = L.piso, G = MONTA.geladeira;
       let s = '';
-      // só o essencial: geladeira com ímãs de letras, bancada da pia e fogão
+      // só o essencial: geladeira, bancada da pia e fogão
       s += em(G, P, 1, geladeira());
-      s += em(G - 30, P - 238, 1, imaLetra('A', CORAL), -8) + em(G + 12, P - 228, 1, imaLetra('B', AZUL), 6) +
-        em(G - 24, P - 172, 1, imaLetra('C', VERDE), 4) + em(G + 22, P - 162, 1, imaLetra('D', ROXO), -6) + em(G, P - 104, 1, imaLetra('E', AMA2), 3);
       s += em(MONTA.pia, P, 1, pia());
       s += em(MONTA.fogao, P, 1, fogao());
       // ver.html?...&catalogo: expõe as peças do catálogo no chão vazio, só para avaliar o desenho
@@ -746,6 +853,6 @@
     },
     /** todas as funções de objeto (montadas ou não), desenhadas em volta de (0,0) = meio do pé */
     acoes: ACOES,
-    catalogo: { geladeira, imaLetra, pia, fogao, panela, pipoqueira, panoDePrato, escorredor, liquidificador, mesa, cadeira, fruteira, filtroDeBarro, baldeDePipoca, vasoDeErvas },
+    catalogo: { geladeira, pia, fogao, panela, pipoqueira, panoDePrato, escorredor, liquidificador, mesa, cadeira, fruteira, filtroDeBarro, baldeDePipoca, vasoDeErvas },
   };
 })();

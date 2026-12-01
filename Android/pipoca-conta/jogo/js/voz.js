@@ -1,7 +1,8 @@
-/* Pipoca Aprende — voz em português do Brasil.
+/* Mundo da Pipoca — voz em português do Brasil.
+   Só a voz gravada (jogo/vozes/, ElevenLabs): o jogo NÃO usa a voz do aparelho nem a do navegador. Uma fala sem
+   gravação fica em silêncio pelo tempo que levaria (o balão continua, com a boca da Pipoca fechada).
    Modos (PC.voz.modo):
-     'nativa'   — no app Android: TextToSpeech do aparelho pela ponte (mensagens 'falar'/'pararFala'; resposta 'voz-fim').
-     'web'      — no navegador: speechSynthesis com voz pt-BR, se houver.
+     'gravada'  — o normal: toca as gravações; o que não foi gravado fica em silêncio.
      'simulada' — testes (#voz=simulada): não fala, mas demora o tempo de uma fala de verdade (60 ms por letra).
      'muda'     — sem voz nenhuma (#voz=muda ou voz desligada): resolve rápido; o balão continua.
    PC.voz.falar nunca rejeita e nunca fica pendente: resolve com 'fim', 'interrompida', 'muda' ou 'erro'.
@@ -14,7 +15,6 @@
   let seq = 0;
   let pendente = null;          // { id, resolver, timer }
   let fila = Promise.resolve();
-  let vozWeb = null;
   let modoForcado = null;       // 'simulada' | 'muda' | null
 
   // ---------------------------------------------------------------- números por extenso
@@ -70,43 +70,15 @@
   /** Garante que o texto não tem algarismos (o motor de voz pode ler errado). */
   const semAlgarismos = texto => String(texto).replace(/\d+/g, m => extenso(Number(m)));
 
-  // ---------------------------------------------------------------- motores
-  const ponte = () => (PC.nativo && PC.nativo.disponivel() ? true : null);
-  let vozNativa = { disponivel: false, motivo: 'iniciando' };
-  PC.on('nativo:voz', d => {
-    vozNativa = { disponivel: !!(d && d.disponivel), motivo: (d && d.motivo) || '' };
-    PC.emitir('voz:mudou', { disponivel: vozNativa.disponivel, motivo: vozNativa.motivo });
-  });
 
-  function escolherVozWeb() {
-    if (!('speechSynthesis' in window)) return null;
-    let vozes = [];
-    try { vozes = window.speechSynthesis.getVoices() || []; } catch (e) { vozes = []; }
-    const pt = vozes.filter(v => /^pt[-_]?BR/i.test(v.lang));      // só português do Brasil (nada de "dezassete")
-    const preferidas = ['Google português do Brasil', 'Francisca', 'Thalita', 'Maria', 'Luciana', 'Daniel', 'Antonio'];
-    for (const nome of preferidas) { const v = pt.find(x => x.name.indexOf(nome) >= 0); if (v) return v; }
-    return pt[0] || null;
-  }
-  if ('speechSynthesis' in window) {
-    vozWeb = escolherVozWeb();
-    try { window.speechSynthesis.addEventListener('voiceschanged', () => { vozWeb = escolherVozWeb(); PC.emitir('voz:mudou', {}); }); } catch (e) { /* antigo */ }
-  }
-
+  // ---------------------------------------------------------------- modo
   function modo() {
     if (!ligada || modoForcado === 'muda') return 'muda';
     if (modoForcado === 'simulada') return 'simulada';
-    if (ponte()) return 'nativa';
-    if ('speechSynthesis' in window) return 'web';
-    return 'muda';
-  }
-
-  function disponivel() {
-    if (ponte()) return vozNativa.disponivel;
-    return !!vozWeb;
+    return 'gravada';
   }
 
   const estimar = texto => 600 + String(texto).length * 75;           // duração aproximada de uma fala
-  const velocidade = () => (PC.dados && PC.dados.ajustes && PC.dados.ajustes.vozDevagar ? 0.78 : 0.9);
   const volume = () => U.limitar(Number(PC.dados && PC.dados.ajustes && PC.dados.ajustes.vozVolume) || 1, 0.3, 1);
 
   function encerrarPendente(motivo) {
@@ -119,7 +91,7 @@
   // ---------------------------------------------------------------- vozes gravadas (jogo/vozes/, ElevenLabs)
   // jogo/vozes/indice.js define window.PC_VOZES = { mapa: { 'frase normalizada': 'arquivo.mp3' } }.
   // Cada fala é dividida em frases (depois de . ! ? …); se TODAS as frases tiverem gravação, toca os arquivos em
-  // sequência; senão, a fala inteira vai para a voz do aparelho (nunca mistura as duas vozes na mesma fala).
+  // sequência; senão, a fala inteira fica em silêncio (nunca toca só um pedaço dela).
   // A divisão e a chave TÊM de ser iguais às de ferramentas/frases-montar.mjs.
   const dividirFrases = texto => String(texto).split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
   const chaveFrase = s => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
@@ -147,6 +119,7 @@
   const linhas = {};
   function bocaAgora() {
     const a = audioAtual, mapa = window.PC_BOCAS;
+    if (pendente && pendente.silenciosa) return 'X';          // fala sem gravação: a boca fica fechada
     if (!a || !mapa || !a.__arquivo || !mapa[a.__arquivo]) return null;
     // antes de o som começar e depois que ele acaba (até a fala se encerrar), a boca fica fechada, descansando
     if (a.ended || a.paused || a.currentTime <= 0) return 'X';
@@ -167,7 +140,7 @@
     if (a) { try { a.onended = a.onerror = null; a.pause(); a.removeAttribute('src'); a.load(); } catch (e) { /* ok */ } }
   }
 
-  /** Toca os arquivos em sequência. aoFalhar() é chamado se o primeiro nem começar (aí a voz do aparelho assume). */
+  /** Toca os arquivos em sequência. aoFalhar() é chamado se o primeiro nem começar (aí a fala fica em silêncio). */
   function tocarGravadas(arquivos, id, aoFalhar) {
     let i = 0;
     const devagar = PC.dados && PC.dados.ajustes && PC.dados.ajustes.vozDevagar;
@@ -200,47 +173,27 @@
     return new Promise(resolver => {
       const id = 'f' + (++seq);
       const m = modo();
-      const gravadas = (m === 'nativa' || m === 'web') ? arquivosGravados(texto) : null;
-      if (gravadas) {
-        pendente = { id, resolver, timer: setTimeout(() => { if (pendente && pendente.id === id) { pararAudio(); encerrarPendente('fim'); } }, 5000 + String(texto).length * 130) };
-        tocarGravadas(gravadas, id, () => { if (pendente && pendente.id === id) falarComMotor(texto, id, m); });
-        return;
-      }
-      const timer = setTimeout(() => { if (pendente && pendente.id === id) encerrarPendente('fim'); }, 1500 + String(texto).length * 90 + (m === 'simulada' ? 0 : 1500));
-      pendente = { id, resolver, timer };
       if (m === 'simulada') {
-        clearTimeout(timer);
-        pendente.timer = setTimeout(() => { if (pendente && pendente.id === id) encerrarPendente('fim'); }, U.duracao(String(texto).length * 60));
+        pendente = { id, resolver, timer: setTimeout(() => { if (pendente && pendente.id === id) encerrarPendente('fim'); }, U.duracao(String(texto).length * 60)) };
         return;
       }
-      falarComMotor(texto, id, m);
+      const gravadas = arquivosGravados(texto);
+      if (!gravadas) { emSilencio(texto, id, resolver); return; }
+      pendente = { id, resolver, timer: setTimeout(() => { if (pendente && pendente.id === id) { pararAudio(); encerrarPendente('fim'); } }, 5000 + String(texto).length * 130) };
+      tocarGravadas(gravadas, id, () => { if (pendente && pendente.id === id) { const r = pendente.resolver; clearTimeout(pendente.timer); pendente = null; emSilencio(texto, id, r); } });
     });
   }
 
-  /** Fala com o motor de voz do aparelho (nativa) ou do navegador (web); pendente já está montado. */
-  function falarComMotor(texto, id, m) {
-    if (m === 'nativa') {
-      // o Android guarda o pedido até a voz ficar pronta e sempre responde voz-fim (fim, interrompida ou erro)
-      if (!PC.nativo.enviar('falar', { texto, id, velocidade: velocidade(), volume: volume() })) encerrarPendente('erro');
-      return;
-    }
-    if (m !== 'web') { encerrarPendente('muda'); return; }
-    const u = new SpeechSynthesisUtterance(texto);
-    u.lang = 'pt-BR';
-    if (vozWeb) u.voice = vozWeb;
-    u.rate = velocidade() + 0.08; u.pitch = 1.08; u.volume = volume();
-    u.onend = () => { if (pendente && pendente.id === id) encerrarPendente('fim'); };
-    u.onerror = () => { if (pendente && pendente.id === id) encerrarPendente('erro'); };
-    try { window.speechSynthesis.speak(u); } catch (e) { encerrarPendente('erro'); }
+  /** Fala sem gravação: silêncio pelo tempo que ela levaria (o balão fica, a boca da Pipoca fica fechada). */
+  function emSilencio(texto, id, resolver) {
+    const devagar = PC.dados && PC.dados.ajustes && PC.dados.ajustes.vozDevagar;
+    const ms = estimar(texto) * (devagar ? 1.15 : 1);
+    pendente = { id, resolver, silenciosa: true, timer: setTimeout(() => { if (pendente && pendente.id === id) encerrarPendente('fim'); }, U.duracao(ms)) };
   }
-
-  PC.on('nativo:voz-fim', d => { if (pendente && d && d.id === pendente.id) encerrarPendente(d.motivo || 'fim'); });
 
   function pararTudo() {
     encerrarPendente('interrompida');
     pararAudio();
-    if (ponte()) PC.nativo.enviar('pararFala');
-    else if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) { /* ok */ } }
   }
 
   // "segurar": enquanto o "Quer parar?" está aberto, as falas e contagens esperam (só falas com forcar passam)
@@ -265,9 +218,7 @@
     if (interromper) {
       const g = ++geracao;
       pararTudo();
-      // o Chrome às vezes ignora um speak() logo depois do cancel(); um respiro resolve
-      const atraso = modo() === 'web' ? 60 : 0;
-      fila = new Promise(r => setTimeout(r, atraso)).then(() => (g === geracao ? falarAgora(texto) : 'interrompida'));
+      fila = Promise.resolve().then(() => (g === geracao ? falarAgora(texto) : 'interrompida'));
       return fila;
     }
     const g = geracao;
@@ -282,7 +233,7 @@
    * substantivo: ['cubinho', 'cubinhos'] (ou ['moedinha', 'moedinhas', true] para feminino) termina com o total:
    * "... quatro, cinco. Cinco cubinhos!". sinal: AbortSignal — se abortar, rejeita com AbortError.
    */
-  // na contagem, cada número espera a fala terminar, mas no máximo isto (a voz do aparelho demora a encerrar cada palavra)
+  // na contagem, cada número espera a fala terminar, mas no máximo isto
   const TETO_NUMERO = 1100;
 
   async function contar(ate, { de = 1, passo = 1, aCada = null, intervalo = 450, sinal = null, substantivo = null } = {}) {
@@ -317,7 +268,7 @@
   function sortearSem(lista, ultimo) { let s; do { s = U.escolher(lista); } while (lista.length > 1 && s === ultimo); return s; }
 
   PC.voz = {
-    falar, contar, TETO_NUMERO, extenso, quantidade, dezEMais, disponivel,
+    falar, contar, TETO_NUMERO, extenso, quantidade, dezEMais,
     get modo() { return modo(); },
     /** Há uma fala acontecendo agora (de qualquer origem)? */
     falando: () => !!pendente,
@@ -325,9 +276,6 @@
     segurar,
     /** 'simulada' ou 'muda' (testes); null volta ao normal. */
     forcarModo(m) { modoForcado = m || null; },
-    /** Motivo da voz indisponível no app (ex.: 'sem-ptbr', 'sem-motor', 'iniciando'). */
-    motivo: () => (ponte() ? vozNativa.motivo : (vozWeb ? '' : 'sem-voz-pt-br-no-navegador')),
-    aoMudar: fn => PC.on('voz:mudou', fn),
     parar: pararTudo,
     bocaAgora,
     /** qual frase (0, 1, 2…) da fala gravada está tocando agora, ou -1 */
@@ -338,10 +286,12 @@
     elogio() { ultimoElogio = sortearSem(ELOGIOS, ultimoElogio); return ultimoElogio; },
     /** "Quase!" — use SÓ quando a criança errou por pouco (por um, ou por um passo da sequência). */
     quase() { ultimoQuase = sortearSem(QUASE, ultimoQuase); return ultimoQuase; },
-    /** Usa as vozes gravadas (jogo/vozes/) quando existem; false força a voz do aparelho (comparar, testes). */
+    /** A fala de agora é de uma frase sem gravação (silêncio)? */
+    silenciosa: () => !!(pendente && pendente.silenciosa),
+    /** Usa as vozes gravadas (jogo/vozes/); false deixa tudo em silêncio (testes). */
     get gravadas() { return gravadasLigadas; },
     set gravadas(v) { gravadasLigadas = !!v; },
-    /** Quantas frases gravadas o jogo tem (0 = nenhuma; tudo sai pela voz do aparelho). */
+    /** Quantas frases gravadas o jogo tem (0 = nenhuma; tudo fica em silêncio). */
     totalGravadas: () => (window.PC_VOZES && window.PC_VOZES.mapa ? Object.keys(window.PC_VOZES.mapa).length : 0),
     get ligada() { return ligada; },
     set ligada(v) { ligada = !!v; if (!ligada) pararTudo(); },

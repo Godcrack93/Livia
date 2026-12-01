@@ -1,4 +1,6 @@
-# Pipoca Aprende — projeto e contrato técnico (versão 3)
+# Mundo da Pipoca — projeto e contrato técnico (versão 3)
+
+> **30/11/2026: mudança de rumo.** O jogo se chama **Mundo da Pipoca** e deixou de ser uma trilha de desafios: o rumo novo (história em dias, desbloqueios, os pais da Pipoca, assinatura) está em `MUNDO-DA-PIPOCA.md`, e vale por cima deste documento onde os dois discordarem. A trilha, as atividades, o álbum e o Parabéns (seções 4.2 a 4.5, 5, 6.2 a 6.4 e 7) estão **guardados** em `guardado/desafios/` e ficam descritos aqui para uma possível volta. O "Jogar" leva direto para a Casa da Pipoca; o applicationId é `br.livia.mundodapipoca` e a assinatura, `mundo_mensal`.
 
 Documento de referência para todos que trabalham no jogo (pessoas e agentes). A versão 2 incorpora seis revisões independentes: pedagogia, experiência da criança, originalidade, Android e cobrança, políticas do Google Play e arquitetura. Se algo aqui mudar, atualize este arquivo primeiro.
 
@@ -42,23 +44,26 @@ Outros: **Pulo** (sapinho verde-limão de bochechas rosadas), **pintinhos** (ave
 abertura ──Jogar──> mapa ──estação──> atividade (──> Parabéns ──> mapa)
    │                 ├──Álbum──> album
    │                 ├──Casa da Pipoca──> livre
-   │                 └──cadeado dos adultos──[portão]──> pais
-   └──cadeado dos adultos──[portão]──> pais ──> assinatura (paywall) ──> pais
+   │                 └──engrenagem → cadeado dos adultos──[portão]──> pais
+   └──engrenagem → cadeado dos adultos──[portão]──> pais ──> assinatura (paywall) ──> pais
 limite diário atingido ──> descanso (só um adulto libera, pelo portão)
 ```
 
-1. **Abertura**: antes dela, a tela fica 0,5 s só com o céu, o logo da Lilumi Estúdio surge em 0,4 s (fade-in), fica cerca de 1 s e some em 0,4 s (fade-out), tudo em uns 2,5 s contados do começo do carregamento (o desenho fica no `index.html`, a entrada no `estilo.css` e os tempos de saída em `js/app.js`; não aparece nos testes pela URL). Depois: logo, Pipoca acenando (tocar nela: ela se apresenta), botão grande **Jogar** (ícone play), cadeado pequeno dos adultos no canto. Se a voz do aparelho não estiver disponível, um aviso pequeno para o adulto ("Toque no cadeado: falta a voz em português").
+1. **Abertura**: antes dela, a tela fica 0,5 s só com o céu, o logo da Lilumi Estúdio surge em 0,4 s (fade-in), fica cerca de 1 s e some em 0,4 s (fade-out), tudo em uns 2,5 s contados do começo do carregamento (o desenho fica no `index.html`, a entrada no `estilo.css` e os tempos de saída em `js/app.js`; não aparece nos testes pela URL). Depois: logo, Pipoca acenando (tocar nela: ela se apresenta), botão grande **Jogar** (ícone play), a engrenagem das opções no canto.
+
+   **Engrenagem (opções, nov/2026)**, em todas as telas da criança (abertura, mapa, atividades, álbum e Casa da Pipoca; `js/opcoes.js`): um cartão com **Música** (liga/desliga), **Voz da Pipoca** (liga/desliga; desligar pede o portão dos adultos, ligar não) e o **cadeado da Área dos pais** (portão → pais). São os mesmos ajustes da área dos pais e ficam salvos no aparelho. Na atividade, com o menu aberto a rodada fica pausada, como no "Quer parar?". O voltar do Android e o Esc fecham o menu.
 2. **Mapa (trilha)**: caminho que rola para os lados com o dedo (com inércia), atravessando Prado, Lagoa e Floresta. Ao abrir, rola sozinho até a estação atual, com a Pipoca em cima dela, apontando. Estados de estação:
    - **concluída**: colorida, com estrelinha e, ao lado, o bichinho da figurinha ganha ("o mundo cresce");
    - **atual (disponível)**: colorida e pulsando (a única que pulsa);
    - **bloqueada pela ordem**: cinza com cadeado; tocar → "Primeiro esta aqui!" e a Pipoca aponta a atual;
    - **fechada (assinatura)**: cinza com cadeado simples (nunca dourado, sem brilho); tocar → fala neutra "Essa ainda está fechadinha. Vamos brincar nesta?" e aponta uma estação liberada. **Nunca abre portão nem oferta.**
-   Botões: Início (casinha), Álbum, Casa da Pipoca (poltrona), cadeado dos adultos.
+   Botões: Início (casinha), Álbum, Casa da Pipoca (poltrona), engrenagem (opções, com o cadeado dos adultos dentro).
 3. **Atividade**: moldura com cenário da região, HUD (voltar, bolinhas das rodadas, ouvir de novo), a Pipoca no canto. O voltar (HUD ou Android) pergunta **"Quer parar?"** (casinha = sair; play grande pulsando = continuar; sem resposta em 8 s, continua). A rodada em andamento fica guardada e a estação recomeça dali.
 4. **Parabéns**: confete, Pipoca dançando, figurinha nova; os botões aparecem depois da animação: **Continuar** (grande, verde, pulsando, ícone play) e **De novo** (menor, ícone de seta circular). "De novo" sorteia números novos.
 5. **Álbum ("álbum que brinca", a Coleção)**: uma cena por região (Prado, Lagoa e Floresta), **sem separar números e letras**; cada cena tem as 20 figurinhas das estações dela: as 16 coisas da casa em duas fileiras e os 4 bichos maiores embaixo. Cada figurinha ganha fica colada no seu lugar; tocar nela → som, pulinho e a Pipoca diz o nome. As que faltam aparecem como moldura tracejada vazia (sem silhueta, sem "?"). Contador "12 de 60".
-6. **Casa da Pipoca** (o Brincar livre; botão da poltrona no mapa; tela `livre`, `js/telas/casa.js`, arte em `js/casa/`): uma casa grande e contínua, de dois andares (quarto e banheiro em cima; sala com a escada e cozinha embaixo), com quintal na frente e nos fundos — uns 10.800 × 2.140 px, quase 7 telas de largura. A criança passeia arrastando o dedo no vazio (com inércia) ou tocando no mapinha; tira coisas do **baú** (embaixo, com abas por ícone: móveis, brinquedos, enfeites) arrastando a cartinha para cima; móveis assentam no chão do andar onde foram soltos e enfeites ficam onde foram soltos; arrasta qualquer coisa para mudar de lugar (perto da borda a casa passeia junto); solta em cima do baú para guardar; toca numa coisa e a Pipoca diz o nome. A Pipoca viva mora na casa e também pode ser arrastada. Os cômodos são espaçosos e vêm só com o essencial montado (`CASA.inicial()` em `js/casa/itens.js`); a casa fica salva no aparelho (`PC.dados.extra('casa')`). Desempenho: o cenário vira imagens em pedaços de 1350 × 1070 (só as camadas que passam por cada pedaço), os da tela primeiro e o resto aos poucos; a Pipoca e a coisa arrastada têm camada própria. **Brincar com as coisas** (nov/2026): botão de modo no alto — **mãozinha** (padrão: tocar faz a coisa funcionar, sem falar o nome) ou **balão** (tocar: a Pipoca diz o nome); a escolha fica guardada. Os **aparelhos elétricos** (ventilador, TV, luminária, abajur, aquário, liquidificador, luzinhas) têm fio e plugue: a criança arrasta o plugue até uma das 13 tomadas (`CASA.TOMADAS`); sem tomada, a Pipoca diz "Ih, precisa ligar na tomada!" e a tomada livre mais perto pisca; fio curto demais: "O fio não alcança!". Cada item tem a sua ação (`CASA.acoes` em `js/casa/acoes.js` para os elétricos e `CASA.partes.<cômodo>.acoes` nos arquivos dos cômodos; o formato e o `ctx` estão no topo de `acoes.js`): portas e gavetas abrem, torneiras soltam água, fogão acende (e a panela em cima solta vapor), pipoqueira estoura, relógio e despertador dizem a hora, ímãs dizem a letra, bichos pulam e fazem o som deles. Desempenho: só o item tocado se mexe; o que fica animado (pás, tela, luz) ganha camada própria. Medido com a CPU 4× mais lenta e 98 itens na casa, 8 animando: 46 quadros/s parada, 38 passeando.
+6. **Casa da Pipoca** (o Brincar livre; botão da poltrona no mapa; tela `livre`, `js/telas/casa.js`, arte em `js/casa/`): uma casa grande e contínua, de dois andares (quarto e banheiro em cima; sala com a escada e cozinha embaixo), com quintal na frente e nos fundos — uns 10.800 × 2.140 px, quase 7 telas de largura. A criança passeia arrastando o dedo no vazio (com inércia) ou tocando no mapinha; tira coisas do **baú** (embaixo, com abas por ícone: móveis, brinquedos, enfeites) arrastando a cartinha para cima; móveis assentam no chão do andar onde foram soltos e enfeites ficam onde foram soltos; arrasta qualquer coisa para mudar de lugar (perto da borda a casa passeia junto); solta em cima do baú para guardar; toca numa coisa e a Pipoca diz o nome. A Pipoca viva mora na casa e também pode ser arrastada. Os cômodos são espaçosos e vêm só com o essencial montado (`CASA.inicial()` em `js/casa/itens.js`); a casa fica salva no aparelho (`PC.dados.extra('casa')`). Desempenho: o cenário vira imagens em pedaços de 1350 × 1070 (só as camadas que passam por cada pedaço), os da tela primeiro e o resto aos poucos; a Pipoca e a coisa arrastada têm camada própria. **Brincar com as coisas** (nov/2026): botão de modo no alto — **mãozinha** (padrão: tocar faz a coisa funcionar, sem falar o nome) ou **balão** (tocar: a Pipoca diz o nome); a escolha fica guardada. Os **aparelhos elétricos** (ventilador, TV, luminária, abajur, aquário, liquidificador, luzinhas) têm fio e plugue: a criança arrasta o plugue até uma das 13 tomadas (`CASA.TOMADAS`); sem tomada, a Pipoca diz "Ih, precisa ligar na tomada!" e a tomada livre mais perto pisca; fio curto demais: "O fio não alcança!". Cada item tem a sua ação (`CASA.acoes` em `js/casa/acoes.js` para os elétricos e `CASA.partes.<cômodo>.acoes` nos arquivos dos cômodos; o formato e o `ctx` estão no topo de `acoes.js`): portas e gavetas abrem, torneiras soltam água, fogão acende (e a panela em cima solta vapor), pipoqueira estoura, relógio e despertador dizem a hora, ímãs dizem a letra, bichos pulam e fazem o som deles. **Sons das coisas** (nov/2026, sintetizados em `js/som.js`, sem arquivos): descarga, liquidificador, despertador, rangido de porta, gaveta, fogão acendendo, pipoca estourando, glu-glu do filtro, splash e rega; e, enquanto um aparelho funciona, um som contínuo baixinho (`acao.somLigado` → `PC.som.loop`: vento do ventilador, água da torneira e da banheira, chama do fogão, bolhas do aquário, musiquinha da TV) que some com a distância da câmera e abaixa quando a Pipoca fala. Desempenho: só o item tocado se mexe; o que fica animado (pás, tela, luz) ganha camada própria. Medido com a CPU 4× mais lenta e 98 itens na casa, 8 animando: 46 quadros/s parada, 38 passeando. Na frente da casa, à esquerda, fica a **vaga com o carro da família** (nov/2026: o mundo vai de `CASA.X0` = −1350 a `CASA.W`; o carro está em `CASA.CARRO`). O carro é **vivo** (lataria e rodas em camadas próprias): tocar nele leva a Pipoca para passear (ver **Lugares e viagem**, abaixo). **Visitas** (nov/2026, `js/casa/visita.js`): personagens vivos do motor de bonecos (`js/boneco.js`) passam um tempo na casa; a primeira é a professora Capi (por enquanto vem sempre, para teste). Ver `ESCOLA.md`.
 **Etapas**: 1 (feita) a casa, o baú e salvar; 2 (feita) as figurinhas viram itens (seção 7.1): o baú tem o que vem com a casa e o que a criança ganhou (no modo de desenvolvedor, tudo); 3 os bichos como personagens com animações e interações (por enquanto entram na casa com o desenho da figurinha). Sem limite extra para quem não assina: os itens novos vêm das estações, que já são da assinatura a partir da 5ª. (O Brincar livre antigo, de cubinhos, está guardado em `guardado/brincar-livre-cubinhos/`.)
+   **Lugares e viagem** (nov/2026). A tela `livre` serve para qualquer lugar: `PC.telas.ir('livre', { lugar, chegando })`, com o lugar em `PC.lugares` (`casa` em `js/casa/base.js`, `escola` em `js/escola/base.js`). Cada lugar diz as medidas do mundo, por onde se anda (`andarEm`, `pisoDe`, `topoDe`, `limitesX`, `PAREDES`, `trechoFora`, `zonaVisita`), onde a Pipoca começa (`INICIO`), onde fica o carro (`CARRO`: `x`, `y`, `saida` = lado da rua), o que ele tem (`BAU`, noite com `astro`, luz com `COMODOS`/`AREA`, `TOMADAS`), o desenho do mapinha (`mapinha()`), as falas (`falas`, `chegada`), quem já está lá (`GENTE`: a Capi na escola) e onde fica guardado (`chave` de `PC.dados.extra`). **Viagem**: tocar no carro → a Pipoca pula para dentro, a porta fecha, ele buzina e sai pela rua → tela `passeio` (`js/telas/passeio.js`, o mapa da cidade com a estrada; a criança toca no lugar e o carro vai até lá; voltar = o carro volta) → o lugar abre com `chegando`: o carro vem pela rua, freia na vaga e a Pipoca desce. Sons sintetizados: buzina, porta do carro e o motor (`PC.som.loop('motor')`). Lugar novo: um arquivo com o objeto do lugar registrado em `PC.lugares`, um item em `LUGARES` e um ponto na estrada de `passeio.js`. **Escola** (`ESCOLA.md`): a primeira parada; o prédio inteiro é tocável (66 itens; cada parte declara `itens`, `acoes` e `apoios`, no formato das ações da casa), com a Capi lá dentro; sem baú (as coisas não saem da escola; coisa nova aparece sozinha nas escolas já guardadas), sem noite e sem tomadas. As ações também têm `ctx.pipocaEl()` para levar a Pipoca por um caminho (o escorregador). Desempenho (CPU 4× mais lenta): mapa da viagem e chegada na escola a 60 quadros/s; o carro saindo da casa a ~30 (o ritmo da casa parada); preparar o cenário espera o carro parar.
 7. **Área dos pais** (depois do portão; textos com no mínimo 34 px virtuais): assinatura (estado, ver planos, restaurar, gerenciar, "tenho um código de acesso"), voz (volume, "falar mais devagar", aviso e botão "instalar voz em português" se faltar), efeitos sonoros liga/desliga, música liga/desliga, tempo de uso (hoje e semana), limite diário (desligado, 15, 30, 45, 60 min; aviso visível quando ligado), esconder ofertas de assinatura, progresso por estação (vezes, erros, dicas, tempo) e **zerar progresso** (confirmação dupla), privacidade (resumo + link para a política), créditos e licenças (Fredoka, SIL OFL 1.1), versão. No navegador: "Simular assinatura (só no navegador)".
 8. **Assinatura (paywall)**, aberta só pela área dos pais. Dois estados, conforme o Google Play:
    - **com teste disponível**: "Experimente 7 dias grátis. Depois, R$ X por mês, cobrados automaticamente na sua conta Google Play todo mês até você cancelar. Cancele até o fim do teste e não paga nada. Para cancelar: Google Play > Pagamentos e assinaturas > Assinaturas. Sem assinar, as estações 1 a 4 continuam liberadas." + o que a assinatura libera (56 estações e as figurinhas que elas dão para a Casa da Pipoca) + botão **Começar teste grátis**;
@@ -166,14 +171,15 @@ Regras gerais (valem para todas): não existe "perdeu"; **toda ação de arrasta
 ## 6. Regras comuns
 
 ### 6.1 Voz
+- **Só a voz gravada** (ElevenLabs, `jogo/vozes/`). Desde nov/2026 o jogo não usa a voz do aparelho nem a do navegador: uma fala cuja frase ainda não foi gravada fica em silêncio pelo tempo que levaria (o balão aparece, a boca da Pipoca fica fechada). Toda frase nova precisa entrar na lista (`ferramentas/frases-*.mjs`) e ser gravada.
 - A voz é o canal principal. Frases curtas (até ~8 palavras), com o número no fim.
 - Contagem sempre no masculino ("um, dois, três"), em ordem, sem pular número; toda contagem termina com o total e o substantivo: "...quatro, cinco. Cinco cubinhos!" (`PC.voz.contar(n, {substantivo})`).
 - Concordância: `PC.voz.quantidade(n, 'moedinha', 'moedinhas', {feminino: true})` → "uma moedinha", "duas moedinhas", "vinte e uma figurinhas". Femininos: moedinha, torre, folha, estrelinha, figurinha. Masculinos: cubinho, pintinho, número.
-- **Nunca mande algarismos ao TTS** (o `PC.voz.falar` troca por extenso como garantia, mas a concordância é sua).
+- **Nunca mande algarismos** (o `PC.voz.falar` troca por extenso como garantia, e a chave da gravação é o texto por extenso; a concordância é sua).
 - 16 a 19 com estrutura: `PC.voz.dezEMais(17)` → "dez e mais sete... dezessete".
 - Operações: "Três mais dois... cinco!", "Eram sete, tirei três, ficaram quatro", "A torre ficou com quatro. Precisamos de três."
 - Grafia brasileira: dezesseis, dezessete, dezenove, quatorze, cinquenta, cem.
-- Velocidade ~0,9 (os pais podem deixar mais devagar); os pais **não desligam** a voz, só ajustam volume e velocidade; efeitos sonoros podem ser desligados.
+- Os pais ajustam volume e velocidade (devagar = gravação a 0,85×). A voz pode ser desligada na engrenagem (pede o portão dos adultos) ou na área dos pais; efeitos sonoros também.
 
 ### 6.2 Erros e dicas em degraus (a moldura comanda)
 - `ctx.errou({fala})`: a moldura toca o som suave, a Pipoca fala o retorno descritivo e decide a ajuda: 1º erro → só o retorno; 2º erro → `controle.ajudar(2)` (apoio que ensina: recontar, o Pulo volta e conta até a lacuna, contar as moedas do balcão, "três e dois... precisamos de cinco"); 3º erro → mãozinha com `controle.proximoGesto()`.
@@ -199,44 +205,51 @@ Sem notificações, sem sequência de dias, sem prêmio diário, sem contagem re
 - Começa no primeiro toque, cala quando o jogo vai para o fundo e os pais podem desligar (ajuste `musica`). Nos testes rápidos (`#rapido=1`) não toca.
 - Toca num `<audio>` (`PC.musica`, em `js/musica.js`), sem decodificar a música inteira na memória. Os volumes ficam nas constantes do começo desse arquivo.
 
-## 7. Trilha (60 estações)
+## 7. Trilha (70 estações)
 
-60 estações intercaladas: as **ímpares são de números** e as **pares são de letras** (`jogo/js/fases.js`). Regiões: Prado 1–20, Lagoa 21–40, Floresta 41–60. As 4 primeiras são grátis (2 de números e 2 de letras). `demo` = demonstração na 1ª rodada; `conf` = botão Pronto/Pagar. No mapa, as estações de letras têm o anel rosa.
+70 estações intercaladas: as **ímpares são de números** e as **pares são de letras** (`jogo/js/fases.js`). Regiões: Prado 1–20, Lagoa 21–44, Floresta 45–70. As 4 primeiras são grátis (2 de números e 2 de letras). `demo` = demonstração na 1ª rodada; `conf` = botão Pronto/Pagar. No mapa, as estações de letras têm o anel rosa.
+
+**Desde nov/2026 (trilha de 70):** todo jogo aparece em pelo menos 3 estações, e a **posição da estação entre as do mesmo jogo** dá o estágio das variações (`ctx.estagio`, em `telas/atividade.js`): a 1ª é o jogo de sempre, a 2ª é o estágio 2 e da 3ª em diante é o estágio 3. Repetir uma estação não muda o estágio dela. A 1ª rodada é sempre a do estágio 1; no estágio 3 as outras rodadas alternam 3 e 2. O que é "o mesmo jogo" está em `PC.jogoDa` (`fases.js`): a letra inicial com ou sem bicho é um jogo só, as rimas com ou sem "qual não rima" também, o cercadinho e a torre de comparar são o mesmo "qual tem mais?", e o traçar de letras e o de números contam separados. As faixas de números são largas e sobem pela trilha, dentro do teto de cada região (Prado até 5, Lagoa até 10, Floresta até 20; o sapinho da Floresta conta até 100). A numeração mudou em relação à trilha de 60: o progresso salvo antes é convertido uma vez em `js/dados.js` (`MAPA_60_70`), e as estações novas que caem no meio do que a criança já jogou ficam abertas, sem segurar o caminho. ★ = estação nova da trilha de 70.
 
 ### 7.0 Números (a estação no mapa é 2 × # − 1)
 
-| # | Região | Atividade | Parâmetros | BNCC |
-|---|---|---|---|---|
-| 1 | Prado | Torre | 1–3, 3 rodadas, demo, pontos, vozTotal | EI03ET07 |
-| 2 | Prado | Pintinhos | contar 1–4 solto, 4 rodadas, demo, vozConta | EI03ET07 |
-| 3 | Prado | Traçar | 1, 2, 3, demo | EI03ET04 |
-| 4 | Prado | Juntar | alvo 3–4, 2 torres, 3 rodadas, demo | EF01MA06 |
-| 5 | Prado | Pintinhos | comparar 0–5, 4 rodadas, demo | EI03ET01, EF01MA03 |
-| 6 | Prado | Torre | 3–5, 4 rodadas, pontos, conf | EI03ET07, EF01MA02 |
-| 7 | Prado | Feirinha | comprar 1–3, moedas [1], 3 rodadas, demo | EF01MA07 |
-| 8 | Prado | Pintinhos | olhadinha 1–5 dado, 2500 ms, 5 rodadas, demo | EF01MA04 |
-| 9 | Prado | Sapinho | 1→5, 1 lacuna, 2 rodadas, demo | EI03ET07, EF01MA10 |
-| 10 | Prado | Separar | 3–5, 3 rodadas, demo | EF01MA08 |
-| 11 | Lagoa | Traçar | 4, 5, 6 | EF01MA04 |
-| 12 | Lagoa | Torre | 6–8, 3 rodadas, conf | EF01MA02 |
-| 13 | Lagoa | Pintinhos | contar 5–10 solto, 4 rodadas | EF01MA02, EF01MA04 |
-| 14 | Lagoa | Juntar | alvo 5–7, 3 torres, 4 rodadas | EF01MA06, EF01MA07 |
-| 15 | Lagoa | Sapinho | 1→10, 3 lacunas, 2 rodadas | EF01MA10 |
-| 16 | Lagoa | Traçar | 7, 8, 9 | EF01MA04 |
-| 17 | Lagoa | Feirinha | comprar 3–6, moedas [1,2], 4 rodadas, conf | EF01MA07 |
-| 18 | Lagoa | Torre | comparar (igual, um a mais, qual tem mais), 1–10, 4 rodadas, demo | EF01MA03, EF01MA05 |
-| 19 | Lagoa | Separar | 6–10, 4 rodadas, conf | EF01MA08 |
-| 20 | Lagoa | Juntar | alvo 10 (amigos do 10), 4 torres, 4 rodadas | EF01MA06, EF01MA07 |
-| 21 | Floresta | Pintinhos | olhadinha 4–10 quadro10, 3000 ms, 5 rodadas | EF01MA04 |
-| 22 | Floresta | Traçar | 0 e 10 | EF01MA04 |
-| 23 | Floresta | Torre | 11–15, dezena pronta, 3 rodadas, conf, demo | EF01MA07 |
-| 24 | Floresta | Sapinho | 10→20, 3 lacunas, 2 rodadas | EF01MA10 |
-| 25 | Floresta | Feirinha | comprar 5–10, moedas [1,2,5], 4 rodadas, conf | EF01MA07 |
-| 26 | Floresta | Sapinho | 10→0 (para a esquerda), 3 lacunas, 2 rodadas, demo | EI03ET07, EF01MA10 |
-| 27 | Floresta | Sapinho | 2 em 2 até 20, 3 lacunas, 2 rodadas, demo | EF01MA10 |
-| 28 | Floresta | Separar | 11–19 com dezena, 4 rodadas, conf, demo | EF01MA07, EF01MA08 |
-| 29 | Floresta | Feirinha | troco de 5 (preço 1–4), 3 rodadas, conf, demo | EF01MA08 |
-| 30 | Floresta | Sapinho | 10 em 10 até 100 com barras, 3 lacunas, 2 rodadas, demo | EF01MA10 |
+| # | Estação | Região | Atividade | Parâmetros | BNCC |
+|---|---|---|---|---|---|
+| 1 | 1 | Prado | Torre | 1–4, 3 rodadas, demo, pontos, vozTotal | EI03ET07 |
+| 2 | 3 | Prado | Pintinhos | contar 1–5 solto, 4 rodadas, demo, vozConta | EI03ET07 |
+| 3 | 5 | Prado | Traçar | 1, 2, 3, demo | EI03ET04 |
+| 4 | 7 | Prado | Juntar | alvo 2–5, 2 torres, 3 rodadas, demo | EF01MA06 |
+| 5 | 9 | Prado | Pintinhos | comparar 0–5, 4 rodadas, demo | EI03ET01, EF01MA03 |
+| 6 | 11 | Prado | Torre | 1–5, 4 rodadas, pontos, conf | EI03ET07, EF01MA02 |
+| 7 | 13 | Prado | Feirinha | comprar 1–5, moedas [1], 3 rodadas, demo | EF01MA07 |
+| 8 | 15 | Prado | Pintinhos | olhadinha 1–5 dado, 2500 ms, 5 rodadas, demo | EF01MA04 |
+| 9 | 17 | Prado | Sapinho | começa no 1 ou no 0, 5 folhas, 1 lacuna, 2 rodadas, demo | EI03ET07, EF01MA10 |
+| 10 | 19 | Prado | Separar | 2–5, 3 rodadas, demo | EF01MA08 |
+| 11 | 21 | Lagoa | Traçar | 4, 5, 6 | EF01MA04 |
+| 12 | 23 | Lagoa | Torre | 4–10, 3 rodadas, conf | EF01MA02 |
+| 13 | 25 | Lagoa | Pintinhos | contar 4–10 solto, 4 rodadas | EF01MA02, EF01MA04 |
+| 14 | 27 | Lagoa | Juntar | alvo 4–10, 3 torres, 4 rodadas | EF01MA06, EF01MA07 |
+| 15 | 29 | Lagoa | Sapinho | começa no 1, 2 ou 3, 8 folhas, 3 lacunas, 2 rodadas | EF01MA10 |
+| 16 ★ | 31 | Lagoa | Pintinhos | olhadinha 3–10 dado (dois dados), 3000 ms, 5 rodadas | EF01MA04 |
+| 17 | 33 | Lagoa | Traçar | 7, 8, 9 | EF01MA04 |
+| 18 | 35 | Lagoa | Feirinha | comprar 2–8, moedas [1,2], 4 rodadas, conf | EF01MA07 |
+| 19 | 37 | Lagoa | Torre | comparar (igual, um a mais, qual tem mais), 1–10, 4 rodadas, demo | EF01MA03, EF01MA05 |
+| 20 | 39 | Lagoa | Separar | 4–10, 4 rodadas, conf | EF01MA08 |
+| 21 | 41 | Lagoa | Juntar | alvo 10 (amigos do 10), 4 torres, 4 rodadas | EF01MA06, EF01MA07 |
+| 22 ★ | 43 | Lagoa | Feirinha | troco de 5 (preço 1–4), 3 rodadas, conf, demo | EF01MA08 |
+| 23 | 45 | Floresta | Pintinhos | olhadinha 3–10 quadro10, 3000 ms, 5 rodadas | EF01MA04 |
+| 24 | 47 | Floresta | Traçar | 0 e 10 | EF01MA04 |
+| 25 | 49 | Floresta | Torre | 11–20, dezena pronta, 3 rodadas, conf, demo | EF01MA07 |
+| 26 ★ | 51 | Floresta | Pintinhos | contar 8–15 solto, 4 rodadas | EF01MA02, EF01MA04 |
+| 27 | 53 | Floresta | Sapinho | começa entre 10 e 15, 8 folhas, 3 lacunas, 2 rodadas | EF01MA10 |
+| 28 | 55 | Floresta | Feirinha | comprar 5–10, moedas [1,2,5], 4 rodadas, conf | EF01MA07 |
+| 29 ★ | 57 | Floresta | Pintinhos | comparar 5–10, 4 rodadas | EF01MA03 |
+| 30 | 59 | Floresta | Sapinho | para trás, começa no 10, 15 ou 20, 3 lacunas, 2 rodadas, demo | EI03ET07, EF01MA10 |
+| 31 | 61 | Floresta | Sapinho | 2 em 2 até 20, 3 lacunas, 2 rodadas, demo | EF01MA10 |
+| 32 | 63 | Floresta | Separar | 11–19 com dezena, 4 rodadas, conf, demo | EF01MA07, EF01MA08 |
+| 33 | 65 | Floresta | Feirinha | troco de 5 (preço 1–4), 3 rodadas, conf | EF01MA08 |
+| 34 ★ | 67 | Floresta | Feirinha | troco de 10 (preço 1–9), 3 rodadas, conf | EF01MA08 |
+| 35 | 69 | Floresta | Sapinho | 10 em 10 até 100 com barras, 3 lacunas, 2 rodadas, demo | EF01MA10 |
 
 Regras: no máximo uma novidade por estação; cada faixa numérica nova estreia numa atividade de montar (Torre) antes das de escolher. Prado e Lagoa = Educação Infantil; Floresta = 1º ano.
 
@@ -261,30 +274,35 @@ Regras: no máximo uma novidade por estação; cada faixa numérica nova estreia
 | 15 | 30 | Lagoa | Traçar | L, T, V |
 | 16 | 32 | Lagoa | Letra inicial | P, B, M, L, T, V, 3 cartinhas, 5 rodadas |
 | 17 | 34 | Lagoa | Montar | 2 sílabas, 1 despiste, 4 rodadas, demo |
-| 18 | 36 | Lagoa | Tambor | nomes de bichos, 2–4 sílabas, 4 rodadas |
-| 19 | 38 | Lagoa | Montar | 3 sílabas, sem despiste, 3 rodadas, demo |
-| 20 | 40 | Lagoa | Letra inicial | modo bicho ("qual começa com bê?"), 4 rodadas, demo |
-| 21 | 42 | Floresta | Traçar | C, D, F |
-| 22 | 44 | Floresta | Pares | vogais, 4 pares, 2 rodadas, demo |
-| 23 | 46 | Floresta | Ler | 2 sílabas, 2 figuras, 4 rodadas, demo |
-| 24 | 48 | Floresta | Montar | 3 sílabas, 1 despiste, 4 rodadas |
-| 25 | 50 | Floresta | Traçar | R, N, J |
-| 26 | 52 | Floresta | Pares | consoantes, 4 pares, 2 rodadas |
-| 27 | 54 | Floresta | Ler | 2 sílabas, 3 figuras, 4 rodadas |
-| 28 | 56 | Floresta | Rimas | qual não rima?, 3 figuras, 4 rodadas, demo |
-| 29 | 58 | Floresta | Montar | nomes de bichos, 2–3 sílabas, 2 despistes, 4 rodadas |
-| 30 | 60 | Floresta | Ler | 3 sílabas, 3 figuras, 4 rodadas (final) |
+| 18 ★ | 36 | Lagoa | Traçar | S, G, Z |
+| 19 | 38 | Lagoa | Tambor | nomes de bichos, 2–4 sílabas, 4 rodadas |
+| 20 | 40 | Lagoa | Montar | 3 sílabas, sem despiste, 3 rodadas, demo |
+| 21 ★ | 42 | Lagoa | Letra inicial | S, G, L, T, V, 3 cartinhas, 5 rodadas (o Z não tem figura no banco de palavras) |
+| 22 | 44 | Lagoa | Letra inicial | modo bicho ("qual começa com bê?"), 4 rodadas, demo |
+| 23 | 46 | Floresta | Traçar | C, D, F |
+| 24 | 48 | Floresta | Pares | vogais, 4 pares, 2 rodadas, demo |
+| 25 | 50 | Floresta | Ler | 2 sílabas, 2 figuras, 4 rodadas, demo |
+| 26 | 52 | Floresta | Montar | 3 sílabas, 1 despiste, 4 rodadas |
+| 27 | 54 | Floresta | Traçar | R, N, J |
+| 28 | 56 | Floresta | Pares | consoantes, 4 pares, 2 rodadas |
+| 29 | 58 | Floresta | Ler | 2 sílabas, 3 figuras, 4 rodadas |
+| 30 ★ | 60 | Floresta | Letra inicial | C, D, F, R, N, J, 3 cartinhas, 5 rodadas |
+| 31 | 62 | Floresta | Rimas | qual não rima?, 3 figuras, 4 rodadas, demo |
+| 32 ★ | 64 | Floresta | Traçar | H, Q, X |
+| 33 | 66 | Floresta | Montar | nomes de bichos, 2–3 sílabas, 2 despistes, 4 rodadas |
+| 34 ★ | 68 | Floresta | Pares | C, G, H, Q, S, X, Z, 4 pares, 2 rodadas |
+| 35 | 70 | Floresta | Ler | 3 sílabas, 3 figuras, 4 rodadas (final) |
 
 ### 7.1 Figurinhas (prêmios das estações, desde nov/2026)
-A cada 5 estações a criança ganha um **bicho** (12 ao todo); nas outras estações ganha uma **coisa para a Casa da Pipoca** (48: móveis, brinquedos e enfeites). Tudo vai para a Coleção e para o baú da casa (os bichos ficam na aba "bichos"). A lista e a ordem estão em `RECOMPENSAS`, em `js/figurinhas.js` (a figurinha da estação é `PC.fases[n].figurinha`: `figNN` para bicho, `casa-<item>` para coisa da casa; o desenho da coisa da casa vira adesivo na hora, a partir de `CASA.ITENS`). No mapa, só os bichos aparecem ao lado das estações feitas.
+A cada 5 estações a criança ganha um **bicho** (14 ao todo); nas outras estações ganha uma **coisa para a Casa da Pipoca** (56: móveis, brinquedos e enfeites). Tudo vai para a Coleção e para o baú da casa (os bichos ficam na aba "bichos"). A lista e a ordem estão em `RECOMPENSAS`, em `js/figurinhas.js` (a figurinha da estação é `PC.fases[n].figurinha`: `figNN` para bicho, `casa-<item>` para coisa da casa; o desenho da coisa da casa vira adesivo na hora, a partir de `CASA.ITENS`). No mapa, só os bichos aparecem ao lado das estações feitas. As estações que já existiam na trilha de 60 dão o mesmo prêmio de antes. **Provisório:** as estações 54, 57, 63, 64, 67 e 68 dão enfeites que a casa já tem (móbile, bandeirinhas, quadros do foguete e do arco-íris, pipa, luzinhas), até as 6 coisas novas serem aprovadas e desenhadas.
 
-| Região | Bichos (estações 5, 10, 15, 20 / 25… / 45…) | Coisas da casa (as outras 16 estações da região) |
+| Região | Bichos | Coisas da casa |
 |---|---|---|
 | Prado (1–20) | tatu-bola, tamanduá-bandeira, lobo-guará, papagaio | TV, bola, pipoqueira, ursinho, rede, mesa, cadeira amarela, piscininha, carrinho, aquário, patinho, poltrona, pipoca, guarda-roupa, fruteira, regador |
-| Lagoa (21–40) | capivara, ariranha, boto-cor-de-rosa, tuiuiú | rack, pião, vaso sanitário, cadeira rosa, baú de brinquedos, espelho, hortinha, pufe, panela, estante, tapetinho, baldinho, cômoda, liquidificador, sabonete, mesinha |
-| Floresta (41–60) | bicho-preguiça, tucano, mico-leão-dourado, onça-pintada | ventilador, despertador, filtro de barro, escova de dente, banco, pantufas, planta, casinha de passarinho, manjericão, prateleira, pano de prato, carrinho de flores, luminária, plantinha, papel higiênico, hortelã |
+| Lagoa (21–44) | capivara, ariranha, boto-cor-de-rosa, tuiuiú | rack, pião, vaso sanitário, cadeira rosa, baú de brinquedos, espelho, hortinha, pufe, tapetinho, estante, panela, baldinho, sabonete, ventilador, cômoda, liquidificador, mesinha, banco, casinha de passarinho, plantinha |
+| Floresta (45–70) | bicho-preguiça, tucano, mico-leão-dourado, arara-azul, quati, onça-pintada | despertador, filtro de barro, escova de dente, escorredor, cebolinha, planta, pantufas, prateleira, carrinho de flores, manjericão, pano de prato, luminária, papel higiênico, hortelã + 6 provisórios |
 
-Os desenhos de bicho e planta de antes (fig01–fig60, fauna e flora do Brasil) continuam no jogo: os 12 bichos acima saem deles, e os outros seguem sendo usados nas palavras das atividades de letras. Desenho próprio, fofo, com borda branca de adesivo; nenhum número como personagem.
+Os desenhos de bicho e planta de antes (fig01–fig60, fauna e flora do Brasil) continuam no jogo: os 14 bichos acima saem deles, e os outros seguem sendo usados nas palavras das atividades de letras. Desenho próprio, fofo, com borda branca de adesivo; nenhum número como personagem.
 
 ## 8. Assinatura, teste grátis e acesso de revisão
 
@@ -317,6 +335,8 @@ Os desenhos de bicho e planta de antes (fig01–fig60, fauna e flora do Brasil) 
 | `js/telas/mapa.js` | mapa | agente do mapa |
 | `js/telas/album.js` + `js/figurinhas.js` | álbum e as 30 figurinhas | agente do álbum |
 | `js/telas/casa.js` + `js/casa/*.js` | Casa da Pipoca (tela `livre`) | — |
+| `js/escola/*.js` | a escola (lugar `escola` da tela `livre`) | — |
+| `js/telas/passeio.js` | a viagem de carro (mapa da cidade) | — |
 | `js/telas/pais.js` + `js/telas/portao.js` | telas `pais`, `assinatura`, `descanso` e `PC.portao` | agente dos pais |
 | `teste/ponte-falsa.js`, `ferramentas/` | testes | núcleo |
 | `aplicativo/`, `gerar-apk.bat` | app Android | agente Android |
@@ -425,19 +445,15 @@ O Android usa `WebViewCompat.addWebMessageListener(webView, "PipocaAndroid", set
 | JS → Android | |
 |---|---|
 | `{tipo:'pronto', versao}` | o jogo está ouvindo; o Android responde `estado` |
-| `{tipo:'falar', texto, id, velocidade, volume}` / `{tipo:'pararFala'}` | TextToSpeech pt-BR (`QUEUE_FLUSH`, `KEY_PARAM_UTTERANCE_ID`, `KEY_PARAM_VOLUME`) |
 | `{tipo:'assinar'}` / `{tipo:'restaurar'}` / `{tipo:'gerenciar'}` | Billing; gerenciar abre `https://play.google.com/store/account/subscriptions?sku=pipoca_mensal&package=br.livia.pipocaaprende` |
 | `{tipo:'codigoRevisao', codigo}` | confere o código de revisão |
-| `{tipo:'abrirAjustesVoz'}` | `TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA` |
 | `{tipo:'abrirPrivacidade'}` | abre a URL da política no navegador |
 | `{tipo:'vibrar', ms}` | `performHapticFeedback` (sem permissão) |
 | `{tipo:'podeVoltar', valor}` | liga/desliga o `OnBackPressedCallback` (false só na abertura) |
 
 | Android → JS | |
 |---|---|
-| `{tipo:'estado', voz, assinatura, insets}` | pacote inicial depois de `pronto` |
-| `{tipo:'voz', disponivel, motivo: ''|'iniciando'|'sem-ptbr'|'sem-motor'}` | quando muda |
-| `{tipo:'voz-fim', id, motivo: 'fim'|'interrompida'|'erro'}` | de `onDone`, `onStop` e `onError` (sempre na thread principal) |
+| `{tipo:'estado', assinatura, insets}` | pacote inicial depois de `pronto` |
 | `{tipo:'assinatura', estado: {...}}` | ver 9.3 |
 | `{tipo:'codigoRevisao', ok}` | resposta do código |
 | `{tipo:'voltar'}` / `{tipo:'pausa'}` / `{tipo:'retomar'}` | ciclo de vida |
@@ -452,7 +468,7 @@ O Android usa `WebViewCompat.addWebMessageListener(webView, "PipocaAndroid", set
 - **Assets**: `jogo/` (sem `teste/`) entra no APK por `sourceSets`/tarefa de cópia, sem duplicar arquivos no repositório; inclui `fontes/LICENCA-Fredoka.txt`.
 - **Tela**: `enableEdgeToEdge()`; barras escondidas (`WindowInsetsControllerCompat`, `BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE`) no `onResume` e no `onWindowFocusChanged(true)`; `windowLayoutInDisplayCutoutMode=shortEdges`; insets (barras + recorte) enviados ao JS; `FLAG_KEEP_SCREEN_ON` durante o jogo.
 - **Voltar**: `OnBackPressedCallback` ligado/desligado por `podeVoltar`; quando ligado, manda `voltar` ao JS; na abertura, desligado (o sistema faz o voltar preditivo).
-- **Voz**: `TextToSpeech` criado no `onCreate`, fala só depois do `onInit`; `setLanguage(Locale("pt","BR"))` tratando `LANG_MISSING_DATA`/`LANG_NOT_SUPPORTED`; preferir voz pt-BR com `isNetworkConnectionRequired == false`; pedidos antes do `onInit` ficam guardados; `UtteranceProgressListener` → `voz-fim` na thread principal; `stop()` no `onPause`, `shutdown()` no `onDestroy`.
+- **Voz**: o app não tem voz própria (sem `TextToSpeech`, sem `<queries>` de motor de voz): o jogo toca as gravações de `jogo/vozes/` na WebView.
 - **Billing**: seção 8. Cache em SharedPreferences. Código de revisão lido de `aplicativo/revisao.properties` (fora do git) para o `BuildConfig`.
 - **Build**: `gerar-apk.bat` (raiz do jogo) gera o APK de debug e copia para `Android/pipoca-conta/PipocaAprende.apk`; `bundleRelease` gera o AAB assinado com a chave de upload (`aplicativo/keystore.properties`, fora do git). `local.properties` com `sdk.dir` (fora do git). Wrapper do Gradle gerado com uma distribuição do Gradle.
 
@@ -462,7 +478,7 @@ O Android usa `WebViewCompat.addWebMessageListener(webView, "PipocaAndroid", set
 - `ferramentas/testar.mjs`: Chrome sem janela via DevTools, servidor e perfil próprios por execução (vários agentes ao mesmo tempo). Passos com coordenadas virtuais ou `"@nome"` (data-teste); `{"gesto": true}` executa `proximoGesto()` com toque real; `{"esperar": "ocioso"}`; `--toque`, `--densidade 2`, `--fraco`, `--rapido`, `--semente N`; por padrão `voz=simulada` e `dados=memoria`. Veja o cabeçalho do arquivo.
 - Cada atividade/tela deve ser testada em **1600×900**, **1280×800**, **1024×768** (4:3) e **915×412** e **800×360** (celular) com `--toque --densidade 2`, inclusive: rodadas resolvidas por `{"gesto": true}`, erro proposital, dica, dois dedos, "Quer parar?", e `PC.debug.verificarLayout()` vazio.
 - Teste de fumaça: todas as estações com `#estacao=N&rapido=1&semente=1`, resolvendo as rodadas, sem erro no console.
-- Antes de publicar: aparelho real (tablet barato e celular), voz pt-BR presente e ausente, volume zero, voltar e gesto de borda, dois dedos e palma, e um playtest com 3 a 5 crianças.
+- Antes de publicar: aparelho real (tablet barato e celular), volume zero, voltar e gesto de borda, dois dedos e palma, e um playtest com 3 a 5 crianças.
 
 ## 13. Lista de originalidade (antes de cada versão, com revisão final de uma pessoa)
 Nenhum número flutuando; nenhuma cor ligada a quantidade; cubinhos sem rosto e sem reação; só a Pipoca fala; nenhuma palavra proibida; pintinhos com cara de ave; sons originais; figurinhas da seção 7.1.

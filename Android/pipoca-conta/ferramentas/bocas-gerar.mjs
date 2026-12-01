@@ -1,4 +1,4 @@
-// Pipoca Aprende — calcula as formas de boca de cada fala gravada (jogo/vozes/*.mp3) e monta jogo/vozes/bocas.js.
+// Mundo da Pipoca — calcula as formas de boca de cada fala gravada (jogo/vozes/*.mp3) e monta jogo/vozes/bocas.js.
 // Usa o Rhubarb Lip Sync (gratuito, github.com/DanielSWolf/rhubarb-lip-sync), no modo fonético (serve para português),
 // com o texto da frase como dica, e o ffmpeg do pacote Python imageio-ffmpeg para converter mp3 em wav.
 // Ferramentas ficam fora do projeto: %LOCALAPPDATA%\pipoca-ferramentas\Rhubarb-Lip-Sync-*\rhubarb.exe

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cozinhar: folha de arte</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  html, body { overflow: auto !important; height: auto !important; position: static !important; }
+  body { margin: 0; padding: 0; background: #EFE7F7; font-family: Fredoka, sans-serif; color: #3A2A5A; }
+  h2 { margin: 18px 16px 8px; font-size: 26px; }
+  .cena { width: 1600px; height: 900px; display: block; }
+  table { border-collapse: separate; border-spacing: 8px; margin: 0 8px 20px; }
+  th { font-size: 19px; font-weight: 600; padding: 2px 6px; }
+  td { background: #2A2836; border-radius: 18px; padding: 0; width: 190px; height: 170px; text-align: center; }
+  td.claro { background: #FFF4E6; }
+  td.nome { background: none; width: 150px; font-size: 22px; font-weight: 700; text-align: left; padding-left: 8px; }
+  td svg { width: 190px; height: 170px; display: block; overflow: visible; }
+</style>
+</head>
+<body>
+<!-- A folha de arte do minijogo de cozinhar (COZINHAR.md). Sem nada: a cena e a tabela dos ingredientes.
+     ?cena: só a cena (1600 × 900, para a foto). ?tabela: só a tabela. ?fogo=2,1 acende as bocas. ?so=bife,ovo: só esses na tabela. -->
+<div id="raiz"></div>
+<script src="../js/nucleo.js"></script>
+<script src="../js/arte.js"></script>
+<script src="../js/pipoca.js"></script>
+<script src="../js/casa/base.js"></script>
+<script src="../js/mini/cozinhar/arte.js"></script>
+<script src="../js/mini/cozinhar/ingredientes.js"></script>
+<script src="../js/mini/cozinhar/ingredientes-horta.js"></script>
+<script src="../js/mini/cozinhar/ingredientes-despensa.js"></script>
+<script>
+  const par = new URLSearchParams(location.search), COZ = PC.cozinhar, A = COZ.arte, ING = COZ.ING || {}, raiz = document.getElementById('raiz');
+  const NS = 'http://www.w3.org/2000/svg';
+  const ESTADOS = ['cru', 'selando', 'no ponto', 'tostado', 'queimado'];
+  const em = (x, y, s, k = 1, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">${s}</g>`;
+  const fogo = (par.get('fogo') || '2,1').split(',').map(Number);
+  const so = par.get('so') ? par.get('so').split(',') : null;
+  const nomes = Object.keys(ING).filter(k => !so || so.includes(k));
+
+  if (!par.has('tabela')) {
+    // a cena de exemplo: bifes e cebola na frigideira (em vários pontos), água fervendo, tomate na tábua, um prato pronto
+    const p = (id, est, x, y, rot = 0, forma = 'pedaco') => (ING[id] && ING[id][forma] ? em(x, y, ING[id][forma](est), 1, rot) : '');
+    const comida = p('bife', 2, -34, -30, -20) + p('bife', 1, 44, 40, 150) + p('cebola', 2, 60, -62, 0) + p('cebola', 1, -70, 52, 40) + p('cebola', 2, -2, 84, 80);
+    const naPanela = p('cenoura', 1, -40, -30) + p('cenoura', 1, 30, 10, 40) + p('batata', 1, -10, 46, 20) + p('batata', 1, 40, -50, 70);
+    const naTabua = p('tomate', 0, -70, -10, 0, 'inteiro') + p('tomate', 0, 20, -40) + p('tomate', 0, 62, 6, 30) + p('tomate', 0, 14, 44, 60);
+    const noPrato = p('ovo', 2, -6, -4, 10) + p('pao', 2, 40, 44, 20);
+    // (a manteiga não entra na geladeira: ela sai da manteigueira da bancada)
+    const gaveta = Object.keys(ING).filter(id => id !== 'manteiga').map(id => { const g = ING[id]; return em(0, 0, g.inteiro(), g.naGaveta || .62); });
+    const d = document.createElement('div');
+    // (os botões do alto, só para ver a composição: voltar, a plaquinha do pedido e o caderno de receitas)
+    const T = '#3A2A5A', bot = (x, dentro) => `<circle cx="${x}" cy="67" r="48" fill="${T}"/><circle cx="${x}" cy="60" r="48" fill="#FFF8E8" stroke="${T}" stroke-width="5"/>` + dentro;
+    const hud = bot(72, `<path d="M84 40 L 62 60 L 84 80" fill="none" stroke="${T}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) +
+      bot(1528, `<rect x="1502" y="38" width="52" height="44" rx="6" fill="#FF7A6B" stroke="${T}" stroke-width="4"/><path d="M1528 38 V 82 M1510 52 H 1520 M1510 64 H 1520 M1536 52 H 1546" stroke="${T}" stroke-width="3.5" stroke-linecap="round"/>`) +
+      `<rect x="470" y="20" width="560" height="92" rx="30" fill="${T}"/><rect x="470" y="14" width="560" height="92" rx="30" fill="#FBF3FF" stroke="${T}" stroke-width="5"/>` +
+      `<circle cx="524" cy="60" r="36" fill="#fff" stroke="${T}" stroke-width="4"/>` + (ING.ovo ? em(524, 60, ING.ovo.mexido(2), .42) : '') +
+      `<text x="576" y="46" font-family="Fredoka" font-weight="700" font-size="19" letter-spacing="1.3" fill="#8A55C8">SUA VEZ</text>` +
+      `<text x="576" y="82" font-family="Fredoka" font-weight="700" font-size="31" fill="${T}">O Papai quer ovo mexido</text>` +
+      `<circle cx="990" cy="60" r="21" fill="#fff" stroke="${T}" stroke-width="4"/><text x="990" y="71" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="30" fill="${T}">?</text>`;
+    d.innerHTML = `<svg class="cena" viewBox="0 0 1600 900" xmlns="${NS}">${A.cena({ fogo, agua: 2, comida, naPanela, naTabua, noPrato, gaveta })}${par.has('semhud') ? '' : hud}</svg>`;
+    raiz.appendChild(d.firstChild);
+  }
+  if (!par.has('cena')) {
+    const h = document.createElement('h2'); h.textContent = 'Os ingredientes: inteiro e os 5 estados'; raiz.appendChild(h);
+    const t = document.createElement('table');
+    t.innerHTML = '<tr><th></th><th>inteiro</th>' + ESTADOS.map(e => `<th>${e}</th>`).join('') + '</tr>';
+    const cel = (s, claro, k = 1) => `<td class="${claro ? 'claro' : ''}"><svg viewBox="-95 -85 190 170" xmlns="${NS}">${em(0, 0, s, k)}</svg></td>`;
+    nomes.forEach(id => {
+      const g = ING[id];
+      const linha = (rotulo, forma, kk) => `<tr><td class="nome">${rotulo}</td>` + (forma === 'pedaco' ? cel(g.inteiro(), true, .8) : '<td class="nome"></td>') +
+        ESTADOS.map((_, e) => cel(g[forma](e), false, kk || g.naTabela || Math.min(2.2, Math.max(1, 64 / g.raio)))).join('') + '</tr>';   // (pedaço pequeno: ampliado na folha)
+      t.innerHTML += linha(g.nome, 'pedaco');
+      (g.outras || []).forEach(([forma, rotulo]) => { t.innerHTML += linha(rotulo, forma); });
+    });
+    raiz.appendChild(t);
+  }
+</script>
+</body>
+</html>

@@ -160,7 +160,14 @@
   }
 
   // =====================================================================================  OBJETOS
-  function cama(dormindo = false) {
+  /** A pezeira da cama (também é desenhada por cima da Pipoca deitada: os pés dela ficam atrás). */
+  function pezeira() {
+    const pez = 'M122 0 V -200 Q 122 -232 146 -232 Q 170 -232 170 -200 V 0 Z';
+    return p(pez, MAD, 6) + f('M158 -200 Q 158 -222 146 -226 Q 164 -226 164 -200 V -6 H 158 Z', tom(MAD, -.15)) +
+      veio(128, -196, 36, 190, MAD2, 26) + c(146, -244, 13, MAD2, 5) + brilho(141, -248, 4, 3, -30, .5);
+  }
+  /** comPipoca: sem a colcha (ela é desenhada por cima da Pipoca deitada, só do peito para baixo: colchaComPipoca). */
+  function cama(dormindo = false, comPipoca = false) {
     // cama de solteiro vista de lado: cabeceira alta à esquerda, pezeira baixa à direita (340 de largura)
     // dormindo: um ursinho dorme no travesseiro, com o cobertor puxado até o queixo
     let s = sombra(0, 0, 182, 11);
@@ -170,11 +177,7 @@
     s += veio(-166, -290, 34, 280, MAD2, 26);
     s += r(-162, -276, 30, 110, tom(MAD, .18), 15, 3) + p(estrelaD(-147, -222, 11), AMARELO2, 3);
     s += c(-146, -352, 15, MAD2, 5) + brilho(-151, -357, 5, 3, -30, .5) + brilho(-156, -318, 5, 18, 0, .35);
-    // pezeira
-    const pez = 'M122 0 V -200 Q 122 -232 146 -232 Q 170 -232 170 -200 V 0 Z';
-    s += p(pez, MAD, 6) + f('M158 -200 Q 158 -222 146 -226 Q 164 -226 164 -200 V -6 H 158 Z', tom(MAD, -.15));
-    s += veio(128, -196, 36, 190, MAD2, 26);
-    s += c(146, -244, 13, MAD2, 5) + brilho(141, -248, 4, 3, -30, .5);
+    s += pezeira();
     // estrado lateral (a "caixa" da cama)
     s += r(-124, -112, 250, 70, MAD, 12, 6) + fr(-118, -60, 238, 12, tom(MAD, -.15), 6) + fr(-116, -104, 234, 5, '#fff', 3, .3);
     s += veio(-110, -100, 220, 40, MAD2, 20);
@@ -189,6 +192,15 @@
     est += f('M-120 -152 Q -80 -146 -24 -158 L -22 -144 L -120 -140 Z', tom(ROSA, -.15));
     s += recorte(trav, est) + p(trav, 'none', 5) + brilho(-90, -186, 22, 6, -6, .45);
     s += l('M-36 -194 q 6 -6 12 0 M-124 -186 q -6 -6 -2 -12', T, 3);
+    if (comPipoca) {
+      // com a Pipoca deitada: um travesseiro maior, fofo, embaixo da cabeça dela (cobre o colchão até a dobra do lençol)
+      const tg = 'M-124 -120 Q -132 -208 -96 -208 Q -50 -216 -16 -204 Q -2 -198 -6 -152 Q -8 -120 -26 -118 Q -80 -112 -116 -116 Z';
+      let eg = `<path d="${tg}" fill="${ROSA}"/>`;
+      for (let y = -206, j = 0; y < -112; y += 14, j++) for (let x = -126 + (j % 2) * 9; x < -2; x += 18) eg += fe(x, y, 3.6, 3.6, '#fff', .85);
+      eg += f('M-122 -128 Q -70 -118 -8 -132 L -8 -114 L -122 -110 Z', tom(ROSA, -.15));
+      s += recorte(tg, eg) + p(tg, 'none', 5) + brilho(-88, -196, 24, 6, -6, .45);
+    }
+    if (!comPipoca) {
     // colcha de retalhos (cobre o colchão e cai pelo lado)
     const col = 'M-70 -160 Q -10 -168 60 -160 Q 104 -156 124 -150 Q 132 -146 132 -132 L 134 -70 Q 116 -60 98 -70 Q 80 -60 62 -70 Q 44 -60 26 -70 Q 8 -60 -10 -70 Q -28 -60 -46 -70 Q -64 -60 -76 -70 L -78 -140 Q -78 -158 -70 -160 Z';
     const cores = [CORAL, AMARELO2, AGUA, ROXO, '#FFB0D4', '#8FD3FF'];
@@ -207,6 +219,7 @@
     // dobra do lençol (barrado branco com listrinha azul) na ponta de cima da colcha
     s += p('M-78 -160 Q -62 -164 -48 -162 Q -42 -140 -48 -118 Q -40 -94 -46 -70 Q -62 -62 -76 -70 Z', '#FFFFFF', 5) + [[-64, -148], [-58, -128], [-66, -108], [-58, -88]].map(([x, y]) => fe(x, y, 3.5, 3.5, '#8FD3FF')).join('') + f('M-56 -160 Q -50 -140 -54 -118 Q -48 -94 -52 -70 L -46 -70 Q -40 -94 -48 -118 Q -42 -140 -48 -162 Z', '#E2DCEF');
     s += brilho(10, -158, 50, 5, -2, .45);
+    }
     if (dormindo) {
       // cabecinha de ursinho dormindo (olhos fechados) no travesseiro
       const PEL = '#D9A066', CLARO = '#F3D2A6';
@@ -219,6 +232,30 @@
       s += l('M-52 -158 V -74', '#fff', 2) + f('M-106 -100 H -42 V -72 Q -58 -62 -74 -72 Q -92 -62 -106 -72 Z', T, .12);
       s += em(-32, 0, 1, p('M-78 -160 Q -62 -164 -48 -162 Q -42 -140 -48 -118 Q -40 -94 -46 -70 Q -62 -62 -76 -70 Z', '#FFFFFF', 5) + [[-64, -148], [-58, -128], [-66, -108], [-58, -88]].map(([x, y]) => fe(x, y, 3.5, 3.5, '#8FD3FF')).join(''));
     }
+    return s;
+  }
+  /** A colcha por cima da Pipoca deitada na cama (fica na frente dela): os mesmos retalhos, com o volume do corpo,
+   *  puxada até o queixo, e a dobra do lençol. Coordenadas da cama. */
+  function colchaComPipoca() {
+    const col = 'M-6 -150 Q -10 -276 44 -282 Q 100 -284 124 -244 Q 134 -214 132 -132 L 134 -70 Q 116 -60 98 -70 Q 80 -60 62 -70 Q 44 -60 26 -70 Q 8 -60 -10 -70 Z';     // começa na dobra do lençol: do lado da cabeça fica o travesseiro e o colchão
+    const cores = [CORAL, AMARELO2, AGUA, ROXO, '#FFB0D4', '#8FD3FF'];
+    let ret = '';
+    for (let j = -5; j < 4; j++) for (let i = 0; i < 8; i++) {
+      const x = -80 + i * 28, y = -170 + j * 28, cor = cores[(((i + j * 2) % cores.length) + cores.length) % cores.length], m = (((i + j) % 3) + 3) % 3;
+      ret += fr(x, y, 28, 28, cor);
+      if (m === 0) ret += fe(x + 14, y + 14, 5, 5, '#fff', .8);
+      else if (m === 1) ret += l(`M${x + 7} ${y + 21} L ${x + 21} ${y + 7}`, '#fff', 3);
+      else ret += p(estrelaD(x + 14, y + 14, 7), '#fff', 0);
+    }
+    for (let i = 1; i < 8; i++) ret += costura(`M${-80 + i * 28} -290 V -56`, '#fff', 2, '4 4');
+    for (let j = -4; j < 4; j++) ret += costura(`M-80 ${-170 + j * 28} H 140`, '#fff', 2, '4 4');
+    ret += f('M-80 -100 H 140 V -50 H -80 Z', T, .12);                    // a parte que cai fica na sombra
+    ret += f('M-6 -150 Q 60 -170 132 -150 V -120 H -6 Z', T, .08);        // sombrinha embaixo do volume
+    let s = pezeira() + recorte(col, ret) + p(col, 'none', 6);
+    // a dobra do lençol, embaixo do queixo
+    s += p('M-8 -152 Q -14 -272 34 -280 Q 48 -280 50 -272 Q 14 -256 16 -150 L 14 -70 Q 2 -62 -10 -70 L -8 -152 Z', '#FFFFFF', 5);   // a dobra desce pelo lado da cama
+    s += [[3, -90], [4, -118], [3, -146], [4, -172], [1, -208], [10, -244]].map(([x, y]) => fe(x, y, 3.5, 3.5, '#8FD3FF')).join('');
+    s += brilho(74, -270, 30, 5, 4, .4);
     return s;
   }
 
@@ -275,7 +312,7 @@
 
   function abajur() {
     // abajur de cúpula amarela (~140 de altura); (0,0) = onde ele pousa
-    let s = fe(0, -2, 26, 4, T, .15);
+    let s = sombra(0, -2, 26, 4);
     // luz suave
     s += e(0, -26, 22, 25, AGUA, 5) + f('M8 -46 Q 22 -38 20 -22 Q 16 -6 2 -2 Q 14 -18 8 -46 Z', tom(AGUA, -.15));
     s += l('M-14 -30 Q 0 -22 14 -30', '#fff', 3) + brilho(-10, -36, 5, 9, -10, .5);
@@ -295,7 +332,7 @@
 
   function despertador(hora = 0) {
     // despertador de campainhas (~70 de altura). hora (1–12): os ponteiros marcam essa hora em ponto
-    let s = fe(0, -1, 24, 3.5, T, .15);
+    let s = sombra(0, -1, 24, 3.5);
     s += l('M-14 -12 L -22 -2 M14 -12 L 22 -2', T, 5);
     s += p('M-26 -52 Q -26 -70 -10 -70 Z', AMARELO2, 4) + p('M26 -52 Q 26 -70 10 -70 Z', AMARELO2, 4);
     s += l('M-8 -60 Q 0 -66 8 -60', T, 4) + l('M0 -63 V -71', T, 4) + c(0, -72, 3.5, AMARELO2, 2.5);
@@ -364,17 +401,17 @@
     return s;
   }
 
+  const R_BOLA = 44;
   function bola() {
-    // bola de praia de gomos (raio 32)
-    const R = 32;
-    let s = c(0, -R, R, '#FFFFFF', 5);
-    const gomo = (k, cor) => f(`M0 ${-2 * R + 3} Q ${n(k * R * 1.25)} ${-R} 0 -3 Q ${n(k * R * .45)} ${-R} 0 ${-2 * R + 3} Z`, cor);
-    s += gomo(-1, CORAL) + gomo(1, AZUL) + f(`M0 ${-2 * R + 3} Q ${R * .2} ${-R} 0 -3 Q ${-R * .2} ${-R} 0 ${-2 * R + 3} Z`, AMARELO2);
-    s += f(`M${R - 3} ${-R} Q ${R * .5} ${-R * .2} 0 -3 Q ${R * .8} ${-R * .5} ${R - 3} ${-R} Z`, AGUA, .0);
-    s += c(0, -R, R, 'none', 5) + c(0, -2 * R + 6, 5, '#FFFFFF', 3);
-    s += f(`M${n(R * .3)} -6 A ${R - 3} ${R - 3} 0 0 0 ${n(R - 3)} ${-R}  Q ${n(R * .7)} ${-R * .35} ${n(R * .3)} -6 Z`, T, .12);
-    s += brilho(-12, -48, 9, 5, -30, .6);
-    return s;
+    // bola de borracha (raio 44): azul, com uma faixa amarela de estrela no meio e um friso coral
+    const R = R_BOLA, roda = `M0 ${-2 * R} A ${R} ${R} 0 1 1 0 0 A ${R} ${R} 0 1 1 0 ${-2 * R} Z`;
+    let d = fr(-R, -2 * R, 2 * R, 2 * R, AZUL);
+    d += f(`M${-R} ${-R - 18} Q 0 ${-R - 34} ${R} ${-R - 18} V ${-R + 12} Q 0 ${-R - 4} ${-R} ${-R + 12} Z`, AMARELO2);
+    d += f(`M${-R} ${-R + 12} Q 0 ${-R - 4} ${R} ${-R + 12} V ${-R + 21} Q 0 ${-R + 5} ${-R} ${-R + 21} Z`, CORAL);
+    d += f(`M${-R} ${-R - 18} Q 0 ${-R - 34} ${R} ${-R - 18} V ${-R - 26} Q 0 ${-R - 42} ${-R} ${-R - 26} Z`, '#FFFFFF');
+    d += p(estrelaD(0, -R - 10, 12), CORAL, 3) + p(estrelaD(-24, -R + 30, 6), '#FFFFFF', 0) + p(estrelaD(20, -R + 32, 5), '#FFFFFF', 0) + p(estrelaD(4, -2 * R + 13, 5), '#FFFFFF', 0);
+    d += f(`M${n(R * .25)} -4 A ${R - 3} ${R - 3} 0 0 0 ${R - 3} ${-R - 6} Q ${n(R * .78)} ${n(-R * .32)} ${n(R * .25)} -4 Z`, T, .14);
+    return recorte(roda, d) + c(0, -R, R, 'none', 5) + brilho(-18, -2 * R + 20, 11, 6, -32, .65) + fe(-27, -2 * R + 36, 3, 2.4, '#FFFFFF', .7);
   }
 
   function carrinho() {
@@ -391,7 +428,7 @@
 
   function piao(fieira = true) {
     // pião de madeira listrado com a fieira enrolada (~62 de altura). fieira = false: sem a cordinha (girando)
-    let s = fe(0, -1, 14, 3, T, .15);
+    let s = sombra(0, -1, 14, 3);
     const corpo = 'M-30 -40 Q -30 -54 0 -54 Q 30 -54 30 -40 Q 28 -20 4 -8 L 0 -6 L -4 -8 Q -28 -20 -30 -40 Z';
     let est = `<path d="${corpo}" fill="${MAD}"/>` + fr(-32, -46, 64, 8, CORAL) + fr(-32, -32, 64, 7, AGUA) + fr(-32, -20, 64, 6, AMARELO2);
     est += f('M14 -54 Q 30 -50 28 -36 Q 24 -18 2 -6 Q 18 -24 14 -54 Z', T, .14);
@@ -750,8 +787,22 @@
   const acoes = {
     // ---------------------------------------------------------------- cama: um ursinho deita e dorme (z z z); de novo: bom dia
     cama: {
-      desenho: e => (e && e.dorme ? uma('cama-dorme', () => cama(true)) : D('cama')),
+      desenho: e => (e && e.pip != null ? uma('cama-pip', () => cama(false, true)) : e && e.dorme ? uma('cama-dorme', () => cama(true)) : D('cama')),
       sobre: e => (e && e.dorme ? zzz : ''),
+      // a Pipoca deita na cama (os pés ficam perto da pezeira e a cabeça no travesseiro), embaixo da colcha; de noite
+      // ela dorme. Tocar na cama com ela deitada: dorme / acorda.
+      lugares: [{
+        x: 150, y: -204, pegaX: -140, alcance: [170, 330, 200], deitada: true, dormeDeNoite: true,
+        pose: info => (info.dorme ? 'dorme' : 'deitada'),
+        frente: (e, info) => uma('cama-colcha', colchaComPipoca) + (info.dorme ? em(-34, -108, 1, zzz) : ''),
+        aoEntrar(ctx) { ctx.estado.dorme = false; },                          // o ursinho dá o lugar
+        tocar(ctx, info) {
+          if (!info.dorme && !info.podeDormir) { ctx.pular(); ctx.som('pulo'); ctx.pipocaMomento('acena', 1000); return; }   // luz acesa: não dá para dormir
+          ctx.dormir(!info.dorme);
+          if (!info.dorme) { ctx.som('soltar'); ctx.particulas('z', -60, -250, 2, { dy: -80, espalha: 30, seguidas: 220 }); }
+          else { ctx.som('pulo'); ctx.particulas('estrela', -76, -260, 4, { dy: -100 }); }
+        },
+      }],
       tocar(ctx) {
         const e = ctx.estado;
         e.dorme = !e.dorme;
@@ -766,7 +817,7 @@
       tocar(ctx) {
         const e = ctx.estado;
         e.aberta = !e.aberta;
-        ctx.som(e.aberta ? 'pegar' : 'encaixar');
+        ctx.som(e.aberta ? 'rangido' : 'encaixar');
         ctx.mudou();
         if (e.aberta) ctx.particulas('estrela', 20, -130, 2, { dy: -70, espalha: 40 });
       },
@@ -777,7 +828,7 @@
       tocar(ctx) {
         const e = ctx.estado;
         e.gaveta = ((e.gaveta || 0) + 1) % 4;
-        ctx.som(e.gaveta ? 'pegar' : 'encaixar');
+        ctx.som(e.gaveta ? 'gaveta' : 'encaixar');
         ctx.mudou();
         if (e.gaveta) ctx.particulas('estrela', 0, -150 + (e.gaveta - 1) * 42, 2, { dy: -70, espalha: 60 });
       },
@@ -788,7 +839,7 @@
       tocar(ctx) {
         const e = ctx.estado;
         e.aberta = !e.aberta;
-        ctx.som(e.aberta ? 'pegar' : 'encaixar');
+        ctx.som(e.aberta ? 'rangido' : 'encaixar');
         ctx.mudou();
         if (e.aberta) ctx.particulas('estrela', 0, -300, 3, { dy: -90, espalha: 70 });
       },
@@ -809,7 +860,7 @@
         const e = ctx.estado;
         e.hora = ((e.hora || 4) % 12) + 1;
         ctx.mudou();
-        const trim = () => { ctx.som('moeda'); ctx.tremer(); };
+        const trim = () => { ctx.som('despertador'); ctx.tremer(); };
         trim(); ctx.depois(500, trim); ctx.depois(1000, trim);
         ctx.mostrar(`<g class="casa-treme">${p('M-26 -52 Q -26 -70 -10 -70 Z', AMARELO2, 4) + p('M26 -52 Q 26 -70 10 -70 Z', AMARELO2, 4)}</g>` +
           `<g class="casa-pisca">${l('M-34 -66 q -8 -8 -2 -18 M-40 -58 q -12 -10 -4 -26 M34 -66 q 8 -8 2 -18 M40 -58 q 12 -10 4 -26', T, 3)}</g>`, 1500);
@@ -830,6 +881,7 @@
     },
     // ---------------------------------------------------------------- ursinho: dá um abraço (olhinhos fechados e corações)
     ursinho: {
+      comPipoca: 'abraca',
       tocar(ctx) {
         const PEL = '#D9A066';
         ctx.som('piu'); ctx.pular();
@@ -842,24 +894,26 @@
       },
     },
     // ---------------------------------------------------------------- bola: quica
-    bola: comVoo('bola', () => `<g class="quarto-quica">${D('bola')}</g>`, 1400, ctx => {
+    // (fisica: a bola é jogada com o dedo e quica nas paredes, no chão e nos móveis: ver "lancar" em telas/casa.js)
+    bola: Object.assign({ comPipoca: 'chuta', fisica: { raio: R_BOLA } }, comVoo('bola', () => `<g class="quarto-quica">${D('bola')}</g>`, 1400, ctx => {
       ctx.som('pulo'); ctx.depois(500, () => ctx.som('pulo')); ctx.depois(950, () => ctx.som('pulo'));
-    }),
+    })),
     // ---------------------------------------------------------------- carrinho: anda para frente e volta (rodas girando)
-    carrinho: comVoo('carrinho', () => uma('carrinho-anda', () => `<g class="quarto-anda">${D('carrinho')}` +
+    carrinho: Object.assign({ comPipoca: 'empurra' }, comVoo('carrinho', () => uma('carrinho-anda', () => `<g class="quarto-anda">${D('carrinho')}` +
       [-20, 22].map(x => `<g class="casa-gira">${l(`M${x - 6} -12 H ${x + 6} M${x} -18 V -6`, '#E9E2F2', 3)}</g>`).join('') + '</g>'), 2200, ctx => {
       ctx.som('piu'); ctx.depois(1150, () => ctx.som('piu'));
       ctx.particulas('vento', -40, -16, 2, { dx: -120, dy: -10, espalha: 20, seguidas: 200 });
-    }),
+    })),
     // ---------------------------------------------------------------- pião: gira, bamboleando
-    piao: comVoo('piao', () => uma('piao-gira', () => `<g class="quarto-bamboleia">${piao(false)}` +
+    piao: Object.assign({ comPipoca: 'gira' }, comVoo('piao', () => uma('piao-gira', () => `<g class="quarto-bamboleia">${piao(false)}` +
       `<g class="quarto-listra">${l('M-2 -50 Q 2 -32 -1 -14', '#fff', 5)}</g></g>` +
       `<g class="casa-pisca">${l('M-42 -46 q -10 12 0 24 M42 -46 q 10 12 0 24', T, 3)}</g>`), 2200, ctx => {
       ctx.som('pegar'); ctx.depois(2100, () => ctx.som('soltar'));
       ctx.particulas('vento', 0, -30, 2, { dx: 0, dy: -60, espalha: 60 });
-    }),
+    })),
     // ---------------------------------------------------------------- pipa: balança no prego, com ventinho
     pipa: {
+      comPipoca: 'empina',
       tocar(ctx) {
         ctx.som('pegar'); ctx.balancar();
         ctx.particulas('vento', -100, 120, 3, { dx: 220, dy: 0, espalha: 50, seguidas: 160 });
@@ -879,7 +933,23 @@
     },
     // ---------------------------------------------------------------- livros: um livro abre e a página vira (cada vez um desenho)
     livros: {
+      // soltos em cima da Pipoca sentada ou deitada, ela pega um livro e lê; tocar nela vira a página (depois da
+      // última, ela guarda o livro)
+      naMao: CASA.LIVRO_NA_MAO = {
+        pose: { sentada: 'le' },
+        sentada: [-16, 26], deitada: [-112, 50],
+        desenho: e => em(0, 0, .82, livroAberto((e && e.pagina) || 0)),
+        aoPegar(ctx) { ctx.estado.pagina = 0; ctx.som('pagina'); },
+        tocar(ctx) {
+          const e = ctx.estado;
+          ctx.som('pagina');
+          if ((e.pagina || 0) >= 3) { e.pagina = 0; return false; }
+          e.pagina = (e.pagina || 0) + 1;
+          return true;
+        },
+      },
       tocar(ctx) {
+        if (ctx.pipocaPega(CASA.LIVRO_NA_MAO)) return;      // a Pipoca está sentada ou deitada neste cômodo: ela pega um livro
         const e = ctx.estado;
         e.pagina = ((e.pagina || 0) + 1) % 4;
         ctx.som('pagina'); ctx.depois(450, () => ctx.som('pagina'));

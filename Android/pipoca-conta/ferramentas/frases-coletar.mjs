@@ -1,4 +1,4 @@
-// Pipoca Aprende — coleta as falas do jogo, na ordem em que aparecem: um robô joga cada estação da trilha
+// Mundo da Pipoca — coleta as falas do jogo, na ordem em que aparecem: um robô joga cada estação da trilha
 // (com vários sorteios) e anota tudo o que a Pipoca fala (PC.debug.falas, gravado por voz.js no navegador).
 // Ele também fica parado um pouco no começo de cada estação, para ouvir a ajuda de quem demora.
 // Uso:

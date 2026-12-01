@@ -42,6 +42,14 @@
       f(`M${x + 6} -38 Q ${x + 16} -14 ${x + 8} -4 Q ${x + 14} -2 ${x + 16} -10 Q ${x + 20} -26 ${x + 14} -40 Z`, tom(AMAR, -.18)) +
       l(`M${x - 6} -10 v 7 M${x + 4} -10 v 7`, T, 3) + brilho(x - 7, -28, 4, 8, 10, .6);
     s += pe(-104) + pe(104);
+    return s + banheiraFrente() +
+      // bolhas subindo
+      bolha(-40, -238, 13) + bolha(36, -262, 10) + bolha(100, -226, 15) + bolha(-6, -300, 8) + bolha(118, -292, 10) + bolha(-96, -262, 9);
+  }
+  /** O corpo da banheira, a espuma, a borda e a torneira: tudo o que fica NA FRENTE da Pipoca sentada lá dentro.
+   *  touca: um montinho de espuma na cabeça dela (no banho). */
+  function banheiraFrente(touca = false) {
+    let s = '';
     // corpo (por fora, rosa com bolinhas)
     const corpo = 'M-140 -130 L 140 -130 Q 144 -68 110 -46 Q 90 -34 58 -34 L -58 -34 Q -90 -34 -110 -46 Q -144 -68 -140 -130 Z';
     s += p(corpo, ROSA, 6);
@@ -60,8 +68,24 @@
     // torneira na ponta esquerda
     s += tubo('M-124 -146 V -194 Q -124 -212 -104 -212 H -90 V -202', METAL, 10, 4) + l('M-122 -192 V -150', '#fff', 3);
     s += c(-124, -176, 10, CORAL, 4) + brilho(-127, -179, 3, 2, 0, .9);
-    // bolhas subindo
-    s += bolha(-40, -238, 13) + bolha(36, -262, 10) + bolha(100, -226, 15) + bolha(-6, -300, 8) + bolha(118, -292, 10) + bolha(-96, -262, 9);
+    if (touca) s += `<g class="casa-pulsa" style="animation-duration:1.1s">${espuma([[24, -338, 22], [0, -328, 17], [48, -330, 16], [26, -354, 13]])}</g>`;
+    return s;
+  }
+  /** Banquinho de madeira para a Pipoca alcançar a pia (0,0 = o chão, no meio dele). */
+  function banquinho(x) {
+    let s = sombra(x, 2, 60, 8);
+    s += p(`M${x - 40} -52 L ${x - 50} 0 H ${x - 36} L ${x - 28} -52 Z`, MAD3, 4) + p(`M${x + 40} -52 L ${x + 50} 0 H ${x + 36} L ${x + 28} -52 Z`, MAD3, 4);
+    s += l(`M${x - 40} -22 H ${x + 40}`, T, 9) + l(`M${x - 40} -22 H ${x + 40}`, MAD3, 4);
+    s += r(x - 56, -68, 112, 18, MAD1, 8, 5) + fr(x - 50, -56, 100, 4, tom(MAD1, -.15), 2) + brilho(x - 24, -62, 18, 3, 0, .5);
+    return s;
+  }
+  /** A escova de dente na mão da Pipoca (0,0 = os pés dela): o cabo sai da mão e as cerdas ficam na boca, com espuminha. */
+  function escovaNaMao() {
+    let s = `<g class="casa-treme">`;
+    s += tubo('M46 -148 L 10 -166', '#4DA3FF', 7, 3) + r(-8, -176, 22, 12, '#fff', 4, 3);
+    s += `</g>`;
+    s += `<g class="casa-pulsa" style="animation-duration:.8s">${espuma([[-10, -160, 8], [4, -156, 7], [-2, -168, 6]])}</g>`;
+    s += bolhaSobe(-24, -176, 6, 0) + bolhaSobe(22, -182, 5, .6);
     return s;
   }
 
@@ -212,6 +236,8 @@
     const cuba = 'M-62 -204 L 62 -204 Q 60 -168 30 -163 L -30 -163 Q -60 -168 -62 -204 Z';
     s += p(cuba, LOUCA, 5) + f('M24 -200 L 58 -200 Q 54 -172 30 -166 L 14 -166 Q 40 -176 24 -200 Z', LOUCA_S) + brilho(-36, -186, 14, 5, -15, .9) + l(cuba, T, 5);
     s += e(0, -204, 62, 9, LOUCA, 5) + fe(0, -203, 52, 5, LOUCA_SS);
+    // o banquinho da Pipoca, sempre ali, na frente do gabinete (ela sobe nele para alcançar a torneira)
+    s += banquinho(-100);
     return s;
   }
 
@@ -271,9 +297,25 @@
   }
 
   /** rolo de papel higiênico no suporte (0,0 = o meio do rolo; mais = quanto a folha desceu além do normal) */
-  function papel(mais = 0) {
+  /** O pedaço de papel rasgado (0,0 = o meio de cima): picotes nas duas pontas. */
+  function pedacoDePapel(h) {
+    let s = p(`M-24 6 L -16 0 L -8 6 L 0 0 L 8 6 L 16 0 L 24 6 L 24 ${h} L 16 ${h + 6} L 8 ${h} L 0 ${h + 6} L -8 ${h} L -16 ${h + 6} L -24 ${h} Z`, LOUCA, 4);
+    s += fr(10, 8, 9, h - 8, LOUCA_S, 3);
+    for (let i = 0; i < 6; i++) s += fe(-20 + i * 8, h / 2, 1.6, 1.6, LOUCA_SS);
+    return s;
+  }
+  /** O balãozinho da Pipoca pedindo papel (0,0 = a pontinha que sai da cabeça dela). */
+  function balaoPapel() {
+    let s = c(-10, 6, 7, '#FFFFFF', 4) + c(-24, 22, 4.5, '#FFFFFF', 3.5);
+    s += p('M-58 -18 Q -66 -52 -36 -58 Q -26 -84 6 -80 Q 30 -92 50 -70 Q 78 -66 72 -38 Q 84 -14 56 -6 Q 40 6 14 -2 Q -10 8 -30 -2 Q -62 2 -58 -18 Z', '#FFFFFF', 5);
+    s += `<g class="casa-pulsa" style="animation-duration:1.2s">${em(8, -40, .62, papel(10, true))}</g>`;
+    return s;
+  }
+  /** mais: quanto de papel está pendurado a mais (a criança puxou). rasgado: só o tiquinho que sobra depois de rasgar.
+   *  pegavel: a parte que sobra além do tiquinho sai no dedo (ACOES.papel.solta). */
+  function papel(mais = 0, semSuporte = false, pegavel = false) {
     let s = '';
-    s += r(-48, -14, 12, 28, METAL, 5, 4) + tubo('M-38 0 H 32', METAL, 6, 3);
+    if (!semSuporte) s += r(-48, -14, 12, 28, METAL, 5, 4) + tubo('M-38 0 H 32', METAL, 6, 3);
     s += r(-30, -26, 58, 52, LOUCA, 16, 5) + fr(6, -20, 16, 40, LOUCA_S, 6);
     s += e(28, 0, 10, 26, LOUCA, 5) + e(28, 0, 4.5, 10, MAD1, 3);
     // folha pendurada com picotes
@@ -282,14 +324,26 @@
     s += fr(8, 8, 10, 48 + mais, LOUCA_S, 3);
     for (let y = 32; y < b - 12; y += 52) for (let i = 0; i < 6; i++) s += fe(-22 + i * 8, y, 1.6, 1.6, LOUCA_SS);
     s += brilho(-14, -14, 10, 3, 0, .9);
+    // a parte pendurada que sai no dedo: uma almofada invisível sobre ela (o dedo acerta fácil)
+    if (pegavel && mais > 0) s += `<g data-solta="pedaco"><rect x="-44" y="30" width="80" height="${n(mais + 52)}" fill="#000" fill-opacity="0"/></g>`;
     return s;
   }
+  const PAPEL_MAIS = [0, 46, 92, 138];
 
   /** cabide de madeira com três toalhas (0,0 = o meio da tábua; balancando = as toalhas balançam no gancho) */
-  function toalhas(balancando = false) {
-    let s = f('M-98 -8 H 110 V 24 H -98 Z', tom(PAREDE, -.12), 1);
-    s += r(-104, -16, 208, 28, MAD1, 12, 6) + fr(-96, 2, 192, 6, tom(MAD1, -.15), 3) + brilho(-70, -8, 26, 3, 0, .5);
-    s += l('M-80 -6 q 20 -3 40 0 M24 -8 q 24 -3 44 0', tom(MAD1, -.15), 2.5);
+  /** Gancho de madeira com UMA toalha. A toalha sai do gancho (o dedo leva: ver acoes.toalhas.solta).
+   *  semToalha: só o gancho, com o botão dourado. */
+  function toalhas(balancando = false, semToalha = false) {
+    let s = f('M-58 -8 H 66 V 24 H -58 Z', tom(PAREDE, -.12), 1);
+    s += r(-62, -16, 124, 28, MAD1, 12, 6) + fr(-54, 2, 108, 6, tom(MAD1, -.15), 3) + brilho(-36, -8, 20, 3, 0, .5);
+    s += l('M-44 -6 q 14 -3 28 0 M22 -8 q 12 -3 24 0', tom(MAD1, -.15), 2.5);
+    if (semToalha) return s + c(0, 0, 8, AMAR, 4);
+    const t = `<g data-solta="toalha">${toalhaSolta()}</g>`;
+    // balança uma vez e para exatamente onde estava (sem pulo no fim)
+    return s + (balancando ? `<g class="casa-balanca-solta">${t}</g>` : t);
+  }
+  /** A toalha (0,0 = o ponto por onde ela pendura no gancho). */
+  function toalhaSolta() {
     const toalha = (x, w, h, cor, faixa) => {
       const a = x - w / 2, b = x + w / 2;
       const d = `M${x - 16} 4 Q ${x} -6 ${x + 16} 4 Q ${b} 28 ${b} 60 L ${b + 2} ${h - 8} Q ${b} ${h} ${b - 8} ${h} L ${a + 8} ${h} Q ${a} ${h} ${a - 2} ${h - 8} L ${a} 60 Q ${a} 28 ${x - 16} 4 Z`;
@@ -301,11 +355,9 @@
       t += l(d, T, 5);
       for (let xx = a + 6; xx <= b - 4; xx += 9) t += l(`M${n(xx)} ${h + 1} v 7`, T, 3);
       t += c(x, 0, 8, AMAR, 4);
-      // balança uma vez, cada toalha um tiquinho depois da outra, e para exatamente onde estava (sem pulo no fim)
-      return balancando ? `<g class="casa-balanca-solta" style="animation-delay:${n((x + 66) / 660)}s">${t}</g>` : t;
+      return t;
     };
-    s += toalha(-66, 62, 158, CORAL, '#fff') + toalha(66, 54, 104, VERDE, AMAR2) + toalha(0, 66, 136, AMAR2, AZ);
-    return s;
+    return toalha(0, 72, 152, CORAL, '#fff');
   }
 
   /** tapetinho de banho fofinho (0,0 = o meio, no chão) */
@@ -466,9 +518,31 @@
     return `<g class="casa-gira" style="animation-duration:.6s"><circle r="56" fill="#9FE3F0"/>${l(d, '#fff', 7)}${l(d, AZ, 3)}</g>`;
   })();
 
+  const ESCOVA = {
+    so: ['piaBanheiro'], pose: { normal: 'escova', lava: 'escova' }, sentada: [0, 20],
+    desenho: () => escovaNaMao(),
+    // o motor desenha o cabo da mão até a boca a cada quadro; aqui só as cerdas (cabo saindo para a direita) e a espuma
+    escova: {
+      cabo: '#4DA3FF',
+      cerdas: r(-6, -8, 14, 12, '#4DA3FF', 4, 3) + r(-7, -18, 16, 11, '#FFFFFF', 3, 2.5) + l('M-3 -17 V -9 M1 -17 V -9 M5 -17 V -9', '#D6E6F5', 1.6) +
+        fe(0, -18, 6, 2, '#BFE8FF', .9),
+      espuma: `<g class="casa-pulsa" style="animation-duration:.7s">${espuma([[-14, 2, 6], [12, 4, 5.5], [-4, 8, 5]])}</g>` + bolhaSobe(-20, -8, 5, 0) + bolhaSobe(18, -12, 4, .5),
+    },
+    aoPegar(ctx) { ctx.largarEm(4200); },
+    tocar() { return false; },
+  };
   const acoes = {
     // banheira: a torneira abre, a água cai, a espuma cresce e as bolhas sobem (toca de novo: fecha)
     banheira: {
+      somLigado: e => (e.ligado ? 'agua' : null),
+      // a Pipoca senta dentro da banheira (a louça, a espuma e a torneira ficam na frente dela; a cortina do box
+      // também). Com a torneira aberta ou o chuveiro ligado, ela se esfrega, com espuma na cabeça. Sai de lá molhada.
+      lugares: [{
+        x: 24, y: -66, alcance: [150, 380, 190], molha: true, atrasDe: ['cortina'],
+        pose: (info, e) => (e.ligado || info.ligados.chuveiro ? 'banho' : 'sentada'),
+        frente: (e, info) => banheiraFrente(!!(e.ligado || info.ligados.chuveiro)),
+        aoEntrar(ctx) { ctx.som('splash'); ctx.particulas('gota', 20, -170, 8, { dy: -170, espalha: 150, cai: true, ms: 900 }); ctx.particulas('bolha', 20, -200, 4, { dy: -120, espalha: 110 }); },
+      }],
       sobre: e => (e.ligado
         ? fr(-95, -202, 10, 46, '#8FD0FF', 4, .9) +
           `<path class="casa-escorre" d="M-90 -200 V -158" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 16"/>` +
@@ -495,6 +569,13 @@
     },
     // pia: a torneira abre e a água escorre (toca de novo: fecha)
     piaBanheiro: {
+      somLigado: e => (e.ligado ? 'agua' : null),
+      // a Pipoca sobe no banquinho da pia (faz parte do desenho dela); com a torneira aberta, lava as mãos. A escova
+      // de dente só se usa aqui.
+      lugares: [{
+        x: -100, y: -62, pegaX: -30, alcance: [120, 330, 120],
+        pose: (info, e) => (e.ligado ? 'lava' : 'normal'),
+      }],
       sobre: e => (e.ligado
         ? `<g class="casa-gira-lento">${c(-17, -214, 9, AZ, 4)}${l('M-23 -214 H -11', '#fff', 3)}</g>` +
           r(27, -232, 14, 30, '#8FD0FF', 7, 3) + `<g class="casa-brilha">${l('M32 -226 V -202', '#fff', 3)}</g>` + fe(30, -203, 22, 3.5, '#8FD0FF') +
@@ -513,15 +594,38 @@
     // vaso: o 1º toque levanta a tampa; o 2º dá a descarga (a água gira) e a tampa fecha sozinha
     vaso: {
       desenho: e => vaso(!!e.aberta),
+      // a Pipoca senta na privada (a tampa levanta sozinha): faz força uns segundos, de olhinhos fechados, e depois
+      // pede papel (um balãozinho com o rolo). A criança puxa o papel do rolo e entrega; ela usa, joga na privada,
+      // levanta e dá a descarga.
+      lugares: [{
+        x: 0, y: -60, alcance: [110, 320, 150], pose: 'sentada',
+        frente: e => (e.fase === 'precisa' ? em(70, -380, 1, balaoPapel()) : ''),
+        aoEntrar(ctx) {
+          const e = ctx.estado;
+          e.aberta = true;
+          e.fase = 'fazendo';
+          const vez = e.vez = (e.vez || 0) + 1;
+          ctx.som('clique');
+          ctx.pipocaCara({ palE: .9, palD: .9, fecCurva: -1, sobOp: 1, sobEr: 14, sobDr: -14, sobEy: -1, sobDy: -1, bLarg: 7, bSorriso: .1, bO: .6, bAbre: .14, corar: 1, cabRot: 2 }, 3000);
+          ctx.depois(3100, () => {
+            if (e.vez !== vez || e.pip == null || e.fase !== 'fazendo') return;
+            e.fase = 'precisa';
+            ctx.som('figurinha');
+            ctx.pipocaCara({ sobOp: 1, sobEy: -4, sobDy: -4, bSorriso: .9, bLarg: 10, olharX: 3, olharY: -1 }, 60000);
+            ctx.mudou();
+          });
+        },
+        aoSair(ctx) { delete ctx.estado.fase; },
+        tocar(ctx) { ctx.som('clique'); ctx.pipocaCara({ corar: 1, palE: .5, palD: .5, bSorriso: .7, bLarg: 9, sobOp: 1, sobEy: -3, sobDy: -3 }, 900); },
+      }],
       tocar(ctx) {
         const e = ctx.estado;
         if (!e.aberta) { e.aberta = true; ctx.som('clique'); ctx.mudou(); return; }
         if (mexendo.has(e)) return;          // já está dando a descarga
         mexendo.set(e, 1);
-        ctx.som('bolha');
+        ctx.som('descarga');
         ctx.mostrar(`<g transform="translate(0 -111) scale(1 .17)">${espiral}</g>`, 1500);
         ctx.particulas('gota', 0, -120, 4, { dy: -110, espalha: 60 });
-        ctx.depois(600, () => ctx.som('bolha'));
         ctx.depois(1500, () => { mexendo.delete(e); e.aberta = false; ctx.som('encaixar'); ctx.mudou(); });
       },
     },
@@ -536,22 +640,41 @@
       },
     },
     // toalhas: balançam no gancho
+    // toalha: tocar só balança. Para a Pipoca se secar, a criança ARRASTA a toalha até ela (o gancho fica; solta em
+    // outro lugar, a toalha volta para o gancho)
     toalhas: {
-      desenho: e => toalhas(mexendo.has(e)),
-      tocar(ctx) { ctx.som('pegar'); mexerUmPouco(ctx, 1500); ctx.particulas('vento', 0, 80, 2, { dx: 120, dy: 0, espalha: 30 }); },
+      desenho: e => toalhas(mexendo.has(e), !!e.solta),
+      solta: { toalha: { tipo: 'toalha', gancho: [0, 0], desenho: () => toalhaSolta() } },
+      tocar(ctx) { if (ctx.estado.solta) return; ctx.som('pegar'); mexerUmPouco(ctx, 1500); ctx.particulas('vento', 0, 80, 2, { dx: 120, dy: 0, espalha: 30 }); },
     },
     // papel: desenrola um pouco e enrola de volta
+    // papel higiênico: cada toque desenrola mais um pedaço (até três); a criança puxa o que está pendurado e rasga um
+    // pedaço (ele sai no dedo): na Pipoca sentada na privada, ela usa
     papel: {
-      desenho: e => papel(mexendo.has(e) ? 80 : 0),
-      tocar(ctx) { ctx.som('pagina'); mexerUmPouco(ctx, 1200, () => ctx.som('encaixar')); },
+      desenho: e => (e && e.solta ? papel(0) : papel(PAPEL_MAIS[(e && e.solto) || 0], false, true)),
+      solta: { pedaco: {
+        tipo: 'papel', escala: 1, gancho: e => [-4, 58 + PAPEL_MAIS[(e && e.solto) || 0] / 2],
+        desenho: e => pedacoDePapel(Math.max(44, PAPEL_MAIS[(e && e.solto) || 0])),
+        comido(ctx) { ctx.estado.solto = 0; },
+      } },
+      tocar(ctx) {
+        const e = ctx.estado;
+        if ((e.solto || 0) >= 3) { ctx.tremer(); ctx.som('clique'); return; }
+        e.solto = (e.solto || 0) + 1;
+        ctx.som('pagina');
+        ctx.mudou();
+        ctx.balancar();
+      },
     },
     // patinho: grasna e pula
     pato: {
-      tocar(ctx) { ctx.som('piu'); ctx.pular(); ctx.particulas('bolha', 0, -50, 3, { dy: -90, espalha: 50 }); },
+      tocar(ctx) { ctx.som('piu'); ctx.pular(); ctx.particulas('bolha', 0, -50, 3, { dy: -90, espalha: 50 }); ctx.pipocaCara({ feliz: 1, bAbre: .9, bLarg: 16 }, 900); },
     },
     // copo com escovas: as escovas "escovam" e sai espuminha
     copoEscovas: {
       tocar(ctx) {
+        // a Pipoca está na pia: pega uma escova e escova os dentes por uns segundos (tocar nela: guarda antes)
+        if (ctx.pipocaPega(ESCOVA)) { ctx.som('bolha'); ctx.tremer(); return; }
         ctx.som('bolha'); ctx.tremer();
         ctx.mostrar(`<g class="casa-treme">${espuma([[-22, -86, 9], [-14, -80, 8], [22, -90, 9], [30, -82, 7]])}</g>` +
           `<g class="casa-sobe">${bolha(-18, -100, 6)}</g><g class="casa-sobe" style="animation-delay:.4s">${bolha(26, -104, 5)}</g>`, 1500);

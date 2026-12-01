@@ -1,4 +1,4 @@
-// Pipoca Aprende — todas as falas possíveis das estações de letras (as pares), geradas a partir do banco de palavras
+// Mundo da Pipoca — todas as falas possíveis das estações de letras (as pares), geradas a partir do banco de palavras
 // (jogo/js/palavras.js) e dos modelos de frase de cada atividade (jogo/js/atividades/*.js), com a mesma grafia.
 // O robô (frases-coletar.mjs) só ouve as palavras que sorteou; aqui entram todas as que podem aparecer.
 // Cada fala vai para a PRIMEIRA estação em que pode aparecer (frases-montar.mjs tira as repetidas).
@@ -36,15 +36,49 @@ export default function frasesLetras() {
 
   const A = {
     // jogo/js/atividades/tambor.js
-    tambor(p, f) {
+    // jogo/js/atividades/tambor.js (fase: a estação inteira — o termo e os estágios dependem dela)
+    tambor(p, f, fase) {
+      // termo: no Prado "pedacinho"; fora dele "sílaba" (feminino: "uma sílaba", "duas sílabas")
+      const sil = !!(fase && fase.regiao && fase.regiao !== 'prado');
+      const NUM = sil ? ['', 'uma', 'duas', 'três', 'quatro', 'cinco'] : ['', 'um', 'dois', 'três', 'quatro', 'cinco'];
+      const qtd = n => NUM[n] + ' ' + (sil ? (n === 1 ? 'sílaba' : 'sílabas') : (n === 1 ? 'pedacinho' : 'pedacinhos'));
       const W = P.filtrar({ silabas: p.silabas, bichos: p.bichos ? true : undefined });
+      // estágio da estação: a posição dela entre as estações do mesmo jogo (telas/atividade.js)
+      const chave = PC.jogoDa(fase);
+      const estagio = Math.min(3, PC.fases.filter(x => PC.jogoDa(x) === chave && x.n <= fase.n).length);
+      // a primeira estação do tambor fora do Prado apresenta a palavra "sílaba" (na primeira vez que é jogada)
+      const apresenta = PC.fases.find(x => x.atividade === 'tambor' && x.regiao && x.regiao !== 'prado');
+      if (apresenta && apresenta.n === fase.n) f('Sabia? Esses pedacinhos têm nome: sílabas!');
       if (p.demo) { f('Para apagar, toque na bolinha.'); f('Agora é sua vez!'); }
+      // estágio 1 (e a vez da criança no estágio 2; o nome e as sílabas também servem à ajuda)
       for (const w of W) {
-        const sil = w.silabas.map(fs);
-        f(`Bata no tambor: um toque para cada pedaço. ${Nome(w)}!`);
-        f(Nome(w) + '!');                                  // rodadas seguintes: só o nome
-        sil.forEach(s => f(s));
-        f(`${Nome(w)} tem ${PEDACOS[sil.length]}: ${sil.join(', ')}.`);
+        const s = w.silabas.map(fs);
+        f(`Bata no tambor: um toque para ${sil ? 'cada sílaba' : 'cada pedacinho'}. ${Nome(w)}!`);
+        f(Nome(w) + '!');
+        s.forEach(x => f(x));
+        f(`${Nome(w)} tem ${qtd(s.length)}: ${s.join(', ')}.`);
+      }
+      // estágio 2: "qual é mais comprida"
+      if (estagio >= 2) {
+        f('Qual palavra é mais comprida?');
+        for (const w of W) {
+          const k = w.silabas.length;
+          f(`Eu bato primeiro. ${Nome(w)}!`);
+          f(`Agora é sua vez! ${Nome(w)}!`);
+          // erro: "Gato tem dois pedacinhos. Borboleta tem quatro." — a voz divide nas frases, então basta cada metade
+          if (W.some(o => o.silabas.length > k)) f(`${Nome(w)} tem ${qtd(k)}.`);
+          if (W.some(o => o.silabas.length < k)) { f(`${Nome(w)} tem ${NUM[k]}.`); f(`${Nome(w)} tem mais ${sil ? 'sílabas' : 'pedacinhos'}!`); }
+        }
+      }
+      // estágio 3: "sem a Pipoca dizer" (só bichos do álbum, sem as plantas)
+      if (estagio >= 3) {
+        const B = P.filtrar({ silabas: p.silabas, bichos: true }).filter(w => ['ipe', 'caju'].indexOf(w.id) < 0);
+        f(`Que bicho é? Bata ${sil ? 'as sílabas' : 'os pedacinhos'} dele!`);
+        for (const w of B) {
+          f(`Esse bicho tem ${qtd(w.silabas.length)}.`);
+          f(Nome(w) + '!');
+          w.silabas.map(fs).forEach(x => f(x));
+        }
       }
     },
     // jogo/js/atividades/tracar.js (modo letra)
@@ -141,18 +175,44 @@ export default function frasesLetras() {
       const W = P.filtrar({ silabas: p.silabas });
       f('Leia comigo! Que palavra é essa?');
       f('Que palavra é essa?');                           // rodadas seguintes
-      f('Vamos ler devagar, pedacinho por pedacinho.');
-      if (p.demo) { f('Olhe como eu leio: toco em cada pedacinho.'); f('Agora toque no pato!'); }
+      f('Vamos ler devagar, sílaba por sílaba.');
+      if (p.demo) { f('Olhe como eu leio: toco em cada sílaba.'); f('Agora toque no pato!'); }
       for (const w of W) { f(Nome(w) + '!'); w.silabas.forEach(s => f(fs(s))); }
-      for (const w of todas) f(`${ehA(w) ? 'Essa é' : 'Esse é'} ${P.artigo(w)} ${nome(w)}. Toque nos pedacinhos e leia de novo.`);
+      for (const w of todas) f(`${ehA(w) ? 'Essa é' : 'Esse é'} ${P.artigo(w)} ${nome(w)}. Toque nas sílabas e leia de novo.`);
     },
   };
+
+  // jogo/js/atividades/tracar.js (modo letra), estágio 3: "Bola! Com que letra começa? Escolha e escreva!"
+  // (só da 3ª estação de traçar letras em diante; o estágio 2 não tem fala nova)
+  function tracarLetrasEstagios(fase, f) {
+    const p = fase.params;
+    if (fase.atividade !== 'tracar' || !p.letras) return;
+    const posicao = PC.fases.filter(g => PC.jogoDa(g) === PC.jogoDa(fase) && g.n <= fase.n).length;
+    if (posicao < 3) return;
+    for (const l of p.letras) {
+      const W = P.filtrar({ iniciais: [l] }).filter(w => w.id !== 'escada');
+      if (!W.length) continue;                              // Z, H, X: a rodada fica no estágio 2
+      const outras = p.letras.filter(x => x !== l);
+      const erradas = outras.length ? outras : VOGAIS.filter(x => x !== l);
+      for (const x of [l, ...erradas]) { f(`${M(L(x))},`); f(`ou ${L(x)}?`); }
+      f(`Toque na letra ${L(l)}!`);
+      f(`Vamos escrever a letra ${L(l)}!`);
+      for (const w of W) {
+        f(`${Nome(w)}! Com que letra começa? Escolha e escreva!`);
+        f(`${Nome(w)}!`);
+        f(`${M(L(l))}! ${Nome(w)} começa com ${L(l)}!`);
+        for (const x of erradas) f(`Essa é a letra ${L(x)}. ${Nome(w)} começa com ${L(l)}.`);
+        f(`${M(L(l))}! ${M(L(l))} de ${nome(w)}!`);
+      }
+    }
+  }
 
   const lista = [];
   for (const fase of PC.fases) {
     if (fase.materia !== 'letras' || !A[fase.atividade]) continue;
     const origem = 'estacao-' + String(fase.n).padStart(2, '0');
-    A[fase.atividade](fase.params, texto => lista.push({ origem, texto }));
+    A[fase.atividade](fase.params, texto => lista.push({ origem, texto }), fase);
+    tracarLetrasEstagios(fase, texto => lista.push({ origem, texto }));
   }
   return lista;
 }

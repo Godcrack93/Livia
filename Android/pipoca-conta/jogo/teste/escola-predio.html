@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escola: o prédio (conferência)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  html { background: #EAF6E0 !important; }
+  html, body { overflow: auto !important; height: auto !important; position: static !important; }
+  body { margin: 0; background: #EAF6E0; font-family: Fredoka, sans-serif; color: #3A2A5A; width: 1600px; }
+  .bloco { width: 1600px; position: relative; }
+  .mapa { padding: 18px 0 22px; }
+  .mapa h1 { margin: 0 24px 4px; font-size: 32px; }
+  .mapa p { margin: 0 24px 12px; font-size: 18px; opacity: .85; }
+  .mapa svg { display: block; }
+  .titulo { padding: 14px 24px 10px; font-size: 26px; font-weight: 700; background: #EAF6E0; }
+  .titulo small { font-size: 17px; font-weight: 500; opacity: .8; }
+  .tela { width: 1600px; height: 900px; position: relative; overflow: hidden; }
+  .tela > svg { position: absolute; inset: 0; }
+  .nota { position: absolute; font: 600 21px/1.25 Fredoka, sans-serif; color: #fff; background: #9B7BFF; border: 4px solid #3A2A5A;
+    border-radius: 18px; padding: 8px 14px; max-width: 340px; box-shadow: 0 4px 0 #3A2A5A; }
+</style>
+</head>
+<body>
+<div class="bloco mapa" id="mapa"></div>
+<div id="recortes"></div>
+<script src="../js/nucleo.js"></script>
+<script src="../js/arte.js"></script>
+<script src="../js/pipoca.js"></script>
+<script src="../js/boneco.js"></script>
+<script src="../js/personagens/capi.js"></script>
+<script src="../js/casa/base.js"></script>
+<script src="../js/escola/base.js"></script>
+<script src="../js/escola/sala.js"></script>
+<script src="../js/escola/refeitorio.js"></script>
+<script src="../js/escola/patio.js"></script>
+<script>
+'use strict';
+const E = ESCOLA, Y = E.CHAO;
+const miolo = svg => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+// a Pipoca e a Capi na MESMA escala da Casa da Pipoca (1,2 px por unidade do desenho; ver js/casa/visita.js)
+// Pipoca: viewBox 250 × 270, pés em (135, 263). Capi: viewBox 300 × 390, pés em (150, 371.7).
+const K = 1.2;
+const pipoca = (x, pose = 'normal', vira = false, y = Y) => `<g transform="translate(${x} ${y})${vira ? ' scale(-1 1)' : ''}"><g transform="translate(${-135 * K} ${-263 * K}) scale(${K})">${miolo(PC.pipoca.svg(pose))}</g></g>`;
+const capi = (x, pose = 'normal', vira = false, y = Y) => `<g transform="translate(${x} ${y})${vira ? ' scale(-1 1)' : ''}"><g transform="translate(${-150 * K} ${-371.7 * K}) scale(${K})">${miolo(PC.boneco.svg('capi', pose))}</g></g>`;
+
+// os personagens espalhados pelo mundo (para conferir a escala em cada recorte)
+const GENTE = [
+  pipoca(1000, 'acena'), capi(1470, 'acena', true),                            // a chegada: a Pipoca sai do carro, a Capi recebe no portão
+  pipoca(2400, 'feliz'), capi(3060, 'aponta', true),                          // sala: embaixo da cordinha do sino; a Capi na lousa
+  pipoca(3590, 'normal'),                                                      // ao lado da mesinha (para ver a altura do tampo)
+  pipoca(4470, 'feliz'),                                                       // banheirinho, lavando as mãos na pia verde
+  pipoca(5690, 'normal'), capi(6320, 'fala', true),                           // refeitório: na ponta da mesa; a Capi perto do cartaz
+  capi(6640, 'normal'),                                                        // a Capi na saída para o pátio
+  pipoca(7650, 'comemora', false, Y + 10),                                     // pátio: no céu da amarelinha
+  pipoca(8050, 'normal', false, Y - 310),                                      // em cima do escorregador
+  capi(9270, 'palmas'), pipoca(10080, 'feliz', false, Y + 22),               // a Capi entre o balanço e a gangorra; a Pipoca na caixa de areia
+].join('');
+const MUNDO = E.mundo(GENTE);
+
+// ------------------------------------------------ 1. o mundo inteiro numa faixa, com as telas marcadas
+(function () {
+  const parte = (x0, x1, y0, larg, marcas) => {
+    const k = larg / (x1 - x0), h = Math.round((E.H - y0) * k);
+    return `<svg viewBox="${x0} ${y0} ${x1 - x0} ${E.H - y0}" width="${larg}" height="${h}">${MUNDO}${marcas || ''}</svg>`;
+  };
+  let telas = '';
+  for (let x = 0; x < E.W; x += 1600) telas += `<rect x="${x + 14}" y="${Y + 120 - 900}" width="1572" height="900" fill="none" stroke="#9B7BFF" stroke-width="18" stroke-dasharray="60 40"/>`;
+  const rot = (x, txt) => `<text x="${x}" y="${E.H - 40}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="110" fill="#fff" stroke="#3A2A5A" stroke-width="16" paint-order="stroke">${txt}</text>`;
+  const nomes = rot(850, '1 entrada') + rot(3030, '2 sala') + rot(4700, '3 banho') + rot(5780, '4 refeitório') + rot(8300, '5 pátio e parquinho') + rot(10560, '6 horta');
+  document.getElementById('mapa').innerHTML =
+    `<h1>A escola inteira, de lado (o cenário do jogo; o carro e a gente estão só para conferir)</h1>` +
+    `<p>Mundo de ${E.W} × ${E.H} (uns ${(E.W / 1600).toFixed(1)} telas). Cada retângulo tracejado é UMA tela do tablet. Embaixo, a mesma coisa em duas metades maiores e depois os recortes em tamanho real.</p>` +
+    parte(0, E.W, 380, 1600, telas + nomes) +
+    `<div style="height:14px"></div>` + `<div id="metades">` + parte(0, E.W / 2, 560, 1600) + `<div style="height:8px"></div>` + parte(E.W / 2, E.W, 560, 1600) + `</div>`;
+})();
+
+// ------------------------------------------------ 2. recortes em tamanho real (1600 × 900, como uma tela do jogo)
+const RECORTES = [
+  ['entrada', 'A entrada', 'a rua com a vaga do carro, a calçada, o portão ESCOLA, o banco de esperar e a porta com a marquise', 160,
+    [[40, 30, 'A placa de "crianças" e o poste ficam na rua; a família estaciona na vaga e entra pelo portão.'], [1210, 40, 'A Capi recebe logo depois do portão; o banco de esperar fica embaixo da marquise, junto da porta.']]],
+  ['sala1', 'Sala de aula (1)', 'cabides com as mochilas (cada gancho com o símbolo do dono), o sino com a cordinha, a janela e o cantinho da leitura', 1700,
+    [[1180, 30, 'Um gancho vazio: o da mochila da Pipoca.']]],
+  ['sala2', 'Sala de aula (2)', 'a lousa verde com o relógio, as mesinhas (tampo a 148, a cintura das crianças), o mural de desenhos, a caixa de brinquedos e o armário de materiais', 2920, []],
+  ['banheiro', 'Banheirinho', 'pias baixinhas, espelho, os copos das escovas e as toalhinhas (com os símbolos), o vasinho (entre a sala e o refeitório: lavar as mãos antes do lanche)', 3900, []],
+  ['refeitorio', 'Refeitório e a saída para o pátio', 'pia baixa, filtro com as canequinhas, janela, a mesa comprida com banquinhos e lancheiras, e o cartaz das frutas; lá fora o bebedouro', 5040, []],
+  ['parquinho', 'Parquinho (1)', 'amarelinha pintada no chão, bola, escorregador com telhadinho', 6960, [[1220, 30, 'A Pipoca em cima da plataforma do escorregador (a 300 do chão).']]],
+  ['parquinho2', 'Parquinho (2)', 'balanço de dois lugares, gangorra e o começo da árvore', 8560, []],
+  ['horta', 'Árvore com a caixa de areia e a hortinha', 'ipê-roxo com a sombra, caixa de areia com castelinho, baldinho e pazinha, canteiro de alface, tomateiro, girassóis e regador', 9200, []],
+];
+const CAM_Y = Y + 50 - 900;          // a tela mostra do forro até um pouco abaixo do chão
+document.getElementById('recortes').innerHTML = RECORTES.map(([id, titulo, sub, camX, notas]) =>
+  `<div class="bloco"><div class="titulo">${titulo} <small>— ${sub}</small></div>` +
+  `<div class="tela" id="r-${id}"><svg viewBox="${camX} ${CAM_Y} 1600 900" width="1600" height="900">${MUNDO}</svg>` +
+  notas.map(([x, y, t]) => `<div class="nota" style="left:${x}px;top:${y}px">${t}</div>`).join('') + `</div></div>`).join('');
+
+// medidas, para conferir: a altura da Pipoca e da Capi no mundo
+(function () {
+  const med = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  med.setAttribute('style', 'position:absolute;left:-9999px;width:10px;height:10px');
+  document.body.appendChild(med);
+  const alt = s => { med.innerHTML = s; const b = med.firstChild.getBBox(); return Math.round(b.height); };
+  window.MEDIDAS = { pipoca: alt(pipoca(0)), capi: alt(capi(0)) };
+  document.querySelector('.mapa p').insertAdjacentHTML('beforeend', ` Pipoca: ${MEDIDAS.pipoca} de altura; Capi: ${MEDIDAS.capi}. Portas: ${E.PORTA}. Mesinha: 148.`);
+})();
+</script>
+</body>
+</html>

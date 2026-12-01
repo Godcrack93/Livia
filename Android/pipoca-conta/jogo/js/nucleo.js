@@ -1,4 +1,4 @@
-/* Pipoca Aprende — núcleo: namespace PC, utilidades, palco virtual, toque/arraste, eventos, registros e ponte nativa.
+/* Mundo da Pipoca — núcleo: namespace PC, utilidades, palco virtual, toque/arraste, eventos, registros e ponte nativa.
    Todo o jogo vive em window.PC. Os outros arquivos penduram as suas partes aqui.
    Regra de carga: nenhum arquivo chama outro módulo no nível do topo; tudo roda depois de app.js iniciar. */
 (function () {
@@ -390,7 +390,6 @@
       if (!dados || !dados.tipo) return;
       if (dados.tipo === 'estado') {            // pacote inicial: {voz, assinatura, insets}
         PC.depuracao = !!dados.depuracao;       // APK de teste (debug): permite o modo desenvolvedor
-        if (dados.voz) PC.emitir('nativo:voz', dados.voz);
         if (dados.assinatura) PC.emitir('nativo:assinatura', { estado: dados.assinatura });
         if (dados.insets) PC.emitir('nativo:insets', dados.insets);
         return;

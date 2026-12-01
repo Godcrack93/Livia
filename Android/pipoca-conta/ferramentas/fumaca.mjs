@@ -1,4 +1,4 @@
-// Pipoca Aprende — teste de fumaça: joga cada estação da trilha sozinho (com gestos certos e toque real) até a tela de
+// Mundo da Pipoca — teste de fumaça: joga cada estação da trilha sozinho (com gestos certos e toque real) até a tela de
 // Parabéns, em lotes paralelos, e resume quem passou. Uso:
 //   node ferramentas/fumaca.mjs [--estacoes 1-60] [--lote 4] [--tamanho 1280x800] [--toque] [--rapido]
 import { spawn } from 'node:child_process';

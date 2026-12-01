@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tuca viva (motor de bonecos)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  html, body { overflow: auto !important; height: auto !important; position: static !important; }
+  body { margin: 0; padding: 18px; background: #E9F5DF; font-family: Fredoka, sans-serif; color: #3A2A5A; }
+  h2 { margin: 6px 0 8px; font-size: 24px; }
+  .palco { position: relative; height: 760px; background: #F8FCF4; border-radius: 26px; overflow: hidden; }
+  .chao { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #CDE8B8; border-top: 4px solid #A9D48A; }
+  .boneco { position: absolute; bottom: 42px; }
+  .boneco svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #tuca { cursor: pointer; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .botoes button { font: 600 18px Fredoka, sans-serif; padding: 8px 14px; border-radius: 14px; border: 3px solid #3A2A5A; background: #fff; cursor: pointer; }
+  .botoes button.ativo { background: #FFE27A; }
+  .botoes button.toque { background: #FF9CC4; }
+  .tira { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pose { background: #fff; border-radius: 18px; padding: 6px; text-align: center; width: 300px; }
+  .pose svg { width: 290px; height: 246px; overflow: visible; }
+  .pose p { margin: 0; font-size: 15px; }
+</style>
+</head>
+<body>
+<h2>Tuca viva (com a Pipoca e a Capi, na mesma escala) — toque nela</h2>
+<div class="palco" id="cena"><div class="chao"></div>
+  <div class="boneco" id="pip" style="left: 40px; width: 400px; height: 432px; bottom: 54px"></div>
+  <div class="boneco" id="capi" style="left: 400px; width: 480px; height: 624px"></div>
+  <div class="boneco" id="tuca" data-teste="tuca" style="left: 900px; width: 528px; height: 448px; bottom: 40px"></div>
+</div>
+<div class="botoes" id="botoes"></div>
+<h2>Todas as poses (paradas)</h2>
+<div class="tira" id="tira"></div>
+<script src="../js/nucleo.js"></script>
+<script src="../js/arte.js"></script>
+<script src="../js/som.js"></script>
+<script src="../js/pipoca.js"></script>
+<script src="../js/boneco.js"></script>
+<script src="../js/personagens/capi.js"></script>
+<script src="../js/personagens/tuca.js"></script>
+<script>
+  // escala: 1 unidade do desenho = 1,6 px nos três (Pipoca 250 → 400 px, Capi 300 → 480 px, Tuca 330 → 528 px);
+  // os chãos dos três ficam na mesma linha (Tuca: 262 de 280 no viewBox, 40 px acima do pé do palco).
+  const pip = window.pip = PC.pipoca.criar(document.getElementById('pip'), { pose: 'normal' });
+  const capi = window.capi = PC.boneco.criar('capi', document.getElementById('capi'), { pose: 'normal' });
+  const elTuca = document.getElementById('tuca');
+  const tuca = PC.boneco.criar('tuca', elTuca, { pose: 'normal' });
+  window.tuca = tuca;
+  const POSES = PC.boneco.poses('tuca').filter(n => n !== 'trinado');      // o trinado é a reação ao toque
+  window.toque = () => { if (PC.som) PC.som.iniciar(); return PC.boneco.reacoes.tuca(tuca); };
+  elTuca.addEventListener('pointerdown', () => window.toque());
+  const botoes = document.getElementById('botoes');
+  const botao = (texto, fn, cls) => { const b = document.createElement('button'); b.textContent = texto; if (cls) b.className = cls; b.onclick = () => fn(b); botoes.appendChild(b); return b; };
+  POSES.forEach(nome => botao(nome, () => { if (PC.som) PC.som.iniciar(); tuca.pose(nome); }));
+  let andando = false, falando = false, x = 900, vx = 0, raf = 0, falaTimer = 0, nFala = 0;
+  window.andar = liga => {
+    andando = liga; tuca.andar(andando);
+    vx = andando ? 1.4 : 0;
+    const mover = () => {
+      if (!andando) return;
+      x += vx; if (x > 1080 || x < 700) { vx = -vx; elTuca.style.transform = vx < 0 ? 'scaleX(-1)' : ''; }
+      elTuca.style.left = x + 'px'; raf = requestAnimationFrame(mover);
+    };
+    cancelAnimationFrame(raf); mover();
+  };
+  botao('andar ↔', b => { window.andar(!andando); b.classList.toggle('ativo', andando); });
+  botao('falar', b => {
+    falando = !falando; b.classList.toggle('ativo', falando); tuca.falar(falando); pip.falar(falando);
+    // ela não fala palavras: o bico mexe com o pio dela
+    clearInterval(falaTimer);
+    if (falando) { if (PC.som) PC.som.iniciar(); falaTimer = setInterval(() => PC.som && PC.som.tuca(nFala++), 420); }
+  });
+  botao('pular', () => tuca.pular(24));
+  botao('olhar a Pipoca', () => tuca.olhar(-1, .2, 1500));
+  botao('TOQUE', () => window.toque(), 'toque');
+  // a mochila nas costas (fica em todas as poses até tirar)
+  let comMochila = false;
+  window.mochila = liga => { comMochila = liga; tuca.vestir('mochila', liga ? 'sim' : null); };
+  botao('mochila', b => { window.mochila(!comMochila); b.classList.toggle('ativo', comMochila); });
+  if (location.hash === '#tira') document.getElementById("cena").style.display = 'none';
+  const tira = document.getElementById('tira');
+  // cada pose sem e com a mochila, e as poses juntas da roda (sentada e mais uma)
+  POSES.concat(['sentada+acena', 'sentada+fala']).forEach(nome => [null, 'sim'].forEach(m => {
+    const d = document.createElement('div'); d.className = 'pose';
+    d.innerHTML = PC.boneco.svg('tuca', nome, m ? { mochila: m } : undefined) + `<p>${nome}${m ? ' (mochila)' : ''}</p>`;
+    tira.appendChild(d);
+  }));
+</script>
+</body>
+</html>

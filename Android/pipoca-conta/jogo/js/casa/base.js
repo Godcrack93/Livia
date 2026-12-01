@@ -11,8 +11,11 @@
   const CASA = window.CASA = { T, partes: {} };
 
   // ---------------------------------------------------------------- medidas do mundo
-  // O mundo é contínuo: quintal da frente (esquerda) | casa de dois andares | quintal dos fundos (direita).
-  CASA.W = 10800; CASA.H = 2140;
+  // O mundo é contínuo: a vaga do carro e o quintal da frente (esquerda) | casa de dois andares | quintal dos fundos
+  // (direita). Vai de x = CASA.X0 (negativo: a vaga entrou depois, à esquerda, sem mudar as coordenadas de nada que já
+  // existia nem as posições salvas) até x = CASA.W.
+  CASA.X0 = -1350; CASA.W = 10800; CASA.H = 2140;
+  CASA.CARRO = { x: -700 };               // o carro parado na vaga (meio do carro, rodas no chão)
   CASA.TOPO = -760;                       // o mundo começa acima de y = 0: espaço para o telhado alto (cortado lá em cima)
   CASA.CHAO = 1960;                       // o gramado lá fora (o piso do térreo fica no mesmo nível)
   const CIMA = { topo: 210, piso: 1010 };  // piso = linha onde os pés pisam
@@ -57,8 +60,9 @@
   CASA.fe = (x, y, rx, ry, cor, op = 1) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${cor}"${op < 1 ? ` opacity="${op}"` : ''}/>`;
   /** brilho branco suave (um risco ou elipse) */
   CASA.brilho = (x, y, rx, ry, rot = -20, op = .35) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="#fff" opacity="${op}" transform="rotate(${rot} ${n(x)} ${n(y)})"/>`;
-  /** sombra no chão debaixo de um objeto */
-  CASA.sombra = (x, y, rx, ry = 10) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${ry}" fill="${T}" opacity=".14"/>`;
+  /** sombra no chão debaixo de um objeto (class casa-sombra: quando o objeto sai do chão, a tela esconde esta e põe uma
+      sombra no chão, que fica lá embaixo: ver sombraDoItem em telas/casa.js) */
+  CASA.sombra = (x, y, rx, ry = 10) => `<ellipse class="casa-sombra" cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${ry}" fill="${T}" opacity=".14"/>`;
   /** tom mais escuro (-) ou mais claro (+) de uma cor #RRGGBB */
   CASA.tom = (hex, f) => {
     const v = parseInt(hex.slice(1), 16), c = [v >> 16, (v >> 8) & 255, v & 255].map(x => Math.round(f < 0 ? x * (1 + f) : x + (255 - x) * f));
@@ -70,24 +74,26 @@
   const { r, c, e, p, l, f, fr, fe, brilho, tom, em } = CASA;
   function ceu() {
     let s = `<defs><linearGradient id="casaCeu" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#7CC8FF"/><stop offset=".75" stop-color="#D6F1FF"/></linearGradient></defs>`;
-    s += `<rect y="${CASA.TOPO}" width="${CASA.W}" height="${CASA.H - CASA.TOPO}" fill="url(#casaCeu)"/>`;
+    s += `<rect x="${CASA.X0}" y="${CASA.TOPO}" width="${CASA.W - CASA.X0}" height="${CASA.H - CASA.TOPO}" fill="url(#casaCeu)"/>`;
     // morros ao longe
-    let morros = `M-50 ${CASA.CHAO - 60}`;
-    for (let x = 0; x < CASA.W + 600; x += 1300) morros += ` Q ${x + 650} ${CASA.CHAO - 380 - (x % 3) * 30} ${x + 1300} ${CASA.CHAO - 130}`;
-    s += f(morros + ` V ${CASA.H} H -50 Z`, '#A8DDB5');
+    let morros = `M${CASA.X0 - 50} ${CASA.CHAO - 60}`;
+    for (let x = CASA.X0; x < CASA.W + 600; x += 1300) morros += ` Q ${x + 650} ${CASA.CHAO - 380 - (x % 3) * 30} ${x + 1300} ${CASA.CHAO - 130}`;
+    s += f(morros + ` V ${CASA.H} H ${CASA.X0 - 50} Z`, '#A8DDB5');
     // nuvens
     const nuvem = (x, y, k) => em(x, y, k, p('M-90 20 Q -110 -20 -60 -26 Q -50 -70 0 -62 Q 40 -90 74 -50 Q 120 -54 112 -8 Q 130 20 96 26 Z', '#fff', 5) + f('M-80 18 Q 0 30 96 22 Q 60 34 -60 32 Z', '#D6ECFA'));
-    s += nuvem(160, 140, 1.1) + nuvem(7700, 160, 1.3) + nuvem(8700, 380, .9) + nuvem(9900, 200, 1.1) + nuvem(10500, 520, .7);
+    s += nuvem(-900, 260, 1) + nuvem(160, 140, 1.1) + nuvem(7700, 160, 1.3) + nuvem(8700, 380, .9) + nuvem(9900, 200, 1.1) + nuvem(10500, 520, .7);
     // (o sol e a lua não entram no cenário: ficam vivos por cima, na tela da casa — CASA.SOL)
     // gramado
-    s += f(`M-20 ${CASA.CHAO} H ${CASA.W + 20} V ${CASA.H + 20} H -20 Z`, '#7CCB5E') + l(`M-20 ${CASA.CHAO} H ${CASA.W + 20}`, T, 6);
-    s += f(`M-20 ${CASA.CHAO + 30} H ${CASA.W + 20} V ${CASA.H + 20} H -20 Z`, '#6CBB50');
-    for (let x = 20; x < CASA.W; x += 97) s += l(`M${x} ${CASA.CHAO + 70 + (x % 3) * 18} q 5 -14 10 0 q 5 -18 10 0`, '#4FA23A', 4);
+    const x0 = CASA.X0 - 20;
+    s += f(`M${x0} ${CASA.CHAO} H ${CASA.W + 20} V ${CASA.H + 20} H ${x0} Z`, '#7CCB5E') + l(`M${x0} ${CASA.CHAO} H ${CASA.W + 20}`, T, 6);
+    s += f(`M${x0} ${CASA.CHAO + 30} H ${CASA.W + 20} V ${CASA.H + 20} H ${x0} Z`, '#6CBB50');
+    for (let x = CASA.X0 + 20; x < CASA.W; x += 97) s += l(`M${x} ${CASA.CHAO + 70 + (x % 3) * 18} q 5 -14 10 0 q 5 -18 10 0`, '#4FA23A', 4);
     return s;
   }
   function quintalDaFrente() {
-    // calçada, caixa de correio e um ipê-amarelo
-    let s = r(-20, CASA.CHAO - 8, 630, 26, '#E3DACB', 6, 5);
+    // a vaga com o carro, a calçada, a caixa de correio e um ipê-amarelo
+    let s = r(CASA.X0 - 20, CASA.CHAO - 8, 630 - CASA.X0, 26, '#E3DACB', 6, 5);
+    s += vaga();                     // (o carro não entra no cenário: é vivo, para sair e chegar de viagem — telas/casa.js)
     const ipe = em(250, CASA.CHAO, 1.3, p('M-18 0 C -14 -80 -22 -150 -8 -230 L 10 -230 C 16 -160 14 -80 20 0 Z', '#8A5A34', 5) +
       l('M-4 -150 Q -40 -190 -70 -200 M6 -190 Q 40 -230 74 -236', '#8A5A34', 9) +
       [[-80, -250, 62], [0, -300, 76], [76, -262, 62], [-40, -320, 52], [50, -340, 50], [-100, -300, 40], [100, -310, 42]].map(([x, y, rr]) => c(x, y, rr, '#FFD23F', 6)).join('') +
@@ -97,6 +103,51 @@
     s += em(520, CASA.CHAO - 8, 1, r(-6, -120, 12, 120, '#8A5A34', 3, 4) + r(-34, -160, 68, 44, '#4DA3FF', 14, 5) + r(26, -178, 8, 30, '#FF7A6B', 3, 3) + l('M-20 -140 h 30', T, 3));
     return s;
   }
+  /** A vaga: o piso de cimento (mais escuro que a calçada), os batentes amarelos e a placa do "E". */
+  function vaga() {
+    const a = CASA.CARRO.x - 470, b = CASA.CARRO.x + 470, y = CASA.CHAO - 8;
+    let s = r(a, y - 4, b - a, 30, '#C9C3D3', 6, 5);
+    for (let x = a + 40; x < b - 20; x += 90) s += l(`M${x} ${y + 6} l 34 0`, '#B3ACC2', 5);   // juntas do cimento
+    // batentes (o carro para antes deles)
+    [a + 30, b - 74].forEach(x => { s += r(x, y - 26, 44, 24, '#FFC93C', 8, 4) + l(`M${x + 14} ${y - 22} l -6 18 M${x + 30} ${y - 22} l -6 18`, T, 3); });
+    // placa: poste e a placa azul com o "E" de estacionamento
+    const px = a - 70;
+    s += r(px - 7, y - 300, 14, 300, '#8D86A3', 4, 4);
+    s += r(px - 56, y - 410, 112, 112, '#4DA3FF', 20, 6) + r(px - 44, y - 398, 88, 88, 'none', 14, 4).replace(`stroke="${T}"`, 'stroke="#fff"');
+    s += `<text x="${px}" y="${y - 324}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="78" fill="#fff">E</text>`;
+    return s;
+  }
+  /** O carro da família (de lado, virado para a esquerda: para a rua). (0,0) = meio do carro, rodas no chão.
+      semRodas: só a carroceria (o carro vivo da viagem gira as rodas à parte: CASA.roda). */
+  function carro(semRodas) {
+    const COR = '#FF7A6B', ESCURA = tom(COR, -.2), VIDRO = '#BFE8FF';
+    let s = CASA.sombra(0, 2, 330, 16);
+    // a cabine (atrás da carroceria) e os vidros
+    s += p('M-190 -214 C -165 -330 -110 -372 -20 -372 L 130 -372 C 205 -372 235 -318 268 -214 Z', COR, 6);
+    s += p('M-156 -222 C -136 -310 -100 -338 -38 -338 L -16 -338 L -16 -222 Z', VIDRO, 5);
+    s += p('M16 -222 L 16 -338 L 122 -338 C 180 -338 204 -300 230 -222 Z', VIDRO, 5);
+    s += brilho(-70, -300, 30, 10, -50, .7) + brilho(90, -300, 26, 9, -40, .6);
+    // a carroceria
+    s += r(-330, -232, 660, 172, COR, 70, 6);
+    s += fr(-312, -168, 624, 16, '#fff', 8, .35);                                  // a faixinha clara
+    s += l('M0 -226 V -76', ESCURA, 5);                                              // a porta
+    s += r(-74, -200, 46, 14, '#fff', 7, 4) + r(36, -200, 46, 14, '#fff', 7, 4);   // as maçanetas
+    s += e(-312, -186, 16, 24, '#FFE27A', 5) + r(298, -206, 22, 46, '#FF4F4F', 8, 4);   // farol e lanterna
+    s += r(-352, -116, 88, 34, '#D9D4E6', 14, 5) + r(264, -116, 88, 34, '#D9D4E6', 14, 5);   // os para-choques
+    s += brilho(-180, -214, 90, 12, -4, .35);
+    // as rodas
+    if (!semRodas) [-200, 200].forEach(x => { s += em(x, -66, 1, roda()); });
+    // a anteninha
+    s += l('M150 -372 L 184 -430', T, 5) + c(186, -434, 9, '#FFC93C', 4);
+    return s;
+  }
+
+  /** Uma roda do carro, com (0,0) no eixo (o risco no aro mostra que ela gira). */
+  function roda() {
+    return c(0, 0, 70, '#3A2A5A', 6) + c(0, 0, 34, '#D9D4E6', 5) + c(0, 0, 10, '#B9B3CC', 4) + l('M0 -30 V -14 M0 14 V 30', '#B9B3CC', 5);
+  }
+  CASA.carro = carro; CASA.roda = roda; CASA.RODAS = [-200, 200]; CASA.RODA_Y = -66;
+
   // ---------------------------------------------------------------- telhado de quatro águas (26°, de telha de barro)
   // De frente ele é um trapézio largo: as duas águas das pontas inclinadas e a cumeeira lá em cima. O mundo sobe acima
   // de y = 0 até CASA.TOPO para caber o telhado inteiro (a criança arrasta para cima e chega nele).
@@ -315,7 +366,7 @@
       let semente = 7;
       const rnd = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
       for (let k = 0; k < 150; k++) {
-        const x = 40 + rnd() * (CASA.W - 80);
+        const x = CASA.X0 + 40 + rnd() * (CASA.W - CASA.X0 - 80);
         const sobreCasa = x > CASA.CASA0 - 200 && x < CASA.CASA1 + 200;
         const y = sobreCasa ? CASA.TOPO + 30 + rnd() * 160 : CASA.TOPO + 30 + rnd() * 1300;
         if (Math.hypot(x - CASA.SOL.x, y - CASA.SOL.y) < 220) continue;
@@ -347,11 +398,11 @@
     const faixa = nome => [L[nome].x0 - 60, L[nome].x1 + 60];
     const nomes = ['quarto', 'banheiro', 'sala', 'cozinha'];
     return [
-      [[-50, W + 50], ceu()], [[-50, 700], quintalDaFrente()], [[L.quintal.x0 - 80, W + 50], parte('quintal', 'fundo')], [casa, telhado()],
+      [[CASA.X0 - 50, W + 50], ceu()], [[CASA.X0 - 50, 700], quintalDaFrente()], [[L.quintal.x0 - 80, W + 50], parte('quintal', 'fundo')], [casa, telhado()],
     ].concat(nomes.map(nm => [faixa(nm), parte(nm, 'fundo')]))
       .concat([[casa, estrutura()], [[CASA.ESCADA.x0 - 120, CASA.ESCADA.x1 + 120], escada()]])
       .concat(nomes.concat('quintal').map(nm => [faixa(nm), parte(nm, 'fixos')]))
-      .concat([[[-50, W + 50], tomadas()]]);
+      .concat([[[CASA.X0 - 50, W + 50], tomadas()]]);
   }
   /** O cenário que não se mexe: céu, quintais, casa por fora, cômodos (fundo), estrutura, escada e os fixos. */
   CASA.cenario = function () {
@@ -366,6 +417,75 @@
   /** O mundo inteiro desenhado de uma vez (páginas de conferência): o cenário e os itens da casa inicial. */
   CASA.mundo = function (extra) {
     const itens = CASA.inicial ? CASA.ordenar(CASA.inicial().map(i => Object.assign({}, i))).map(i => CASA.desenharEm(i)).join('') : '';
-    return CASA.cenario() + itens + (extra || '');
+    return CASA.cenario() + em(CASA.CARRO.x, CASA.CHAO - 8, 1, carro()) + itens + (extra || '');
   };
+
+  // ---------------------------------------------------------------- a casa como LUGAR (o que a tela telas/casa.js lê)
+  // A tela do brincar livre serve para qualquer lugar (a casa, a escola...: PC.lugares). Cada lugar diz o nome dele,
+  // onde a Pipoca começa, por onde se anda e o que ele tem (luz e noite, tomadas, baú). Ver js/escola/base.js.
+  CASA.id = 'casa';
+  CASA.chave = 'casa';                        // onde a casa fica guardada (PC.dados.extra)
+  CASA.INICIO = { x: 2150, y: BAIXO.piso };  // a Pipoca começa na sala
+  CASA.CARRO.y = CASA.CHAO - 8;
+  CASA.CARRO.saida = -1;                      // o carro sai (e chega) pela esquerda
+  CASA.BAU = true;                            // o baú das coisas (os prêmios da trilha)
+  CASA.chegada = 'Chegamos em casa!';
+  CASA.falas = {
+    primeira: 'Esta é a minha casa! Tire coisas do baú e arrume do seu jeito.',
+    voltou: 'Que bom que você voltou!',
+    toque: ['Oi!', 'Que casa bonita!', 'Vamos brincar?'],
+  };
+  /** Os andares: 'cima' e 'baixo' dentro da casa, 'fora' nos quintais. */
+  CASA.andarEm = (x, y) => (x > CASA.CASA0 && x < CASA.CASA1 ? (y < CIMA.piso + 70 ? 'cima' : 'baixo') : 'fora');
+  CASA.pisoDe = andar => (andar === 'cima' ? CIMA.piso : andar === 'baixo' ? BAIXO.piso : CASA.CHAO);
+  CASA.topoDe = andar => (andar === 'cima' ? CIMA.topo : andar === 'baixo' ? BAIXO.topo : 40);
+  CASA.limitesX = andar => (andar === 'fora' ? [CASA.X0 + 20, CASA.W - 20] : [CASA.CASA0 + 24, CASA.CASA1 - 24]);
+  /** As paredes do meio de cada andar (nada atravessa: não têm porta de passar coisa). */
+  CASA.PAREDES = { cima: [4500], baixo: [4250], fora: [] };
+  /* O que é sólido lá fora (a bola bate, quica e rola nisso): o telhado (as duas águas e a cumeeira, as mesmas medidas
+     de telhado() abaixo) e as paredes de fora, do beiral até o chão. Segmentos [x1, y1, x2, y2] no mundo. */
+  (function () {
+    const x0 = CASA.CASA0 - 130, x1 = CASA.CASA1 + 130, beiral = CIMA.topo + 6, sobe = 760, corre = sobe / Math.tan(26 * Math.PI / 180);
+    const topo = beiral - sobe, ra = x0 + corre, rb = x1 - corre;
+    CASA.SOLIDOS = [[x0, beiral, ra, topo], [ra, topo, rb, topo], [rb, topo, x1, beiral],
+      [CASA.CASA0 - 30, beiral, CASA.CASA0 - 30, CASA.CHAO], [CASA.CASA1 + 30, beiral, CASA.CASA1 + 30, CASA.CHAO]];
+  })();
+  /** Lá fora, o pedaço de chão de um lado da casa (a bola não atravessa a casa). */
+  CASA.trechoFora = cx => (cx < CASA.CASA0 ? [CASA.X0 + 20, CASA.CASA0 - 30] : cx > CASA.CASA1 ? [CASA.CASA1 + 30, CASA.W - 20] : [CASA.X0 + 20, CASA.W - 20]);
+  /** Até onde um visitante anda sem atravessar parede nem pisar no buraco da escada (no andar de cima). */
+  CASA.zonaVisita = (x, andar) => {
+    if (andar === 'fora') return x < CASA.CASA0 ? [CASA.X0 + 80, CASA.CASA0 - 80] : [CASA.CASA1 + 80, CASA.W - 80];
+    const parede = CASA.PAREDES[andar][0];
+    if (x >= parede) return [parede + 80, CASA.CASA1 - 80];
+    if (andar === 'cima') return x <= CASA.ESCADA.x0 ? [CASA.CASA0 + 80, CASA.ESCADA.x0 - 60] : [CASA.ESCADA.x1 + 60, parede - 80];
+    return [CASA.CASA0 + 80, parede - 80];
+  };
+  // a luz: os cômodos que escurecem, o pedaço do mundo de cada um (com as paredes e metade da laje), o corpo da casa e
+  // o vão da porta dos fundos (por ali aparece o quintal: vale o escuro de fora)
+  CASA.COMODOS = ['quarto', 'banheiro', 'sala', 'cozinha'];
+  (function () {
+    const L = CASA.L, MEIO = (CIMA.piso + 40 + BAIXO.topo) / 2;
+    CASA.AREA = {
+      quarto: [L.quarto.x0 - 4, CIMA.topo - 6, 4500, MEIO], banheiro: [4500, CIMA.topo - 6, L.banheiro.x1 + 4, MEIO],
+      sala: [L.sala.x0 - 4, MEIO, 4250, BAIXO.piso + 76], cozinha: [4250, MEIO, L.cozinha.x1 + 4, BAIXO.piso + 76],
+    };
+    CASA.CORPO = [CASA.CASA0 - 34, CIMA.topo - 6, CASA.CASA1 + 34, BAIXO.piso + 76];
+    CASA.VAO_ESCURO = [L.cozinha.x1 - 60, BAIXO.piso - 352, L.cozinha.x1 + 4, BAIXO.piso - 40];
+  })();
+  /** O desenho do mapinha (no mundo; a tela põe o céu, o chão, a vista e a Pipoca). */
+  CASA.mapinha = function () {
+    const E = CASA.ESCADA;
+    return `<path d="M${CASA.CASA0 - 130} ${CIMA.topo} L ${CASA.CASA0 + 1430} ${CIMA.topo - 760} L ${CASA.CASA1 - 1430} ${CIMA.topo - 760} L ${CASA.CASA1 + 130} ${CIMA.topo} Z" fill="#FF7A6B"/>` +
+      `<rect x="${CASA.CASA0}" y="${CIMA.topo}" width="${CASA.CASA1 - CASA.CASA0}" height="${CIMA.piso + 40 - CIMA.topo}" fill="#EDE3FF"/>` +
+      `<rect x="${CASA.CASA0}" y="${BAIXO.topo}" width="${CASA.CASA1 - CASA.CASA0}" height="${BAIXO.piso + 40 - BAIXO.topo}" fill="#FFF1D9"/>` +
+      `<rect x="${CASA.CASA0}" y="${CIMA.piso + 40}" width="${CASA.CASA1 - CASA.CASA0}" height="${BAIXO.topo - CIMA.piso - 40}" fill="#C9A77E"/>` +
+      `<circle cx="8100" cy="1300" r="420" fill="#4FB83D"/><rect x="8070" y="1300" width="60" height="660" fill="#8A5A34"/>` +
+      // as paredes entre os cômodos e a escada
+      `<path d="M4500 ${CIMA.topo} V ${CIMA.piso + 40} M4250 ${BAIXO.topo} V ${BAIXO.piso + 40}" stroke="#9B86C4" stroke-width="80"/>` +
+      `<path d="M${E.x0} ${BAIXO.piso + 40} L ${E.x1} ${CIMA.piso + 40} L ${E.x1} ${CIMA.piso + 200} L ${E.x0 + 140} ${BAIXO.piso + 40} Z" fill="#C98A55"/>` +
+      `<rect x="${E.x0 - 20}" y="${CIMA.piso + 40}" width="${E.x1 - E.x0 + 40}" height="${BAIXO.topo - CIMA.piso - 40}" fill="#FFF1D9"/>` +
+      `<path d="M${E.x0} ${BAIXO.piso + 40} L ${E.x1} ${CIMA.piso + 40}" stroke="#8A5A34" stroke-width="110"/>`;
+  };
+  window.PC.lugares = window.PC.lugares || {};
+  window.PC.lugares.casa = CASA;
 })();

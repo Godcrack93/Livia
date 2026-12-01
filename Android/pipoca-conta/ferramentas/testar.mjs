@@ -1,4 +1,4 @@
-// Pipoca Aprende — testador automático com Chrome sem janela (Chrome DevTools Protocol).
+// Mundo da Pipoca — testador automático com Chrome sem janela (Chrome DevTools Protocol).
 // Cada execução usa um Chrome e um servidor próprios (porta livre), então vários testes podem rodar ao mesmo tempo.
 //
 // Uso:
@@ -18,6 +18,12 @@
 //   {"avaliar": "expressão JS"}                       mostra o resultado
 //   {"esperarAte": "expressão JS", "limite": 8000}    espera até a expressão ser verdadeira
 //   {"foto": "nome"}                                  salva <saida>/nome.png
+//   {"quadros": {"nome": "sino", "acao": "expr JS", "recorte": "expr JS -> [x, y, larg, alt]", "tempos": [0, 150, ...],
+//                "depois": 1500, "colunas": 4, "escala": 1}}
+//                                                     tira de quadros de uma animação (CLEAN_CODE §13): foto do repouso,
+//                                                     roda a ação, fotos nos tempos dados (ms desde a ação; o rótulo
+//                                                     mostra o tempo real) e, com "depois", o repouso final; salva
+//                                                     <saida>/<nome>.png (tudo numa imagem, em colunas)
 //   {"tamanho": [largura, altura]}                    muda o tamanho da janela (px CSS)
 //   {"resolver": true}                                resolve a rodada atual (PC.debug.resolverRodada)
 //   {"nota": "texto"}                                 só escreve no relatório
@@ -296,6 +302,40 @@ async function principal() {
           const arq = path.join(SAIDA, p.foto.replace(/[^\w.-]+/g, '_') + '.png');
           fs.writeFileSync(arq, Buffer.from(r.data, 'base64'));
           relatorio.passos.push(`ok  foto → ${arq}`);
+        } else if (p.quadros) {
+          const q = p.quadros, tempos = q.tempos || [0, 120, 250, 400, 600, 850, 1200, 1700];
+          const clip = q.recorte ? await avaliar(cdp, q.recorte) : null;
+          const tirar = async () => {
+            const op = { format: 'png' };
+            if (clip) op.clip = { x: clip[0], y: clip[1], width: clip[2], height: clip[3], scale: Number(q.escala || 1) };
+            return (await cdp.enviar('Page.captureScreenshot', op)).data;
+          };
+          const fotos = [['repouso', await tirar()]];
+          const t0 = Date.now();
+          if (q.acao) await avaliar(cdp, q.acao);
+          for (const t of tempos) {
+            const falta = t - (Date.now() - t0);
+            if (falta > 0) await espera(falta);
+            const d = await tirar();
+            fotos.push([(Date.now() - t0) + ' ms', d]);
+          }
+          if (q.depois) { await espera(Number(q.depois)); fotos.push(['depois', await tirar()]); }
+          // monta a tira num canvas da própria página (fora da tela: não mexe no jogo)
+          const tira = await avaliar(cdp, `(async (fotos, col) => {
+            const imgs = await Promise.all(fotos.map(([r, d]) => new Promise(ok => { const i = new Image(); i.onload = () => ok([r, i]); i.src = 'data:image/png;base64,' + d; })));
+            const w = imgs[0][1].width, h = imgs[0][1].height, lin = Math.ceil(imgs.length / col), R = 34;
+            const cv = document.createElement('canvas'); cv.width = col * w + (col + 1) * 6; cv.height = lin * (h + R) + (lin + 1) * 6;
+            const g = cv.getContext('2d'); g.fillStyle = '#3A2A5A'; g.fillRect(0, 0, cv.width, cv.height);
+            imgs.forEach(([r, i], k) => {
+              const x = 6 + (k % col) * (w + 6), y = 6 + Math.floor(k / col) * (h + R + 6);
+              g.fillStyle = '#FFF'; g.fillRect(x, y, w, R); g.fillStyle = '#3A2A5A'; g.font = '600 22px sans-serif'; g.fillText((k + 1) + '. ' + r, x + 8, y + 25);
+              g.drawImage(i, x, y + R);
+            });
+            return cv.toDataURL('image/png').split(',')[1];
+          })(${JSON.stringify(fotos)}, ${Number(q.colunas || 4)})`);
+          const arq = path.join(SAIDA, String(q.nome || 'quadros').replace(/[^\w.-]+/g, '_') + '.png');
+          fs.writeFileSync(arq, Buffer.from(tira, 'base64'));
+          relatorio.passos.push(`ok  quadros (${fotos.length}) → ${arq}`);
         } else if (p.tamanho) {
           await cdp.enviar('Emulation.setDeviceMetricsOverride', { width: p.tamanho[0], height: p.tamanho[1], deviceScaleFactor: DENSIDADE, mobile: TOQUE });
           await espera(250);

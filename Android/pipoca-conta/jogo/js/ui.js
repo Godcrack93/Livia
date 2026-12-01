@@ -1,4 +1,4 @@
-/* Pipoca Aprende — interface comum: Pipoca apresentadora, botões, confete, dica, plaquinha de número,
+/* Mundo da Pipoca — interface comum: Pipoca apresentadora, botões, confete, dica, plaquinha de número,
    avisos e o gerenciador de telas (PC.telas). */
 (function () {
   'use strict';
@@ -241,7 +241,7 @@
   PC.portao = PC.portao || { pedir: () => Promise.resolve(true), provisorio: true };
 
   // ---------------------------------------------------------------- telas
-  const VOLTAR_PADRAO = { mapa: 'abertura', atividade: 'mapa', album: 'mapa', livre: 'mapa', pais: 'abertura', assinatura: 'pais', portao: 'abertura', descanso: 'abertura' };
+  const VOLTAR_PADRAO = { livre: 'abertura', passeio: 'abertura', pais: 'abertura', assinatura: 'pais', portao: 'abertura', descanso: 'abertura' };
 
   PC.telas = (function () {
     const lista = {};
@@ -301,6 +301,9 @@
       /** Botão voltar. Devolve true se tratou; false quando não há para onde voltar (o app fecha). */
       voltar() {
         if (!atual) return true;
+        // por cima de tudo: o portão dos adultos; depois o menu de opções (a engrenagem)
+        if (PC.portao && PC.portao.aberto && PC.portao.aberto()) { PC.portao.fechar(); return true; }
+        if (PC.opcoes && PC.opcoes.aberto()) { PC.opcoes.fechar(); return true; }
         if (atual.inst && typeof atual.inst.voltar === 'function') {
           const r = atual.inst.voltar();
           if (r !== false) return true;

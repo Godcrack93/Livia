@@ -1,19 +1,19 @@
 @echo off
-rem Pipoca Aprende: instala o PipocaAprende.apk nos aparelhos ligados no cabo USB (adb install -r).
+rem Mundo da Pipoca: instala o MundoDaPipoca.apk nos aparelhos ligados no cabo USB (adb install -r).
 rem Para rodar sem a pausa no fim (scripts): set SEM_PAUSA=1
 setlocal EnableExtensions EnableDelayedExpansion
 chcp 65001 >nul
-title Pipoca Aprende - instalar no celular
+title Mundo da Pipoca - instalar no celular
 cd /d "%~dp0"
 
 echo.
 echo  ==================================================
-echo    Pipoca Aprende - instalar no celular ou tablet
+echo    Mundo da Pipoca - instalar no celular ou tablet
 echo  ==================================================
 echo.
 
-if not exist "PipocaAprende.apk" (
-  echo  [ERRO] Ainda não existe o PipocaAprende.apk nesta pasta.
+if not exist "MundoDaPipoca.apk" (
+  echo  [ERRO] Ainda não existe o MundoDaPipoca.apk nesta pasta.
   echo         Primeiro dê dois cliques em gerar-apk.bat.
   goto :falhou
 )
@@ -56,7 +56,7 @@ if %PRONTOS%==0 (
     echo   1. O cabo USB transmite dados ^(alguns cabos só carregam^).
     echo   2. No aparelho: Configurações ^> Sobre o telefone ^> toque 7 vezes em "Número da versão".
     echo   3. Depois: Opções do desenvolvedor ^> ligue a "Depuração USB".
-    echo  Sem cabo: mande o PipocaAprende.apk para o aparelho e abra o arquivo lá.
+    echo  Sem cabo: mande o MundoDaPipoca.apk para o aparelho e abra o arquivo lá.
   )
   goto :falhou
 )
@@ -64,19 +64,19 @@ if %PRONTOS%==0 (
 set /a FALHAS=0
 for %%s in (%SERIAIS%) do (
   echo  Instalando no aparelho %%s ...
-  "%ADB%" -s %%s install -r "PipocaAprende.apk"
+  "%ADB%" -s %%s install -r "MundoDaPipoca.apk"
   if errorlevel 1 set /a FALHAS+=1
 )
 if %FALHAS% gtr 0 (
   echo.
   echo  A instalação falhou em %FALHAS% aparelho^(s^).
-  echo  Se apareceu INSTALL_FAILED_UPDATE_INCOMPATIBLE: o Pipoca Aprende instalado tem outra assinatura
+  echo  Se apareceu INSTALL_FAILED_UPDATE_INCOMPATIBLE: o Mundo da Pipoca instalado tem outra assinatura
   echo  ^(por exemplo, veio da Play^). Desinstale-o do aparelho e rode este arquivo de novo.
   goto :falhou
 )
 
 echo.
-echo  Pronto! O Pipoca Aprende está instalado. Procure o ícone da Pipoca no aparelho.
+echo  Pronto! O Mundo da Pipoca está instalado. Procure o ícone da Pipoca no aparelho.
 echo.
 if not defined SEM_PAUSA pause
 exit /b 0

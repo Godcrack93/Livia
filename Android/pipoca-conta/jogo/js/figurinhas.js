@@ -1,4 +1,4 @@
-/* Pipoca Aprende — as 60 figurinhas do álbum (PROJETO.md 7.1): fauna e flora do Brasil, uma por estação.
+/* Mundo da Pipoca — as 60 figurinhas do álbum (PROJETO.md 7.1): fauna e flora do Brasil, uma por estação.
    fig01–fig30 são as das estações de números (fig01–fig10 Prado, fig11–fig20 Lagoa, fig21–fig30 Floresta) e
    fig31–fig60 as das estações de letras (fig31–fig40 Prado, fig41–fig50 Lagoa, fig51–fig60 Floresta). Dono: agente do álbum.
    Os desenhos de fig31–fig59 ficam em js/figurinhas-prado.js, figurinhas-lagoa.js e figurinhas-floresta.js, que usam
@@ -718,27 +718,32 @@
   todas.forEach(f => { porId[f.id] = f; });
 
   /* O prêmio de cada estação (nov/2026): a cada 5 estações, um bicho novo; nas outras, uma coisa para a Casa da Pipoca
-     (o id 'casa-<item>' aponta para CASA.ITENS, js/casa/itens.js). A coleção (álbum) separa só por cenário. */
+     (o id 'casa-<item>' aponta para CASA.ITENS, js/casa/itens.js). A coleção (álbum) separa só por cenário.
+     Trilha de 70: as estações que já existiam continuam dando o mesmo prêmio de antes (quem já ganhou não perde nada);
+     as 6 marcadas "provisório" usam enfeites que a casa já tem, até as coisas novas serem aprovadas e desenhadas. */
   const RECOMPENSAS = [
     // Prado (1–20)
     'tv', 'bola', 'pipoqueira', 'ursinho', 'fig33',            // 5: tatu-bola
     'rede', 'mesa', 'cadeiraAmarela', 'piscininha', 'fig03',  // 10: tamanduá-bandeira
     'carrinho', 'aquario', 'pato', 'poltrona', 'fig05',       // 15: lobo-guará
     'baldePipoca', 'guardaRoupa', 'fruteira', 'regador', 'fig36', // 20: papagaio
-    // Lagoa (21–40)
+    // Lagoa (21–44)
     'rack', 'piao', 'vaso', 'cadeiraRosa', 'fig20',           // 25: capivara
     'bau', 'espelho', 'hortinha', 'pufe', 'fig13',            // 30: ariranha
-    'panela', 'estante', 'tapeteBanheiro', 'baldinho', 'fig41', // 35: boto-cor-de-rosa
-    'comoda', 'liquidificador', 'sabonete', 'mesinha', 'fig15', // 40: tuiuiú
-    // Floresta (41–60)
-    'ventilador', 'despertador', 'filtro', 'copoEscovas', 'fig22', // 45: bicho-preguiça
-    'banco', 'pantufas', 'plantaSala', 'casinhaPassarinho', 'fig23', // 50: tucano
-    'manjericao', 'prateleiraBanheiro', 'panoDePrato', 'carrinhoDeFlores', 'fig25', // 55: mico-leão-dourado
-    'luminariaTeto', 'plantaBanheiro', 'papel', 'hortela', 'fig21', // 60: onça-pintada
+    'tapeteBanheiro', 'estante', 'panela', 'baldinho', 'fig41', // 35: boto-cor-de-rosa
+    'sabonete', 'ventilador', 'comoda', 'liquidificador', 'fig15', // 40: tuiuiú
+    'mesinha', 'banco', 'casinhaPassarinho', 'plantaBanheiro',
+    // Floresta (45–70)
+    'fig22',                                                  // 45: bicho-preguiça
+    'despertador', 'filtro', 'copoEscovas', 'escorredor', 'fig23', // 50: tucano
+    'cebolinha', 'plantaSala', 'pantufas', 'mobile', 'fig25', // 55: mico-leão-dourado (54: provisório)
+    'prateleiraBanheiro', 'bandeirinhas', 'carrinhoDeFlores', 'manjericao', 'fig24', // 60: arara-azul (57: provisório)
+    'panoDePrato', 'luminariaTeto', 'quadroFoguete', 'quadroArcoIris', 'fig26', // 65: quati (63, 64: provisórios)
+    'papel', 'pipa', 'luzinhasCurtas', 'hortela', 'fig21',    // 70: onça-pintada (67, 68: provisórios)
   ];
   const nomeItem = id => (window.CASA && CASA.ITENS && CASA.ITENS[id] ? CASA.ITENS[id].nome : id);
   const lista = RECOMPENSAS.map((r, i) => {
-    const n = i + 1, regiao = REGIOES[Math.floor(i / 20)];
+    const n = i + 1, regiao = REGIOES[n <= 20 ? 0 : (n <= 44 ? 1 : 2)];   // as regiões de js/fases.js
     if (/^fig\d\d$/.test(r)) return Object.freeze(Object.assign({}, porId[r], { n, regiao }));
     return { id: 'casa-' + r, item: r, n, regiao, tipo: 'casa', get nome() { return nomeItem(r); } };
   });
@@ -793,7 +798,7 @@
   }
 
   PC.figurinhas = {
-    /** os 60 prêmios, na ordem das estações: { id, n, regiao, tipo ('casa' para as coisas da casa), nome, item? } */
+    /** os 70 prêmios, na ordem das estações: { id, n, regiao, tipo ('casa' para as coisas da casa), nome, item? } */
     lista,
     /** todos os desenhos de bicho e planta (fig01…fig60), prêmio ou não */
     todas,

@@ -66,7 +66,7 @@
   item('piaBanheiro', 'banheiro', 'pia', 'moveis', 'chao', de('banheiro', 'pia'));
   item('vaso', 'banheiro', 'vaso sanitário', 'moveis', 'chao', de('banheiro', 'vaso'));
   item('espelho', 'banheiro', 'espelho', 'enfeites', 'solto', de('banheiro', 'espelho'));
-  item('toalhas', 'banheiro', 'toalhas', 'enfeites', 'solto', de('banheiro', 'toalhas'));
+  item('toalhas', 'banheiro', 'toalha', 'enfeites', 'solto', de('banheiro', 'toalhas'));
   item('papel', 'banheiro', 'papel higiênico', 'enfeites', 'solto', de('banheiro', 'papel'));
   item('pato', 'banheiro', 'patinho', 'brinquedos', 'solto', de('banheiro', 'pato'));
   item('copoEscovas', 'banheiro', 'escova de dente', 'enfeites', 'solto', de('banheiro', 'copoEscovas'));
@@ -93,10 +93,9 @@
   item('manjericao', 'cozinha', 'manjericão', 'enfeites', 'solto', de('cozinha', 'vasoDeErvas', 0));
   item('cebolinha', 'cozinha', 'cebolinha', 'enfeites', 'solto', de('cozinha', 'vasoDeErvas', 1, '#2EC4B6'));
   item('hortela', 'cozinha', 'hortelã', 'enfeites', 'solto', de('cozinha', 'vasoDeErvas', 2, '#FFC93C'));
-  // ímãs de letrinhas (na geladeira; tocar: a Pipoca diz a letra)
-  [['A', '#FF7A6B'], ['B', '#4DA3FF'], ['C', '#5CC84A'], ['D', '#9B7BFF'], ['E', '#FFC93C']].forEach(([l, cor]) =>
-    item('ima' + l, 'cozinha', l, 'brinquedos', 'solto', de('cozinha', 'imaLetra', l, cor)));
   // ---------------------------------------------------------------- quintal
+  item('balanco', 'quintal', 'balanço', 'brinquedos', 'solto', de('quintal', 'balanco'));
+  I.balanco.preso = true;      // pendurado no galho da mangueira: não sai do lugar nem vai para o baú
   item('varal', 'quintal', 'varal', 'enfeites', 'chao', de('quintal', 'varal'));
   item('casinhaPassarinho', 'quintal', 'casinha de passarinho', 'enfeites', 'solto', de('quintal', 'casinhaPassarinho'));
   item('hortinha', 'quintal', 'hortinha', 'moveis', 'chao', de('quintal', 'hortinha'));
@@ -113,10 +112,28 @@
   ['tv', 'abajur', 'despertador', 'ursinho', 'bola', 'carrinho', 'piao', 'livros', 'portaRetrato', 'vasinho', 'pato', 'copoEscovas',
     'sabonete', 'panela', 'pipoqueira', 'baldePipoca', 'liquidificador', 'escorredor', 'fruteira', 'manjericao', 'cebolinha', 'hortela',
     'filtro', 'plantaBanheiro', 'regador', 'baldinho', 'pantufas'].forEach(id => { if (I[id]) I[id].tipo = 'apoia'; });
-  // os ímãs grudam na geladeira: onde ela for, eles vão junto, no mesmo lugar da porta
-  Object.keys(I).forEach(id => { if (/^ima[A-Z]$/.test(id)) I[id].gruda = true; });
-  /* Onde as coisas que grudam ficam presas: [x0, y0, x1, y1] no desenho do móvel. */
-  CASA.GRUDA = { geladeira: [-110, -384, 110, -12] };
+  /* Onde as coisas que grudam (item.gruda) ficam presas: [x0, y0, x1, y1] no desenho do móvel. (Os ímãs de letra da
+     geladeira, que usavam isto, saíram do jogo em 13/11/2026; o mecanismo ficou para um uso futuro.) */
+  CASA.GRUDA = { geladeira: [-125, -445, 125, -30] };
+
+  // ---------------------------------------------------------------- lembranças da escola (o fim de cada dia de aula)
+  /* A Pipoca traz da escola o que fez no dia (escola/segunda.js: a flor pintada no cavalete) e a lembrança aparece em
+     casa, no lugar de costume (a flor na geladeira, presa com um ímã). É um enfeite como os outros: dá para mudar de
+     lugar e guardar no baú. (0,0) = meio da beirada de baixo da folha. */
+  function florDaEscola() {
+    const E = window.ESCOLA, P = E && E.SALA;
+    if (!P) return '';
+    const k = P.CAV_K, T = '#3A2A5A';
+    // a folha do cavalete (184 × 232 na escala dele), com a pintura pronta da flor, e o ímã de coração em cima
+    return `<g transform="translate(0 ${(166 * k - P.CAV_Y + 2).toFixed(1)})" ><g transform="rotate(-3 0 ${(-282 * k).toFixed(1)})">` +
+      `<rect x="${(-92 * k).toFixed(1)}" y="${(-398 * k + P.CAV_Y).toFixed(1)}" width="${(184 * k).toFixed(1)}" height="${(232 * k).toFixed(1)}" rx="6" fill="#fff" stroke="${T}" stroke-width="5"/>` +
+      P.pinturaPronta(0) + '</g></g>' +
+      `<path d="M0 ${(-232 * k + 14).toFixed(1)} C -22 ${(-232 * k - 4).toFixed(1)} -22 ${(-232 * k - 26).toFixed(1)} -8 ${(-232 * k - 26).toFixed(1)} C -3 ${(-232 * k - 26).toFixed(1)} 0 ${(-232 * k - 20).toFixed(1)} 0 ${(-232 * k - 17).toFixed(1)} C 0 ${(-232 * k - 20).toFixed(1)} 3 ${(-232 * k - 26).toFixed(1)} 8 ${(-232 * k - 26).toFixed(1)} C 22 ${(-232 * k - 26).toFixed(1)} 22 ${(-232 * k - 4).toFixed(1)} 0 ${(-232 * k + 14).toFixed(1)} Z" fill="#FF7A6B" stroke="${T}" stroke-width="4"/>`;
+  }
+  item('florDaEscola', 'cozinha', 'flor da escola', 'enfeites', 'solto', florDaEscola);
+  I.florDaEscola.gruda = true;
+  /** lembrança -> o item e onde ele aparece na casa (na porta da geladeira) */
+  CASA.LEMBRANCAS = { flor: { id: 'florDaEscola', x: 4530, y: CASA.BAIXO.piso - 165 } };
   /* Os tampos onde as coisas se apoiam: [x de, x até, y] nas coordenadas do desenho do móvel (o (0,0) é o pé). */
   CASA.APOIOS = {
     criadoMudo: [[-50, 50, -156]], comoda: [[-100, 100, -174]], guardaRoupa: [[-110, 110, -405]], cama: [[-120, 140, -150]],
@@ -125,7 +142,7 @@
     aquario: [[-76, 76, -214]], prateleiraSala: [[-86, 86, -18]],
     piaBanheiro: [[-94, -64, -164], [64, 94, -164], [-64, 64, -206]],   // no meio, fica na borda da cuba
     prateleiraBanheiro: [[-54, 54, -4]],
-    geladeira: [[-108, 108, -384]], piaCozinha: [[-100, 100, -184]], fogao: [[-88, 88, -188]], mesa: [[-96, 96, -158]],
+    geladeira: [[-127, 127, -453]], piaCozinha: [[-100, 100, -184]], fogao: [[-88, 88, -188]], mesa: [[-96, 96, -158]],
     mesinha: [[-112, 116, -150]], banco: [[-116, 116, -110]],
   };
 
@@ -160,12 +177,10 @@
     { id: 'quadroFlor', x: 2830, y: S - 470, k: 1.15 },
     { id: 'quadroSagui', x: 4060, y: S - 270 },   // a foto do sagui, no cantinho embaixo da escada
     { id: 'tapeteSala', x: 1660, y: S }, { id: 'luminariaPe', x: 1478, y: S - 8 }, { id: 'sofa', x: 1600, y: S - 2 },
-    // cozinha: geladeira com ímãs, pia e fogão
+    // cozinha: geladeira, pia e fogão
     { id: 'geladeira', x: 4500, y: S }, { id: 'piaCozinha', x: 4800, y: S }, { id: 'fogao', x: 4995, y: S },
-    { id: 'imaA', x: 4448, y: S - 236, rot: -8 }, { id: 'imaB', x: 4510, y: S - 244, rot: 6 }, { id: 'imaC', x: 4466, y: S - 168, rot: 4 },
-    { id: 'imaD', x: 4540, y: S - 176, rot: -6 }, { id: 'imaE', x: 4500, y: S - 104, rot: 3 },
     // quintal
-    { id: 'varal', x: 9450, y: G },
+    { id: 'balanco', x: 8300, y: G }, { id: 'varal', x: 9450, y: G },
   ];
 
   // ---------------------------------------------------------------- desenho

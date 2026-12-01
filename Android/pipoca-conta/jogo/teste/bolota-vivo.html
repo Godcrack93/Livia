@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bolota vivo (motor de bonecos)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  html, body { overflow: auto !important; height: auto !important; position: static !important; }
+  body { margin: 0; padding: 18px; background: #E9F5DF; font-family: Fredoka, sans-serif; color: #3A2A5A; }
+  h2 { margin: 6px 0 8px; font-size: 24px; }
+  .palco { position: relative; height: 760px; background: #F8FCF4; border-radius: 26px; overflow: hidden; }
+  .chao { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #CDE8B8; border-top: 4px solid #A9D48A; }
+  .boneco { position: absolute; bottom: 42px; }
+  .boneco svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #bolota { cursor: pointer; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .botoes button { font: 600 18px Fredoka, sans-serif; padding: 8px 14px; border-radius: 14px; border: 3px solid #3A2A5A; background: #fff; cursor: pointer; }
+  .botoes button.ativo { background: #FFE27A; }
+  .botoes button.toque { background: #FFD0DC; }
+  .tira { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pose { background: #fff; border-radius: 18px; padding: 6px; text-align: center; width: 170px; }
+  .pose svg { width: 160px; height: 160px; }
+  .pose p { margin: 0; font-size: 15px; }
+</style>
+</head>
+<body>
+<h2>Bolota vivo (com a Pipoca e a professora Capi, na mesma escala) — toque nele</h2>
+<div class="palco" id="palco"><div class="chao"></div>
+  <div class="boneco" id="pip" style="left: 60px; width: 400px; height: 432px; bottom: 54px"></div>
+  <div class="boneco" id="bolota" style="left: 470px; width: 480px; height: 480px; bottom: 45px"></div>
+  <div class="boneco" id="capi" style="left: 930px; width: 480px; height: 624px"></div>
+</div>
+<div class="botoes" id="botoes"></div>
+<h2>Todas as poses (paradas)</h2>
+<div class="tira" id="tira"></div>
+<script src="../js/nucleo.js"></script>
+<script src="../js/som.js"></script>
+<script src="../js/arte.js"></script>
+<script src="../js/pipoca.js"></script>
+<script src="../js/boneco.js"></script>
+<script src="../js/personagens/capi.js"></script>
+<script src="../js/personagens/bolota.js"></script>
+<script>
+  // As poses que começam com _ são da reação ao toque (internas): não viram botão nem entram na tira.
+  const pip = PC.pipoca.criar(document.getElementById('pip'), { pose: 'normal' });
+  const capi = PC.boneco.criar('capi', document.getElementById('capi'), { pose: 'normal' });
+  const elBolota = document.getElementById('bolota');
+  const bolota = PC.boneco.criar('bolota', elBolota, { pose: 'normal' });
+  const tocar = () => PC.boneco.reacoes.bolota(bolota);
+  Object.assign(window, { bolota, capi, pip, tocar });
+  elBolota.addEventListener('pointerdown', tocar);
+  const poses = PC.boneco.poses('bolota').filter(n => n.charAt(0) !== '_');
+  const botoes = document.getElementById('botoes');
+  const botao = (texto, fn) => { const b = document.createElement('button'); b.textContent = texto; b.onclick = () => fn(b); botoes.appendChild(b); return b; };
+  poses.forEach(nome => botao(nome, () => bolota.pose(nome)));
+  let andando = false, x = 470, vx = 0, raf = 0;
+  botao('andar ↔', b => {
+    andando = !andando; b.classList.toggle('ativo', andando); bolota.andar(andando);
+    vx = andando ? 2.2 : 0;
+    const mover = () => {
+      if (!andando) return;
+      x += vx; if (x > 620 || x < 380) { vx = -vx; elBolota.style.transform = vx < 0 ? 'scaleX(-1)' : ''; }
+      elBolota.style.left = x + 'px'; raf = requestAnimationFrame(mover);
+    };
+    cancelAnimationFrame(raf); mover();
+  });
+  // ele não fala palavras: a boca mexe em sílabas curtas com o "hmm?" dele
+  botao('falar', () => { bolota.falar(true); if (PC.som) PC.som.bolota(); setTimeout(() => bolota.falar(false), 420); });
+  botao('pular', () => bolota.pular(16));
+  botao('TOQUE', tocar).classList.add('toque');
+  // a mochila nas costas (fica em todas as poses até tirar)
+  let comMochila = false;
+  const vestirMochila = v => { comMochila = v; bolota.vestir('mochila', v ? 'sim' : null); bMochila.classList.toggle('ativo', v); };
+  const bMochila = botao('mochila', () => vestirMochila(!comMochila));
+  Object.assign(window, { vestirMochila });
+  if (location.hash === '#tira') document.getElementById('palco').style.display = 'none';
+  const tira = document.getElementById('tira');
+  // cada pose sem e com a mochila (e as juntas que a escola usa)
+  poses.concat(['sentada+acena', 'sentada+feliz']).forEach(nome => [null, 'sim'].forEach(m => {
+    if (nome.indexOf('+') >= 0 && !m) return;
+    const d = document.createElement('div'); d.className = 'pose';
+    d.innerHTML = PC.boneco.svg('bolota', nome, m ? { mochila: m } : undefined) + `<p>${nome}${m ? ' + mochila' : ''}</p>`;
+    tira.appendChild(d);
+  }));
+  PC.pronto = true;
+</script>
+</body>
+</html>

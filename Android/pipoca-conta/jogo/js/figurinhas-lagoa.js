@@ -1,4 +1,4 @@
-/* Pipoca Aprende — figurinhas fig41–fig50 (Lagoa, estações de letras).
+/* Mundo da Pipoca — figurinhas fig41–fig50 (Lagoa, estações de letras).
    Desenhos no quadro 200×200 com as peças de PC.figurinhas.pecas (mesmo traço e cores de js/figurinhas.js);
    a borda branca de adesivo é aplicada pelo figurinhas.js. No álbum: colhereiro e jaçanã no alto; cervo, anta,
    sucuri e aguapé na margem; boto, tracajá, pirarucu e arraia na água. */

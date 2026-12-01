@@ -1,10 +1,7 @@
-/* Pipoca Aprende — inicialização e modo de teste.
+/* Mundo da Pipoca — inicialização e modo de teste.
    Chaves da URL (combináveis, depois de #; params sempre como encodeURIComponent(JSON.stringify(obj))):
-     atividade=torre&params={...}   abre direto uma atividade (modo teste)
-     estacao=7                      abre direto uma estação da trilha
-     tela=mapa&dados={...}          abre direto uma tela, com params
+     tela=livre&dados={...}         abre direto uma tela, com params (ex.: {"lugar":"escola"})
      assinante=1|0                  simula a assinatura no navegador (ignorado no app)
-     progresso=N                    estações 1 a N já concluídas (com figurinhas)
      dados=memoria                  não usa o localStorage (testes)
      semente=N                      sorteios repetíveis
      voz=simulada|muda              voz de teste (simulada demora como a de verdade, sem som)
@@ -110,17 +107,10 @@
 
     // primeira tela
     const abrirPrimeiraTela = () => {
-    if (!app && h.get('atividade')) {
-      let params = {};
-      try { params = JSON.parse(h.get('params') || '{}'); } catch (e) { console.error('params inválidos na URL', e); }
-      PC.telas.ir('atividade', { atividade: h.get('atividade'), params, teste: true });
-    } else if (!app && h.get('estacao')) {
-      PC.telas.ir('atividade', { estacao: Number(h.get('estacao')) });
-    } else {
-      let extra = {};
-      if (!app) { try { extra = JSON.parse(h.get('dados') && h.get('dados') !== 'memoria' ? h.get('dados') : '{}'); } catch (e) { extra = {}; } }
-      PC.telas.ir((!app && h.get('tela')) || 'abertura', extra);
-    }
+    // (as atividades e a trilha estão guardadas em guardado/desafios: #atividade= e #estacao= não abrem mais nada)
+    let extra = {};
+    if (!app) { try { extra = JSON.parse(h.get('dados') && h.get('dados') !== 'memoria' ? h.get('dados') : '{}'); } catch (e) { extra = {}; } }
+    PC.telas.ir((!app && h.get('tela')) || 'abertura', extra);
 
     if (!app) instalarDebug();
     PC.pronto = true;

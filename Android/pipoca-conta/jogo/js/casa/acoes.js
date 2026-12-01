@@ -11,12 +11,20 @@
                                  // casa-pisca2, casa-brilha, casa-sobe, casa-nada, casa-treme, casa-balanca, casa-pulsa.
                                  // (girar e tremer usam transform-box: fill-box; o centro é o centro do próprio <g>)
      tocar(ctx)                  // (opcional) o toque. Sem ele, o aparelho elétrico liga e desliga sozinho.
+     somLigado(estado, ligado)   // (opcional) o som contínuo enquanto o item funciona: um nome de PC.som.loop
+                                 // ('vento', 'agua', 'fogo', 'aquario', 'tv') ou null. A casa liga, desliga e acerta o volume.
    }
    ctx = { estado (objeto guardado com a casa), ligado, mudou() (guarda e redesenha), mostrar(svg, ms) (desenho por
            cima por um tempo), particulas(tipo, x, y, n, op) (tipos: pipoca, bolha, gota, nota, coracao, estrela, faisca,
            vapor, vento, z, folha; op: { dx, dy, espalha, ms, cai, seguidas }), som(nome) (PC.som: clique, pegar,
-           encaixar, soltar, pulo, piu, bolha, moeda, figurinha, acerto, festa, pagina, contar), diz(texto) (a Pipoca
-           fala), pular(), tremer(), balancar(), depois(ms, fn), perto(raio) (outros itens perto), noMundo(x, y), olhar() }
+           encaixar, soltar, pulo, piu, bolha, moeda, figurinha, acerto, festa, pagina, contar, e os da casa: descarga,
+           liquidificador, despertador, rangido, gaveta, acender, estalos, gluglu, splash, regar), diz(texto) (a Pipoca
+           fala), pular(), tremer(), balancar(), depois(ms, fn), perto(raio) (outros itens perto), noMundo(x, y), olhar(),
+           pipocaEl() (o elemento da Pipoca, para levá-la por um caminho: o escorregador da escola),
+           tocarOutro(id) (toca em outro item como a criança tocaria) }
+   Partes soltas (acao.solta, ver telas/casa.js): tipo 'comida' | 'bebida' (a Pipoca come ou bebe), 'toalha',
+   'papel', 'brinquedo' (a Pipoca abraça e ele volta); sem tipo especial, acao.recebe de outro item pode ficar com ela
+   (o giz na lousa, o pincel no cavalete). Regras de repouso e de animação: CLEAN_CODE.md §13.
    Regras: nada pesado (só o item tocado se mexe), animações curtas ou que param sozinhas, nenhuma fala comprida, e a
    Pipoca nunca fala o nome do item no modo brincar (isso é do modo "falar"). */
 (function () {
@@ -33,6 +41,7 @@
   A.ventilador = {
     eletrico: { fio: [0, -10] },
     sobre: (e, ligado) => (ligado && e.ligado ? pas(-290) : ''),
+    somLigado: (e, ligado) => (ligado && e.ligado ? 'vento' : null),
     tocar(ctx) {
       ctx.estado.ligado = !ctx.estado.ligado;
       ctx.som(ctx.estado.ligado ? 'clique' : 'soltar');
@@ -58,6 +67,7 @@
   ];
   A.tv = {
     eletrico: { fio: [40, -10] },
+    somLigado: (e, ligado) => (ligado && e.ligado ? 'tv' : null),
     sobre(e, ligado) {
       if (!(ligado && e.ligado)) return `<rect ${TELA} fill="#3B4A63" stroke="${T}" stroke-width="5"/><path d="M-50 -90 L -30 -90 L -54 -56 Z" fill="#fff" opacity=".18"/>`;
       return (CANAIS[e.canal || 0] || '') + `<rect ${TELA} fill="none" stroke="${T}" stroke-width="5"/>`;
@@ -101,21 +111,148 @@
   };
 
   // ---------------------------------------------------------------- aquário: o filtro solta bolhas e o peixe nada
+  // Os peixes nadam sozinhos, cada um na sua raia (animação de CSS que se repete). Para comer ou vir ver a Pipoca, a
+  // posição de agora é lida da tela, a animação de CSS para e uma animação feita na hora leva o peixe até o alvo e o
+  // traz de volta ao começo da raia, onde a de CSS recomeça (sem pulo).
+  const PEIXES = [
+    { a: -42, b: 40, y: -160, cor: '#FF7A6B', k: 1, d: 7 },
+    { a: 40, b: -40, y: -126, cor: '#FFD23F', k: 1, d: 9 },
+    { a: -30, b: 30, y: -144, cor: '#9B7BFF', k: .72, d: 5.6 },
+  ];
+  const FLOCOS = [{ x: -24, y: -156, sx: 34 }, { x: 12, y: -128, sx: 40 }, { x: 32, y: -146, sx: 28 }];
+  const PEIXE_D = (d, cor) => `<path d="M-15 0 q 16 -14 30 0 q -14 14 -30 0 Z" fill="${cor}" stroke="${T}" stroke-width="3.5" stroke-linejoin="round"/>` +
+    `<path d="M-15 0 l -12 -9 v 18 Z" fill="${cor}" stroke="${T}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="7" cy="-2" r="2.5" fill="${T}"/>` +
+    `<path d="M-2 -8 q 4 -3 8 0" fill="none" stroke="#fff" stroke-width="2" opacity=".7" stroke-linecap="round"/>`;
+  const raia = (p, u, fase) => {             // transform da raia no ponto u (0 a 1) do vaivém
+    const ida = u < .5, t = ida ? u / .5 : (u - .5) / .5, x = ida ? p.a + (p.b - p.a) * t : p.b + (p.a - p.b) * t;
+    return `translate(${x.toFixed(1)}px, ${(p.y + 4 * Math.sin(Math.PI * 2 * t + fase)).toFixed(1)}px) scale(${(ida ? 1 : -1) * Math.sign(p.b - p.a) * p.k}, ${p.k})`;
+  };
+  (function cssAquario() {
+    if (document.getElementById('casa-aquario-css')) return;
+    const st = document.createElement('style');
+    st.id = 'casa-aquario-css';
+    st.textContent = PEIXES.map((p, k) => `@keyframes aqNada${k} {` + [0, .12, .24, .36, .46, .5, .62, .74, .86, .96, 1].map(u =>
+      `${(u * 100).toFixed(0)}% { transform: ${raia(p, u >= .96 ? 0 : (u > .46 && u < .5 ? .46 : u), 0)}; }`).join(' ') + '}' +
+      `.aq-p${k} { animation: aqNada${k} ${p.d}s ease-in-out infinite; animation-delay: ${-(k * 2.3).toFixed(1)}s; }`).join('\n') +
+      '\n.aq-floco { transform-box: view-box; animation: aqFloco var(--ms) linear both; }' +
+      '\n@keyframes aqFloco { 0% { transform: translate(var(--sx), -196px); opacity: 0; } 8% { opacity: 1; } 34% { transform: translate(var(--x), var(--y)); } ' +
+      '100% { transform: translate(var(--x), var(--y)); opacity: 1; } }';
+    document.head.appendChild(st);
+  })();
+  const peixes = () => PEIXES.map((p, k) => `<g class="aq-p${k}" data-peixe="${k}">${PEIXE_D(0, p.cor)}</g>`).join('');
+  /** o potinho de ração (0,0 = o meio do fundo dele) */
+  const pote = () => `<g class="aq-pote">` +
+    `<rect x="-13" y="-30" width="26" height="30" rx="7" fill="#FFF6E8" stroke="${T}" stroke-width="4"/>` +
+    `<rect x="-15" y="-40" width="30" height="12" rx="5" fill="#FF7A6B" stroke="${T}" stroke-width="4"/>` +
+    `<rect x="-9" y="-22" width="18" height="14" rx="4" fill="#8FE3FF"/>` +
+    `<path d="M-5 -15 q 4 -4 8 0 q -4 4 -8 0 Z M-5 -15 l -3 -3 v 6 Z" fill="#FF9F3C" stroke="${T}" stroke-width="1.6"/>` +
+    `<rect x="-9" y="-28" width="4" height="22" rx="2" fill="#fff" opacity=".6"/></g>`;
+  const POTE = [52, -214];                   // em cima da tampa do aquário, do lado direito
+  const ocupado = new WeakMap();
+  /** Leva cada peixe (k) até alvos[k] ({x, y, olha: -1|1}) e o traz de volta; meio: em que fração do tempo ele chega. */
+  function nadarAte(ctx, alvos, ms, meio, nhac) {
+    const svg = ctx.el && ctx.el();
+    if (!svg) return;
+    PEIXES.forEach((p, k) => {
+      const el = svg.querySelector(`[data-peixe="${k}"]`), alvo = alvos[k];
+      if (!el || !alvo || !el.animate) return;
+      let m;
+      try { m = new DOMMatrix(getComputedStyle(el).transform); } catch (e) { return; }
+      const agora = `translate(${m.e.toFixed(1)}px, ${m.f.toFixed(1)}px) scale(${(Math.sign(m.a) || 1) * p.k}, ${p.k})`;
+      const olha = alvo.olha || (Math.sign(alvo.x - m.e) || 1);
+      const la = `translate(${alvo.x}px, ${alvo.y}px) scale(${olha * p.k}, ${p.k})`;
+      const chega = Math.min(.8, meio + k * .05);
+      const quadros = [{ transform: agora, offset: 0 }, { transform: la, offset: chega }];
+      if (nhac) quadros.push({ transform: `translate(${alvo.x}px, ${alvo.y}px) scale(${olha * p.k * 1.18}, ${p.k * .9})`, offset: chega + .05 }, { transform: la, offset: chega + .1 });
+      else quadros.push({ transform: la, offset: chega + .15 });
+      quadros.push({ transform: raia(p, 0, 0), offset: 1 });
+      el.style.animation = 'none';
+      el.style.transform = agora;
+      const an = el.animate(quadros, { duration: PC.util.duracao(ms), easing: 'ease-in-out' });
+      an.onfinish = () => { el.style.transform = ''; el.style.animation = ''; el.style.animationDelay = '0s'; };
+    });
+  }
+  /** Hora da comida: o pote inclina, os flocos caem e afundam, cada peixe nada até o seu e come. */
+  function alimentar(ctx) {
+    const e = ctx.estado;
+    if (ocupado.get(e)) return;
+    ocupado.set(e, true);
+    const ms = 2800, U_ = PC.util;
+    const svg = ctx.el && ctx.el();
+    const p = svg && svg.querySelector('.aq-pote');
+    if (p && p.animate) p.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-58deg) translate(-6px, -6px)', offset: .3 }, { transform: 'rotate(-58deg) translate(-6px, -6px)', offset: .7 }, { transform: 'rotate(0)' }],
+      { duration: U_.duracao(1000), easing: 'ease-in-out' });
+    if (p) { p.style.transformBox = 'fill-box'; p.style.transformOrigin = '30% 100%'; }
+    ctx.som('pegar');
+    const flocos = FLOCOS.map((fl, k) => {
+      const cor = ['#FF9F3C', '#FFD23F', '#FF7A6B'][k];
+      return `<g class="aq-floco" style="--ms:${ms}ms;--sx:${fl.sx}px;--x:${fl.x}px;--y:${fl.y}px">` +
+        `<circle r="4.5" fill="${cor}" stroke="${T}" stroke-width="2"/><circle cx="7" cy="3" r="3" fill="${cor}" stroke="${T}" stroke-width="1.6"/></g>`;
+    });
+    // cada floco some quando o peixe dele chega (uma animação de opacidade por floco, no mesmo relógio)
+    const sumir = FLOCOS.map((fl, k) => Math.min(.8, .42 + k * .05) + .05);
+    ctx.mostrar(flocos.map((f, k) => `<g style="animation:aqSome${k} ${ms}ms linear both">${f}</g>`).join('') +
+      `<style>${sumir.map((t, k) => `@keyframes aqSome${k}{0%,${(t * 100 - 1).toFixed(0)}%{opacity:1}${(t * 100).toFixed(0)}%,100%{opacity:0}}`).join('')}</style>`, ms);
+    nadarAte(ctx, FLOCOS.map(fl => ({ x: fl.x - 6, y: fl.y })), ms, .42, true);
+    sumir.forEach((t, k) => ctx.depois(ms * t, () => { ctx.som('bolha'); ctx.particulas('bolha', FLOCOS[k].x, FLOCOS[k].y - 10, 1, { dy: -70, espalha: 10, ms: 800 }); }));
+    if (ctx.pipocaPerto()) {
+      ctx.olhar();
+      ctx.pipocaMomento('surpresa', 900);
+      ctx.depois(ms * .62, () => ctx.pipocaMomento('palmas', 1500));
+    }
+    ctx.depois(ms + 60, () => ocupado.delete(e));
+  }
+  /** Os peixes vêm até o vidro da frente, virados para o lado da Pipoca, olham e voltam a nadar. */
+  function curiosos(ctx) {
+    const e = ctx.estado;
+    if (ocupado.get(e)) return true;
+    ocupado.set(e, true);
+    const lado = ctx.ladoDaPipoca ? ctx.ladoDaPipoca() : 1;
+    nadarAte(ctx, [{ x: -18 * lado + 18, y: -150, olha: lado }, { x: 6 * lado + 30 * lado, y: -130, olha: lado }, { x: 30 * lado, y: -158, olha: lado }], 2600, .3, false);
+    ctx.som('bolha');
+    ctx.olhar();
+    ctx.pipocaCara({ feliz: 1, bAbre: .8, bLarg: 16, corar: .9 }, 1400);
+    ctx.particulas('bolha', 30 * lado, -170, 3, { dy: -70, espalha: 30, ms: 900 });
+    ctx.depois(2700, () => ocupado.delete(e));
+    return true;
+  }
   A.aquario = {
     eletrico: { fio: [64, -30] },
-    sobre: (e, ligado) => (ligado && e.ligado
+    desenho: e => CASA.partes.sala.catalogo.aquario(true) + (e && e.solta ? '' : `<g data-solta="racao"><rect x="${POTE[0] - 26}" y="${POTE[1] - 54}" width="52" height="62" fill="#000" fill-opacity="0"/><g transform="translate(${POTE[0]} ${POTE[1]})">${pote()}</g></g>`),
+    // os peixes sempre (nadando); ligado na tomada: bolhas e a luz por dentro
+    sobre: (e, ligado) => peixes() + (ligado && e.ligado
       ? [[-20, 0], [-6, .7], [8, 1.4], [44, .35], [52, 1.1]].map(([x, d]) => `<circle class="casa-sobe" style="animation-delay:${d}s" cx="${x}" cy="-104" r="${4 + (x % 3)}" fill="none" stroke="#fff" stroke-width="2.5"/>`).join('') +
-        `<g class="casa-nada"><path d="M-30 -136 q 14 -12 26 0 q -12 12 -26 0 Z" fill="#FF8FC2" stroke="${T}" stroke-width="3.5"/><path d="M-30 -136 l -10 -8 v 16 Z" fill="#FF8FC2" stroke="${T}" stroke-width="3.5"/></g>` +
         `<rect x="-64" y="-184" width="128" height="84" rx="8" fill="#BFF3FF" opacity=".25" class="casa-brilha"/>`
       : ''),
-    tocar(ctx) { ctx.estado.ligado = !ctx.estado.ligado; ctx.som('bolha'); ctx.mudou(); if (ctx.estado.ligado) ctx.particulas('bolha', 0, -200, 4, { dy: -80 }); },
+    // o potinho de ração: arrastado até o aquário (ou tocado), dá comida aos peixes
+    solta: { racao: {
+      tipo: 'racao', escala: 1.3, gancho: [POTE[0], POTE[1] - 20], desenho: () => `<g transform="translate(0 20)">${pote()}</g>`,
+      soltarEm(ctx, w) {
+        const a = ctx.noMundo(-70, -214), b = ctx.noMundo(70, -90);
+        if (w.x < a.x - 50 || w.x > b.x + 50 || w.y < a.y - 120 || w.y > b.y + 30) return false;
+        ctx.depois(360, () => alimentar(ctx));                      // (depois de o pote voltar para a tampa)
+        return true;
+      },
+      tocar(ctx) { alimentar(ctx); },
+    } },
+    somLigado: (e, ligado) => (ligado && e.ligado ? 'aquario' : null),
+    // com a Pipoca por perto, tocar no vidro chama os peixes (não precisa de tomada); senão, liga e desliga a luz
+    tocarSemTomada: ctx => (ctx.pipocaPerto() ? curiosos(ctx) : false),
+    tocar(ctx) {
+      if (ctx.pipocaPerto()) { curiosos(ctx); return; }
+      ctx.estado.ligado = !ctx.estado.ligado; ctx.som('bolha'); ctx.mudou(); if (ctx.estado.ligado) ctx.particulas('bolha', 0, -200, 4, { dy: -80 });
+    },
   };
 
   // ---------------------------------------------------------------- liquidificador: bate o suco (e para sozinho)
   A.liquidificador = {
     eletrico: { fio: [24, -8] },
+    // fruta que vira suco: o desenho, o copo que sai no dedo e o "recebe" ficam em casa/cozinha.js (CASA.LIQ)
+    desenho: e => CASA.LIQ.desenho(e),
+    get solta() { return CASA.LIQ.solta; },
+    recebe: (ctx, nome, parte) => CASA.LIQ.recebe(ctx, nome, parte),
     tocar(ctx) {
-      ctx.som('bolha'); ctx.tremer();
+      ctx.som('liquidificador'); ctx.tremer();
       ctx.mostrar(`<g class="casa-gira"><path d="M-14 -62 Q 0 -78 14 -62 Q 0 -46 -14 -62 Z" fill="#FFE27A" stroke="#F2B21B" stroke-width="3"/><circle cx="0" cy="-62" r="3" fill="#fff"/></g>` +
         `<g class="casa-treme"><path d="M-20 -94 H 20" stroke="#fff" stroke-width="3" opacity=".7"/></g>`, 1800);
       ctx.depois(1500, () => ctx.particulas('estrela', 0, -110, 3, { dy: -70 }));
@@ -143,7 +280,7 @@
     abajur: (e, t) => ligou(e, t) && [{ x: 0, y: -104, r: 330, f: .85 }, { x: 0, y: 4, r: 300, ry: 90, f: .55 }],
     luminariaPe: (e, t) => ligou(e, t) && [{ x: 0, y: -300, r: 420, f: .85 }, { x: 0, y: -10, r: 360, ry: 110, f: .6 }],
     tv: (e, t) => ligou(e, t) && [{ x: -14, y: -64, r: 300, f: .5, cor: '#8FC8FF' }],
-    aquario: (e, t) => ligou(e, t) && [{ x: 0, y: -142, r: 230, f: .38, cor: '#8FE3FF' }],
+    aquario: (e, t) => ligou(e, t) && [{ x: 0, y: -142, r: 300, f: .5, cor: '#8FE3FF' }],
     luzinhas: (e, t) => ligou(e, t) && lampadas(500, 3).map(([x, y], k) => ({ x, y: y + 26, r: 120, f: .42, cor: CORES_LUZINHAS[k % 7] })),
     luzinhasCurtas: (e, t) => ligou(e, t) && lampadas(220, 1).map(([x, y], k) => ({ x, y: y + 26, r: 120, f: .42, cor: CORES_LUZINHAS[k % 7] })),
     luminariaTeto: e => e.ligado && [{ x: 0, y: 130, r: 560, f: .85 }, { x: 0, y: 420, r: 420, ry: 120, f: .5 }],

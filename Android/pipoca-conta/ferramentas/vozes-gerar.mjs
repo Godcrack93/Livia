@@ -1,4 +1,4 @@
-// Pipoca Aprende — gera os áudios das falas da Pipoca no ElevenLabs (uma requisição por frase) e monta jogo/vozes/indice.js.
+// Mundo da Pipoca — gera os áudios das falas da Pipoca no ElevenLabs (uma requisição por frase) e monta jogo/vozes/indice.js.
 // Lê:  gravacao/configuracao.json (voz, modelo, ajustes), gravacao/frases.json (lista), gravacao/chave-elevenlabs.txt (chave).
 // Só gera o que ainda não existe em jogo/vozes/ — rodar de novo não gasta crédito com o que já foi feito.
 // Uso (ou pelo GERAR-VOZES.bat):

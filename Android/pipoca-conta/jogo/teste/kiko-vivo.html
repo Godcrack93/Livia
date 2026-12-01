@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Kiko vivo (motor de bonecos)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  html, body { overflow: auto !important; height: auto !important; position: static !important; }
+  body { margin: 0; padding: 18px; background: #E9F5DF; font-family: Fredoka, sans-serif; color: #3A2A5A; }
+  h2 { margin: 6px 0 8px; font-size: 24px; }
+  .palco { position: relative; height: 760px; background: #F8FCF4; border-radius: 26px; overflow: hidden; }
+  .chao { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #CDE8B8; border-top: 4px solid #A9D48A; }
+  .boneco { position: absolute; bottom: 42px; }
+  .boneco svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .botoes button { font: 600 18px Fredoka, sans-serif; padding: 8px 14px; border-radius: 14px; border: 3px solid #3A2A5A; background: #fff; cursor: pointer; }
+  .botoes button.ativo { background: #FFE27A; }
+  .tira { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pose { background: #fff; border-radius: 18px; padding: 6px; text-align: center; width: 250px; }
+  .pose svg { width: 240px; height: 285px; }
+  .pose p { margin: 0; font-size: 15px; }
+  .kperto { display: flex; gap: 14px; }
+  .kperto > div { position: relative; width: 440px; height: 440px; background: #F8FCF4; border-radius: 22px; overflow: hidden; }
+  .kperto .boneco { width: 942px; height: 1119px; left: -250px; top: -400px; bottom: auto; }
+</style>
+</head>
+<body>
+<h2>Kiko vivo (com a Pipoca e a Capi, na mesma escala) — toque nele</h2>
+<div class="palco" id="cena"><div class="chao"></div>
+  <div class="boneco" id="pip" style="left: 40px; width: 400px; height: 432px; bottom: 54px"></div>
+  <div class="boneco" id="capi" style="left: 330px; width: 480px; height: 624px"></div>
+  <!-- o Kiko está na unidade da Capi e do viewBox da Pipoca: 1,6 px por unidade (como a Capi);
+       o chão dele (y = 331,2 de 349,6) fica na mesma altura dos pés da Pipoca -->
+  <div class="boneco" id="kiko" style="left: 780px; width: 471px; height: 559.4px; bottom: 36px"></div>
+</div>
+<div class="botoes" id="botoes"></div>
+<h2>A cabeça de perto (de frente e virando)</h2>
+<div class="kperto" id="perto"><div><div class="boneco" id="perto1"></div></div><div><div class="boneco" id="perto2"></div></div><div><div class="boneco" id="perto3"></div></div></div>
+<h2>Todas as poses (paradas)</h2>
+<div class="tira" id="tira"></div>
+<script src="../js/nucleo.js"></script>
+<script src="../js/som.js"></script>
+<script src="../js/arte.js"></script>
+<script src="../js/pipoca.js"></script>
+<script src="../js/boneco.js"></script>
+<script src="../js/personagens/capi.js"></script>
+<script src="../js/personagens/kiko.js"></script>
+<script>
+  const pip = PC.pipoca.criar(document.getElementById('pip'), { pose: 'normal' });
+  const capi = PC.boneco.criar('capi', document.getElementById('capi'), { pose: 'normal' });
+  const elKiko = document.getElementById('kiko');
+  const kiko = PC.boneco.criar('kiko', elKiko, { pose: 'normal' });
+  window.kiko = kiko;
+  // as poses toqueE/toqueD são a reação ao toque (internas): não viram botão nem entram na tira
+  const poses = PC.boneco.poses('kiko').filter(n => !/^toque/.test(n));
+  const som = () => { if (PC.som && PC.som.iniciar) PC.som.iniciar(); };
+  const botoes = document.getElementById('botoes');
+  const botao = (texto, fn) => { const b = document.createElement('button'); b.textContent = texto; b.onclick = () => { som(); fn(b); }; botoes.appendChild(b); return b; };
+  poses.forEach(nome => botao(nome, () => kiko.pose(nome)));
+  let andando = false, x = 780, vx = 0, raf = 0;
+  botao('andar ↔', b => {
+    andando = !andando; b.classList.toggle('ativo', andando); kiko.andar(andando);
+    vx = andando ? 2.2 : 0;
+    const mover = () => {
+      if (!andando) return;
+      x += vx; if (x > 1120 || x < 700) { vx = -vx; elKiko.style.transform = vx < 0 ? 'scaleX(-1)' : ''; }
+      elKiko.style.left = x + 'px'; raf = requestAnimationFrame(mover);
+    };
+    cancelAnimationFrame(raf); mover();
+  });
+  // ele não fala palavras: a boca mexe com o som próprio dele
+  let falaTimer = 0;
+  botao('falar', b => {
+    const liga = !b.classList.contains('ativo'); b.classList.toggle('ativo', liga); kiko.falar(liga);
+    clearInterval(falaTimer);
+    if (liga) { PC.som.kiko(); falaTimer = setInterval(() => PC.som.kiko(), 900); }
+  });
+  botao('pular', () => kiko.pular(24));
+  botao('olhar a Pipoca', () => kiko.olhar(-1, .2, 1500));
+  // a mochila nas costas vale em todas as poses (vestir); de novo tira
+  let comMochila = false;
+  botao('mochila', b => { comMochila = !comMochila; b.classList.toggle('ativo', comMochila); kiko.vestir('mochila', comMochila ? 'sim' : null); });
+  const tocar = lado => PC.boneco.reacoes.kiko(kiko, lado);
+  window.tocarKiko = tocar;
+  botao('TOQUE (da esquerda)', () => tocar(-1));
+  botao('TOQUE (da direita)', () => tocar(1));
+  elKiko.addEventListener('pointerdown', e => { som(); const r = elKiko.getBoundingClientRect(); tocar(e.clientX < r.left + r.width / 2 ? -1 : 1); });
+  // de perto: de frente, virando (três quartos) e na lupa — sem vida, para ficarem quietos na foto
+  const perto = [['perto1', 'normal', null], ['perto2', 'normal', { vira: .8 }], ['perto3', 'lupa', null]].map(([id, pose, rosto]) => {
+    const c = PC.boneco.criar('kiko', document.getElementById(id), { pose, vida: false });
+    if (rosto) c.rosto(rosto);
+    return c;
+  });
+  window.perto = perto;
+  if (location.hash.startsWith('#tira')) { document.getElementById("cena").style.display = 'none'; document.getElementById('perto').style.display = 'none'; }
+  const tira = document.getElementById('tira');
+  // cada pose sem e com a mochila (mais uma pose junta, só com ela; a reação ao toque se vê viva)
+  poses.concat(['sentada+acena']).forEach(nome => [null, 'sim'].forEach(mochila => {
+    if (!mochila && nome.includes('+')) return;
+    const d = document.createElement('div'); d.className = 'pose';
+    d.innerHTML = PC.boneco.svg('kiko', nome, mochila ? { mochila } : undefined) + `<p>${nome}${mochila ? ' + mochila' : ''}</p>`;
+    tira.appendChild(d);
+  }));
+</script>
+</body>
+</html>

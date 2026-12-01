@@ -101,11 +101,26 @@
     return s;
   }
 
-  /** Balanço de corda com tábua; as cordas sobem até y -500 (o galho da mangueira). */
-  function balanco() {
+  /** A parede da frente da piscininha e a água (por cima da Pipoca sentada lá dentro). */
+  function piscinaFrente() {
+    const banda = (y, h, cor) => r(-132, y, 264, h, cor, h / 2, 5) + fe(0, y + h * .72, 112, h * .18, tom(cor, -.15)) + brilho(-70, y + h * .3, 34, 4.5, 0, .45);
+    let s = `<path d="M-114 -112 A 114 19 0 0 0 114 -112 L 114 -100 H -114 Z" fill="${AGUA}" opacity=".8"/>`;
+    s += l('M-70 -100 q 10 -5 20 0 t 20 0 M24 -98 q 10 -5 20 0 t 20 0', '#E6FAFF', 3);
+    s += banda(-50, 50, '#4DA3FF') + banda(-96, 50, '#FFD23F');
+    s += [-80, 0, 80].map(x => flor(x, -64, '#FF8FC2', .7, '#fff')).join('');
+    // a metade da frente do anel da borda
+    s += `<path d="M-138 -110 A 138 30 0 0 0 138 -110 L 114 -112 A 114 19 0 0 1 -114 -112 Z" fill="#FF7A6B" stroke="${T}" stroke-width="6" stroke-linejoin="round"/>`;
+    return s;
+  }
+  /** Balanço de corda com tábua; as cordas sobem até y -500 (o galho da mangueira).
+   *  balancando: sem a sombra no chão (o motor balança o desenho inteiro para frente e para trás). */
+  function balanco(balancando = false) {
+    return (balancando ? '' : sombra(0, 0, 100, 11)) + balancoSolto();
+  }
+  function balancoSolto() {
     const corda = x => tubo(`M${x} -500 V -126`, CORDA, 6) +
       Array.from({ length: 15 }, (_, i) => l(`M${x - 3} ${-484 + i * 24} l 6 8`, '#B88E52', 2)).join('');
-    let s = sombra(0, 0, 100, 11);
+    let s = '';
     s += corda(-55) + corda(55);
     // laçadas em volta do galho
     s += [-55, 55].map(x => anel(x, -500, 12, 18, T, 11) + anel(x, -500, 12, 18, CORDA, 5) + l(`M${x - 8} -510 l 16 12`, '#B88E52', 2)).join('');
@@ -489,6 +504,7 @@
     st.setAttribute('data-casa-quintal', '');
     st.textContent = `
       @keyframes qtlInclina { 0%, 100% { transform: none; } 25%, 72% { transform: translateY(var(--sobe, 0px)) rotate(var(--ang, 30deg)); } }
+      @keyframes qtlVaivem { from { transform: rotate(calc(var(--a, 8deg) * -1)); } to { transform: rotate(var(--a, 8deg)); } }
       @keyframes qtlPulo { 0%, 100% { transform: none; } 45% { transform: translateY(var(--h, -60px)); } }
       @keyframes qtlPasseio { 0%, 100% { transform: none; } 30%, 68% { transform: translate(var(--dx), var(--dy)); } }
       @keyframes qtlVira { 0%, 68% { transform: none; } 70%, 98% { transform: scaleX(-1); } 100% { transform: none; } }
@@ -566,11 +582,32 @@
       },
     },
     // piscininha: tibum! espirra água, a boia balança e o patinho pula
+    // o balanço da mangueira (preso no galho): a Pipoca senta na tábua; cada toque balança mais alto (depois para)
+    balanco: {
+      desenho: e => (e && e.vai ? balanco(true) : CASA.desenho('balanco')),
+      // balança para frente e para trás (em perspectiva: as laçadas no galho ficam paradas; a tábua vem e vai)
+      vaivem: e => (e && e.vai ? { tipo: 'frente', graus: 20, pivo: [0, -500], ms: 1250 } : null),
+      lugares: [{ x: 0, y: -90, pose: 'balanca', alcance: [110, 320, 170] }],
+      tocar(ctx) {
+        const e = ctx.estado;
+        e.vai = !e.vai;
+        delete e.nivel;
+        ctx.som(e.vai ? 'pulo' : 'soltar');
+        if (e.vai && e.pip != null) ctx.pipocaCara({ feliz: 1, bAbre: .8, bLarg: 16 }, 1400);
+        ctx.mudou();
+      },
+    },
     piscininha: {
       desenho: est => (agora(est, 'onda') ? piscininha(true) : CASA.desenho('piscininha')),
+      // a Pipoca senta dentro da piscininha (a parede da frente e a água ficam por cima dela)
+      lugares: [{
+        x: -24, y: -66, pose: 'sentada', alcance: [130, 320, 140],
+        frente: () => piscinaFrente(),
+        aoEntrar(ctx) { mexida(ctx, 'onda', 1300); ctx.som('splash'); ctx.particulas('gota', -10, -120, 8, { dy: -170, espalha: 130, cai: true, ms: 900 }); },
+      }],
       tocar(ctx) {
         mexida(ctx, 'onda', 1300);
-        ctx.som('bolha');
+        ctx.som('splash');
         ctx.particulas('gota', -10, -120, 6, { dy: -150, espalha: 110, cai: true, ms: 900 });
       },
     },
@@ -580,9 +617,8 @@
       tocar(ctx) {
         if (agora(ctx.estado, 'rega')) return;          // ainda regando
         mexida(ctx, 'rega', 1800);
-        ctx.som('bolha');
+        ctx.depois(380, () => ctx.som('regar'));
         ctx.depois(420, () => ctx.particulas('gota', 128, -92, 6, { dx: 30, dy: 70, espalha: 22, cai: true, seguidas: 110, ms: 800 }));
-        ctx.depois(800, () => ctx.som('bolha'));
         const horta = ctx.perto(420).find(o => o.id === 'hortinha');
         const flores = ctx.perto(380).find(o => o.id === 'carrinhoDeFlores');
         if (horta) {
@@ -650,6 +686,7 @@
     },
     // banco: pulinho, e uma borboletinha que estava ali sai voando
     banco: {
+      lugares: [{ x: -56, y: -60, pose: 'sentada', alcance: [60, 300, 150] }, { x: 56, y: -60, pose: 'sentada', alcance: [60, 300, 150] }],
       tocar(ctx) {
         ctx.pular();
         ctx.som('pulo');
@@ -711,7 +748,7 @@
     // o que não se mexe: a mangueira com o balanço e o degrau da porta (o varal é um item: ver casa/itens.js)
     fixos(L) {
       const y = L.piso, x0 = L.x0;
-      return em(x0 + 900, y, 1, mangueira()) + em(x0 + 1100, y, 1, balanco());   // (o patamar e o degrau da porta são da casa: base.js)
+      return em(x0 + 900, y, 1, mangueira());   // (o balanço é um item preso no galho: ver casa/itens.js; o patamar e o degrau da porta são da casa: base.js)
     },
     catalogo: { mangueira, balanco, varal, casinhaPassarinho, hortinha, piscininha, regador, baldinho, mesinha, banco, carrinhoDeFlores },
     acoes: ACOES,

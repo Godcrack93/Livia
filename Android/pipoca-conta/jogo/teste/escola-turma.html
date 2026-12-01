@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escola: a turma (esboços)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  html { background: #EAF6E0 !important; }
+  html, body { overflow: auto !important; height: auto !important; position: static !important; }
+  body { margin: 0; padding: 18px 24px 40px; background: #EAF6E0; font-family: Fredoka, sans-serif; color: #3A2A5A; width: 1552px; }
+  h1 { margin: 0 0 4px; font-size: 32px; }
+  h2 { margin: 22px 0 8px; font-size: 26px; }
+  .aviso { margin: 0 0 10px; font-size: 16px; opacity: .8; }
+  .fila { background: #ffffffaa; border-radius: 22px; padding: 6px 10px; }
+  .fila svg, .sala svg { display: block; width: 100%; height: auto; }
+  .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .cartao { background: #ffffffcc; border-radius: 22px; padding: 8px 12px 14px; text-align: center; }
+  .cartao svg { width: 100%; height: auto; display: block; }
+  .cartao h3 { margin: 2px 0 2px; font-size: 24px; }
+  .cartao p { margin: 0; font-size: 16px; }
+  .sala { border-radius: 22px; overflow: hidden; border: 4px solid #3A2A5A; }
+</style>
+</head>
+<body>
+<h1>A turma da escola (esboços para conversar)</h1>
+<p class="aviso">Só desenho: nada disto está no jogo. Todos na mesma escala da Pipoca; o chão é a linha da sombra.</p>
+<div class="fila" id="fila"></div>
+<h2>Um por um (a Pipoca clarinha ao lado, para comparar o tamanho)</h2>
+<div class="grade" id="grade"></div>
+<h2>A sala de aula (vista de lado, só o clima)</h2>
+<div class="sala" id="sala"></div>
+<script src="../js/nucleo.js"></script>
+<script src="../js/arte.js"></script>
+<script src="../js/pipoca.js"></script>
+<script>
+'use strict';
+// Todos os bichos são desenhados com a origem (0, 0) no chão, no meio dos pés, nas mesmas unidades do viewBox da
+// Pipoca (250 × 270, ela tem uns 228 de altura). Cada parte do boneco fica num <g data-parte="..."> separado.
+const T = '#3A2A5A', BOCA = '#4A1F2A', LINGUA = '#FF8C8C', PUPILA = '#22152F', BOCHECHA = '#FF9CAB';
+let uid = 0;
+const S = (w = 5) => `stroke="${T}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const P = (d, cor, w = 5) => `<path d="${d}" fill="${cor}"${w ? ' ' + S(w) : ''}/>`;
+const E = (x, y, rx, ry, cor, w = 5, rot = 0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''} fill="${cor}"${w ? ' ' + S(w) : ''}/>`;
+const C = (x, y, r, cor, w = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${cor}"${w ? ' ' + S(w) : ''}/>`;
+const L = (d, cor = T, w = 4, op = 1) => `<path d="${d}" fill="none" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op < 1 ? ` opacity="${op}"` : ''}/>`;
+const membro = (d, cor, w) => L(d, T, w + 10) + L(d, cor, w);
+const brilho = (x, y, rx, ry, rot = 0, op = .22) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x} ${y})" fill="#fff" opacity="${op}"/>`;
+const parte = (nome, s) => `<g data-parte="${nome}">${s}</g>`;
+const sombra = rx => `<ellipse cx="0" cy="0" rx="${rx}" ry="8" fill="rgba(58,42,90,.18)"/>`;
+const bochechas = (x, y, rx = 9, ry = 5.5, op = .75) => E(-x, y, rx, ry, BOCHECHA, 0) .replace('/>', ` opacity="${op}"/>`) + E(x, y, rx, ry, BOCHECHA, 0).replace('/>', ` opacity="${op}"/>`);
+
+/** Olho grande no estilo da Pipoca. lado: -1 olho esquerdo, 1 direito (para os cílios). o: iris, esc, cilios, pal (0 a 1),
+    corPal (cor da pálpebra), ox/oy (para onde olha). */
+function olho(x, y, lado, o = {}) {
+  const s = o.esc || 1, iris = o.iris || '#B46F26', ox = o.ox || 0, oy = o.oy || 0, id = 'olho' + (++uid);
+  let g = `<g transform="translate(${x} ${y}) scale(${s})">`;
+  if (o.cilios) g += L(`M${9 * lado} -8.5 l ${4 * lado} -3.4 M${5.4 * lado} -11.8 l ${2.5 * lado} -4.4`, T, 2.8);
+  g += `<clipPath id="${id}"><ellipse rx="11.2" ry="12.8"/></clipPath><g clip-path="url(#${id})">` +
+    `<ellipse rx="11.2" ry="12.8" fill="${T}"/><ellipse cx="${ox}" cy="${2.5 + oy}" rx="8.5" ry="9.5" fill="${iris}"/>` +
+    `<ellipse cx="${ox}" cy="${1.3 + oy}" rx="5.7" ry="6.8" fill="${PUPILA}"/>` +
+    `<circle cx="${3.9 + ox * .5}" cy="${-4.8 + oy * .5}" r="4.1" fill="#fff"/><circle cx="${-4 + ox * .5}" cy="${5.7 + oy * .5}" r="2" fill="#fff" opacity=".85"/>`;
+  if (o.pal) {
+    const y0 = -12.8 + o.pal * 25.6;
+    g += `<rect x="-12" y="-14" width="24" height="${y0 + 14}" fill="${o.corPal}"/>` + L(`M-12 ${y0} Q 0 ${y0 + 2.6} 12 ${y0}`, T, 3.4);
+  }
+  return g + '</g></g>';
+}
+const olhoFeliz = (x, y, esc = 1) => L(`M${x - 10 * esc} ${y + 3} Q ${x} ${y - 11 * esc} ${x + 10 * esc} ${y + 3}`, T, 5.4);
+const sorriso = (x, y, w, fundo = 6, larg = 4) => L(`M${x - w} ${y} Q ${x} ${y + fundo} ${x + w} ${y}`, T, larg);
+function bocaAberta(x, y, w, h) {
+  const id = 'boca' + (++uid), d = `M${x - w} ${y} Q ${x} ${y + h * .3} ${x + w} ${y} Q ${x + w * .7} ${y + h} ${x} ${y + h} Q ${x - w * .7} ${y + h} ${x - w} ${y} Z`;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + `<path d="${d}" fill="${BOCA}"/>` +
+    `<ellipse clip-path="url(#${id})" cx="${x}" cy="${y + h * .95}" rx="${w * .6}" ry="${h * .4}" fill="${LINGUA}"/>` + `<path d="${d}" fill="none" ${S(4)}/>`;
+}
+/** Contorno felpudo (pelo da preguiça): elipse com calombinhos. */
+function felpudo(cx, cy, rx, ry, n, amp, giro = 0) {
+  const pt = (a, k) => [cx + rx * k * Math.cos(a), cy + ry * k * Math.sin(a)];
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const a = giro + i * 2 * Math.PI / n, p = pt(a, 1);
+    if (i === 0) d += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    else { const m = pt(a - Math.PI / n, 1 + amp); d += ` Q ${m[0].toFixed(1)} ${m[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }
+  }
+  return d + ' Z';
+}
+const nota = (x, y, cor, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M4 5 V -13 L 14 -16 V -9.5 L 4 -6.5" fill="${T}" stroke="${T}" stroke-width="3" stroke-linejoin="round"/>` +
+  `<ellipse cx="-.5" cy="6" rx="6" ry="4.6" transform="rotate(-20 -.5 6)" fill="${cor}" stroke="${T}" stroke-width="3"/></g>`;
+
+// ============================================================ 1. Professora Capi (capivara adulta)
+function capi() {
+  const PE = '#A85D36', ESC = '#7E4024', FOC = '#93512F', NARIZ = '#4E2A22', AV = '#B9A4F0', AVE = '#9C84E0', ARO = '#F07FA8';
+  const cabeca = 'M0 -322 C 34 -322 50 -312 52 -290 C 54 -262 58 -236 58 -218 C 58 -198 34 -190 0 -190 C -34 -190 -58 -198 -58 -218 C -58 -236 -54 -262 -52 -290 C -50 -312 -34 -322 0 -322 Z';
+  const corpo = 'M0 -214 C 54 -214 76 -170 76 -118 C 76 -60 50 -34 0 -34 C -50 -34 -76 -60 -76 -118 C -76 -170 -54 -214 0 -214 Z';
+  const avental = 'M-30 -190 L 30 -190 L 34 -142 C 54 -134 64 -110 64 -84 C 64 -60 50 -46 0 -44 C -50 -46 -64 -60 -64 -84 C -64 -110 -54 -134 -34 -142 Z';
+  return sombra(84) +
+    parte('pernas', membro('M-30 -52 L -32 -16', PE, 28) + membro('M30 -52 L 32 -16', PE, 28) +
+      E(-36, -9, 25, 11.5, ESC) + E(36, -9, 25, 11.5, ESC) + L('M-48 -8 v 6 M-38 -6 v 6 M48 -8 v 6 M38 -6 v 6', T, 2.6, .45)) +
+    parte('tronco', P(corpo, PE) + brilho(-40, -170, 20, 8, -40) +
+      P(avental, AV, 4.5) + L('M-40 -206 C -44 -186 -30 -170 0 -166 C 30 -170 44 -186 40 -206', ARO, 2.6) + L('M-62 -96 Q 0 -86 62 -96', AVE, 5) +
+      P('M8 -116 L 46 -118 L 44 -84 Q 26 -78 10 -84 Z', AVE, 4) + L('M12 -110 L 42 -112', '#fff', 2.4, .7) +
+      // dois gizes no bolso
+      `<rect x="16" y="-130" width="7" height="22" rx="2.5" transform="rotate(-10 19 -119)" fill="#fff" ${S(3)}/>` +
+      `<rect x="28" y="-128" width="7" height="20" rx="2.5" transform="rotate(12 31 -118)" fill="#FFB3CF" ${S(3)}/>`) +
+    parte('cabeca',
+      // orelhinhas pequenas e redondas, lá em cima
+      E(-40, -314, 10, 12, PE, 5, -20) + E(-40, -313, 4.5, 6, ESC, 0, -20) + E(40, -314, 10, 12, PE, 5, 20) + E(40, -313, 4.5, 6, ESC, 0, 20) +
+      P(cabeca, PE) + brilho(-30, -306, 16, 6, -30, .18) +
+      // focinho largo e quadrado de capivara, com o narizão escuro
+      P('M-46 -244 C -46 -264 46 -264 46 -244 L 50 -214 C 50 -196 -50 -196 -50 -214 Z', FOC, 0) +
+      P('M-26 -248 C -26 -258 26 -258 26 -248 C 26 -238 14 -234 0 -234 C -14 -234 -26 -238 -26 -248 Z', NARIZ, 0) +
+      E(-11, -248, 5.4, 3, '#2A1820', 0) + E(11, -248, 5.4, 3, '#2A1820', 0) + brilho(-6, -254, 7, 2.4, 0, .25) +
+      L('M0 -234 L 0 -224', T, 3.4) + L('M-15 -222 Q -7 -214 0 -222 Q 7 -214 15 -222', T, 4) +
+      `<rect x="-5.4" y="-221" width="5" height="7" rx="1.6" fill="#fff" ${S(1.8)}/><rect x=".4" y="-221" width="5" height="7" rx="1.6" fill="#fff" ${S(1.8)}/>` +
+      bochechas(40, -232, 9, 5.5, .6) +
+      // olhos calmos (pálpebra meio baixa), com cílios
+      olho(-25, -284, -1, { iris: '#7A4A2A', esc: .92, cilios: 1, pal: .4, corPal: PE }) +
+      olho(25, -284, 1, { iris: '#7A4A2A', esc: .92, cilios: 1, pal: .4, corPal: PE }) +
+      // óculos redondos com cordinha
+      `<g fill="#fff" fill-opacity=".14">${C(-25, -284, 17.5, '#fff', 0)}${C(25, -284, 17.5, '#fff', 0)}</g>` +
+      L('M-42.5 -285 L -53 -288 M42.5 -285 L 53 -288 M-8 -288 Q 0 -294 8 -288', T, 4.4) +
+      `<circle cx="-25" cy="-284" r="17.5" fill="none" stroke="${T}" stroke-width="7"/><circle cx="-25" cy="-284" r="17.5" fill="none" stroke="${ARO}" stroke-width="3"/>` +
+      `<circle cx="25" cy="-284" r="17.5" fill="none" stroke="${T}" stroke-width="7"/><circle cx="25" cy="-284" r="17.5" fill="none" stroke="${ARO}" stroke-width="3"/>` +
+      brilho(-30, -292, 6, 2.6, -30, .7) + brilho(20, -292, 6, 2.6, -30, .7)) +
+    parte('bracoE', membro('M-58 -176 Q -92 -136 -80 -98', PE, 22) + C(-80, -94, 13, ESC)) +
+    parte('bracoD', membro('M58 -176 Q 96 -168 96 -214', PE, 22) +
+      `<rect x="92" y="-252" width="8" height="26" rx="3" transform="rotate(14 96 -239)" fill="#fff" ${S(3)}/>` + C(96, -218, 13, ESC));
+}
+
+// ============================================================ 2. Bolota (tatu-bola)
+function bolota() {
+  const CAS = '#E2B356', CASE = '#B98736', PELE = '#F3CDB4', PELEE = '#E2A88C', CL = '#FBE6D6';
+  const casca = 'M-70 -40 C -78 -110 -52 -152 0 -152 C 52 -152 78 -110 70 -40 C 62 -26 44 -24 32 -30 L -32 -30 C -44 -24 -62 -26 -70 -40 Z';
+  const faixas = [-120, -98, -76, -54].map(y => L(`M-72 ${y} Q -56 ${y + 10} -36 ${y + 8} M72 ${y} Q 56 ${y + 10} 36 ${y + 8}`, T, 4) ).join('');
+  const escamas = [[-58, -124], [-62, -102], [-64, -82], [-62, -60], [58, -124], [62, -102], [64, -82], [62, -60], [-40, -138], [40, -138]]
+    .map(([x, y]) => E(x, y, 4.2, 3, CASE, 0)).join('');
+  return sombra(76) +
+    parte('rabo', P('M40 -32 C 66 -30 84 -22 96 -10 C 80 -8 60 -12 40 -18 Z', CAS, 4.5) + L('M60 -27 v 12 M76 -20 v 9', CASE, 3)) +
+    parte('casca', P(casca, CAS) + faixas + escamas + brilho(-44, -132, 16, 6, -40, .3)) +
+    parte('pernas', membro('M-14 -30 L -16 -14', PELEE, 20) + membro('M14 -30 L 16 -14', PELEE, 20) +
+      E(-18, -8, 18, 9, PELEE) + E(18, -8, 18, 9, PELEE) + L('M-30 -6 l -2 5 M-24 -3 l -1 5 M30 -6 l 2 5 M24 -3 l 1 5', T, 2.6, .55)) +
+    parte('tronco', P('M0 -112 C 24 -112 38 -88 38 -62 C 38 -38 24 -24 0 -24 C -24 -24 -38 -38 -38 -62 C -38 -88 -24 -112 0 -112 Z', PELE) +
+      E(0, -58, 22, 24, CL, 0) + L('M-10 -76 l 0 4 M0 -78 l 0 4 M10 -76 l 0 4 M-14 -60 l 0 4 M14 -60 l 0 4', PELEE, 2.4)) +
+    parte('cabeca',
+      E(-44, -186, 12, 19, PELEE, 5, -24) + E(-44, -186, 5.5, 11, '#F7B7A8', 0, -24) +
+      E(44, -186, 12, 19, PELEE, 5, 24) + E(44, -186, 5.5, 11, '#F7B7A8', 0, 24) +
+      P('M0 -196 C 34 -196 52 -172 52 -146 C 52 -120 32 -104 0 -104 C -32 -104 -52 -120 -52 -146 C -52 -172 -34 -196 0 -196 Z', PELE) +
+      // capacete de casca na testa (a marca do tatu)
+      P('M-36 -182 C -24 -202 24 -202 36 -182 C 28 -172 14 -168 0 -168 C -14 -168 -28 -172 -36 -182 Z', CAS, 4.5) +
+      L('M-24 -188 l 3 7 M-8 -192 l 1 8 M8 -192 l -1 8 M24 -188 l -3 7', CASE, 3) +
+      // focinho comprido e fino
+      P('M-15 -136 C -16 -114 -10 -98 0 -96 C 10 -98 16 -114 15 -136 Z', CL, 4) + E(0, -100, 7.5, 5, '#5A3A3A', 0) + brilho(-2, -102, 3, 1.4, 0, .5) +
+      L('M-6 -91 Q 0 -88 6 -91', T, 3) +
+      // vergonha: bochechas bem vermelhas com risquinhos, sobrancelhas preocupadas, olhando para baixo e para o lado
+      E(-36, -126, 10, 6, '#FF8C9E', 0) + E(36, -126, 10, 6, '#FF8C9E', 0) + L('M-42 -128 l 3 -4 M-36 -128 l 3 -4 M-30 -128 l 3 -4 M30 -128 l 3 -4 M36 -128 l 3 -4 M42 -128 l 3 -4', '#E2617A', 2) +
+      olho(-21, -144, -1, { iris: '#6E8CC8', esc: .92, ox: -2.4, oy: 2.6 }) + olho(21, -144, 1, { iris: '#6E8CC8', esc: .92, ox: -2.4, oy: 2.6 }) +
+      L('M-30 -160 Q -22 -158 -13 -164 M30 -160 Q 22 -158 13 -164', T, 3.4)) +
+    // as mãos juntinhas na frente da barriga (tímido)
+    parte('bracoE', membro('M-30 -94 Q -36 -66 -10 -62', PELEE, 15) + C(-8, -62, 9.5, PELE)) +
+    parte('bracoD', membro('M30 -94 Q 36 -66 10 -62', PELEE, 15) + C(8, -62, 9.5, PELE));
+}
+
+// ============================================================ 3. Kiko (quati)
+function kiko() {
+  const PE = '#7E5235', ESC = '#4A2C1A', CR = '#F3DCB8', ANEL = '#D8A468';
+  const rabo = 'M18 -44 C 70 -58 84 -150 66 -246 C 63 -262 52 -268 44 -258';
+  return sombra(70) +
+    parte('rabo', L(rabo, T, 34) + L(rabo, ANEL, 24) + `<path d="${rabo}" fill="none" stroke="${ESC}" stroke-width="24" stroke-dasharray="16 16" stroke-dashoffset="4"/>` +
+      L('M44 -258 C 52 -268 63 -262 66 -246', ESC, 24)) +
+    parte('pernas', membro('M-15 -30 L -17 -14', ESC, 21) + membro('M15 -30 L 17 -14', ESC, 21) + E(-20, -8, 19, 9.5, ESC) + E(20, -8, 19, 9.5, ESC)) +
+    parte('tronco', P('M0 -114 C 26 -114 40 -90 40 -62 C 40 -36 26 -22 0 -22 C -26 -22 -40 -36 -40 -62 C -40 -90 -26 -114 0 -114 Z', PE) +
+      P('M-22 -66 C -22 -88 -12 -96 0 -96 C 12 -96 22 -88 22 -66 C 22 -42 12 -30 0 -30 C -12 -30 -22 -42 -22 -66 Z', CR, 0)) +
+    parte('cabeca', `<g transform="rotate(-7 0 -150)">` +
+      C(-40, -200, 13, PE) + C(-40, -200, 6.5, CR, 0) + C(40, -200, 13, PE) + C(40, -200, 6.5, CR, 0) +
+      P('M0 -214 C 36 -214 58 -190 58 -158 C 58 -126 34 -108 0 -108 C -34 -108 -58 -126 -58 -158 C -58 -190 -36 -214 0 -214 Z', PE) +
+      brilho(-30, -196, 14, 5, -30, .2) +
+      // máscara de quati: manchinhas claras em cima e embaixo dos olhos
+      E(-24, -178, 12, 5, CR, 0, -10) + E(24, -178, 12, 5, CR, 0, 10) + E(-26, -134, 13, 6, CR, 0, 15) + E(26, -134, 13, 6, CR, 0, -15) +
+      olho(-22, -156, -1, { iris: '#E0A23A', esc: 1.02, ox: 2.4, oy: -1.5 }) + olho(22, -156, 1, { iris: '#E0A23A', esc: 1.02, ox: 2.4, oy: -1.5 }) +
+      L('M-30 -184 Q -22 -192 -12 -186 M12 -188 Q 22 -196 32 -190', T, 3.4) +
+      // focinho comprido, que fareja para o lado, com a pontinha escura virada para cima
+      `<g transform="rotate(-6 0 -138)">` +
+      P('M-20 -146 C -20 -124 -14 -106 -8 -96 C -4 -91 4 -91 8 -96 C 14 -106 20 -124 20 -146 Z', PE) +
+      E(0, -128, 5, 10, '#9A6A48', 0) + E(0, -94, 12.5, 8, '#2A1A22', 4) + brilho(-4, -96, 4, 1.8, 0, .5) + `</g>` +
+      L('M-30 -118 Q -22 -110 -14 -116', T, 3.8) + `</g>`) +
+    // lupa na mão: o curioso da turma
+    parte('bracoE', membro('M-32 -96 Q -60 -92 -56 -122', PE, 15) +
+      L('M-60 -126 L -72 -150', T, 12) + L('M-60 -126 L -72 -150', '#D9534F', 5) +
+      C(-80, -170, 21, '#CFF1FF', 5.5) + brilho(-86, -176, 8, 3.5, -40, .9) + C(-56, -122, 10, ESC)) +
+    parte('bracoD', membro('M32 -96 Q 46 -72 40 -54', PE, 15) + C(40, -52, 10, ESC));
+}
+
+// ============================================================ 4. Tuca (tucana)
+function tuca() {
+  const PR = '#2B2440', PRC = '#3B3358', BR = '#FFF4D6', BICO = '#FF8A1C', AM = '#FFD23F', AZ = '#4DA3FF', PER = '#6D88B8', LACO = '#FF6FA8';
+  const bicoSup = 'M8 -176 C 46 -200 104 -198 128 -164 C 132 -156 126 -152 120 -156 C 96 -168 56 -166 10 -150 Z';
+  const bicoInf = 'M10 -150 C 50 -162 90 -160 116 -150 C 98 -140 56 -136 14 -138 Z';
+  return sombra(66) +
+    parte('rabo', P('M-12 -44 C -30 -40 -44 -28 -50 -6 C -38 -2 -22 -10 -4 -28 Z', PR) + P('M-12 -36 C -22 -30 -30 -22 -32 -14', 'none', 0) +
+      L('M-20 -38 Q -32 -24 -38 -8', PRC, 3)) +
+    parte('pernas', L('M-12 -34 L -12 -10 M12 -34 L 12 -10', T, 17) + L('M-12 -34 L -12 -10 M12 -34 L 12 -10', PER, 7) +
+      L('M-24 -6 L -12 -10 L 0 -6 M-12 -10 L -14 -2 M24 -6 L 12 -10 L 0 -6 M12 -10 L 14 -2', T, 12) + L('M-24 -6 L -12 -10 L 0 -6 M-12 -10 L -14 -2 M24 -6 L 12 -10 L 0 -6 M12 -10 L 14 -2', PER, 5)) +
+    parte('tronco', P('M0 -124 C 30 -124 44 -96 44 -66 C 44 -38 26 -24 0 -24 C -26 -24 -44 -38 -44 -66 C -44 -96 -30 -124 0 -124 Z', PR) +
+      P('M-26 -112 C -22 -122 22 -122 26 -112 C 30 -94 22 -76 0 -72 C -22 -76 -30 -94 -26 -112 Z', BR, 0) +
+      P('M-22 -76 C -10 -68 10 -68 22 -76 C 18 -70 10 -66 0 -66 C -10 -66 -18 -70 -22 -76 Z', AM, 0) +
+      E(0, -34, 16, 7, '#F2444E', 0)) +
+    parte('cabeca',
+      P('M-2 -220 C 34 -220 54 -196 54 -166 C 54 -136 32 -116 -2 -116 C -36 -116 -56 -136 -56 -166 C -56 -196 -36 -220 -2 -220 Z', PR) +
+      brilho(-32, -200, 14, 5, -30, .18) +
+      // garganta branca que sobe pelo rosto
+      P('M-42 -150 C -30 -128 -14 -120 6 -120 C 18 -122 26 -128 30 -136 C 10 -140 -10 -146 -42 -150 Z', BR, 0) +
+      // pele laranja e anel azul em volta dos olhos
+      C(-26, -176, 16, BICO, 0) + C(-26, -176, 13, AZ, 0) + C(16, -180, 14, BICO, 0) + C(16, -180, 11.5, AZ, 0) +
+      olho(-26, -176, -1, { iris: '#7B5BD6', esc: .9, cilios: 1, ox: 1.5 }) + olho(16, -180, 1, { iris: '#7B5BD6', esc: .78, cilios: 1, ox: 1.5 }) +
+      E(-36, -152, 8, 4.8, BOCHECHA, 0) +
+      // bicão colorido, um pouquinho aberto (está cantando)
+      `<g transform="translate(6 14)">` + P(bicoInf, BICO, 0) + P('M18 -148 C 50 -156 84 -154 104 -150 C 86 -146 52 -146 18 -144 Z', BOCA, 0) +
+      P(bicoInf, 'none', 4.5) +
+      P(bicoSup, BICO, 0) + P('M12 -168 C 46 -190 94 -194 120 -170 C 98 -180 56 -178 12 -160 Z', AM, 0) +
+      P('M114 -176 C 124 -170 130 -162 128 -160 C 126 -152 122 -152 116 -158 Z', T, 0) + P(bicoSup, 'none', 5) +
+      L('M18 -176 C 18 -168 14 -160 10 -152', T, 3.4) + `</g>` +
+      // laço rosa
+      `<g transform="translate(-6 -220) rotate(-12)">` + P('M0 0 C -10 -14 -28 -12 -26 2 C -24 14 -10 10 0 0 Z', LACO, 4) + P('M0 0 C 10 -14 28 -12 26 2 C 24 14 10 10 0 0 Z', LACO, 4) + C(0, 0, 6, '#FF9CC4', 4) + `</g>`) +
+    parte('notas', nota(140, -214, '#9B7BFF', 10) + nota(110, -250, '#FF8FC2', -12)) +
+    // asas no lugar dos braços: uma aberta, como quem canta para a plateia
+    parte('asaE', P('M-38 -104 C -64 -114 -84 -136 -90 -162 C -76 -158 -66 -150 -58 -140 C -68 -150 -72 -160 -72 -170 C -56 -158 -46 -136 -38 -118 Z', PRC) +
+      L('M-60 -128 Q -72 -142 -78 -154', '#5A4D80', 3)) +
+    parte('asaD', P('M38 -104 C 62 -96 76 -76 78 -50 C 66 -52 56 -62 48 -72 C 54 -60 54 -50 50 -40 C 42 -54 38 -72 36 -88 Z', PRC) +
+      L('M60 -84 Q 66 -72 70 -58', '#5A4D80', 3));
+}
+
+// ============================================================ 5. Jaci (onça-pintada)
+function jaci() {
+  const OU = '#F2B33D', OUE = '#DE9428', CR = '#FFF1D6', PN = '#4A2E2A', FX = '#2EC4B6';
+  const roseta = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">` + C(0, 0, 6, OUE, 0) +
+    [[0, -8], [7.5, -3], [6, 6], [-4, 7.5], [-8, -2]].map(([a, b]) => E(a, b, 3.6, 2.6, PN, 0, Math.atan2(b, a) * 57 + 90)).join('') + '</g>';
+  const pinta = (x, y, r = 3.4) => C(x, y, r, PN, 0);
+  const rabo = 'M-24 -42 C -70 -48 -88 -96 -70 -138 C -66 -148 -56 -150 -52 -142';
+  return sombra(70) +
+    parte('rabo', L(rabo, T, 30) + L(rabo, OU, 20) + `<path d="${rabo}" fill="none" stroke="${PN}" stroke-width="9" stroke-dasharray="5 22" stroke-linecap="round"/>` +
+      L('M-66 -146 C -62 -150 -56 -150 -52 -142', PN, 20)) +
+    parte('pernas', membro('M-15 -30 L -17 -14', OU, 22) + membro('M15 -30 L 17 -14', OU, 22) +
+      E(-20, -8, 19, 9.5, CR) + E(20, -8, 19, 9.5, CR) + L('M-30 -9 v 6 M-22 -7 v 6 M30 -9 v 6 M22 -7 v 6', T, 2.6, .45)) +
+    parte('tronco', P('M0 -114 C 27 -114 41 -90 41 -62 C 41 -36 27 -22 0 -22 C -27 -22 -41 -36 -41 -62 C -41 -90 -27 -114 0 -114 Z', OU) +
+      P('M-20 -66 C -20 -88 -10 -96 0 -96 C 10 -96 20 -88 20 -66 C 20 -42 10 -30 0 -30 C -10 -30 -20 -42 -20 -66 Z', CR, 0) +
+      roseta(-30, -76, .8) + roseta(30, -58, .8) + pinta(-30, -46) + pinta(29, -86, 3)) +
+    parte('cabeca',
+      C(-44, -200, 17, OU) + C(-44, -200, 8.5, CR, 0) + C(44, -200, 17, OU) + C(44, -200, 8.5, CR, 0) +
+      P('M0 -214 C 38 -214 62 -190 62 -158 C 62 -126 36 -108 0 -108 C -36 -108 -62 -126 -62 -158 C -62 -190 -38 -214 0 -214 Z', OU) +
+      pinta(-12, -198, 3.4) + pinta(0, -204, 3) + pinta(12, -198, 3.4) + pinta(-48, -150, 3.6) + pinta(48, -150, 3.6) + pinta(-44, -136, 2.6) + pinta(44, -136, 2.6) +
+      // faixa de esporte na testa, com as pontas voando
+      P('M-60 -178 C -30 -194 30 -194 60 -178 L 61 -166 C 30 -182 -30 -182 -61 -166 Z', FX, 4) + L('M-50 -177 C -24 -189 24 -189 50 -177', '#fff', 3) +
+      P('M-58 -174 C -74 -182 -86 -178 -92 -170 C -82 -170 -72 -168 -62 -166 Z', FX, 4) + P('M-60 -170 C -76 -164 -84 -154 -86 -144 C -76 -152 -68 -158 -60 -164 Z', FX, 4) +
+      // focinho claro de gato e narizinho
+      E(-13, -126, 17, 13, CR, 0) + E(13, -126, 17, 13, CR, 0) +
+      P('M-8 -140 Q 0 -144 8 -140 Q 6 -132 0 -130 Q -6 -132 -8 -140 Z', '#C9706A', 3) +
+      C(-18, -126, 1.8, PN, 0) + C(-24, -122, 1.8, PN, 0) + C(18, -126, 1.8, PN, 0) + C(24, -122, 1.8, PN, 0) +
+      bocaAberta(0, -126, 12, 13) + `<path d="M-6 -125 l 2 5 l 2 -4.4 Z M6 -125 l -2 5 l -2 -4.4 Z" fill="#fff" ${S(1.4)}/>` +
+      bochechas(42, -132, 8, 5, .7) +
+      olho(-23, -156, -1, { iris: '#7CB83A', cilios: 1 }) + olho(23, -156, 1, { iris: '#7CB83A', cilios: 1 }) +
+      L('M-34 -172 L -12 -166 M34 -172 L 12 -166', T, 4.4)) +
+    // a mão na cintura e o punho para cima: corajosa
+    parte('bracoE', membro('M-32 -96 Q -66 -82 -38 -62', OU, 16) + C(-38, -62, 10, CR)) +
+    parte('bracoD', membro('M32 -96 Q 62 -116 60 -158', OU, 16) + C(60, -164, 12, CR) + L('M53 -170 q 7 -2 14 0 M54 -163 q 7 -2 13 0', T, 2.4, .5));
+}
+
+// ============================================================ 6. Lelê (bicho-preguiça)
+function lele() {
+  const PE = '#B9A48A', PEE = '#968067', CR = '#F5E8D0', MASC = '#5E4433', UNHA = '#FFF6E2', LACO = '#B78BFF';
+  const garra = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})">` +
+    [-7, 0, 7].map(k => L(`M${k} 0 C ${k} 12 ${k + 6} 20 ${k + 10} 20`, T, 9) + L(`M${k} 0 C ${k} 12 ${k + 6} 20 ${k + 10} 20`, UNHA, 4)).join('') + C(0, -2, 12, PEE) + '</g>';
+  return sombra(80) +
+    parte('pernas', membro('M-15 -30 L -18 -14', PEE, 21) + membro('M15 -30 L 18 -14', PEE, 21) +
+      E(-21, -8, 19, 9, PEE) + E(21, -8, 19, 9, PEE) + L('M-34 -6 l -3 5 M-28 -4 l -2 5 M34 -6 l 3 5 M28 -4 l 2 5', UNHA, 3)) +
+    parte('tronco', P(felpudo(0, -66, 42, 48, 16, .07, .2), PE) + P(felpudo(0, -62, 22, 30, 10, .08), '#D3C1A6', 0)) +
+    parte('cabeca', `<g transform="rotate(8 0 -150)">` +
+      P(felpudo(0, -160, 60, 54, 20, .07), PE) + brilho(-30, -196, 14, 5, -30, .2) +
+      // rosto claro e a máscara escura que escorre dos olhos para trás
+      E(0, -150, 44, 37, CR, 0) +
+      P('M-46 -150 C -40 -166 -26 -168 -14 -160 C -10 -152 -14 -144 -22 -142 C -32 -140 -40 -142 -46 -150 Z', MASC, 0) +
+      P('M46 -150 C 40 -166 26 -168 14 -160 C 10 -152 14 -144 22 -142 C 32 -140 40 -142 46 -150 Z', MASC, 0) +
+      olho(-24, -155, -1, { iris: '#8A5A3A', esc: .9, cilios: 1, pal: .58, corPal: MASC }) + olho(24, -155, 1, { iris: '#8A5A3A', esc: .9, cilios: 1, pal: .58, corPal: MASC }) +
+      E(0, -138, 8, 6, '#3E2A2A', 0) + brilho(-2, -140, 3, 1.4, 0, .5) +
+      L('M-12 -126 Q 0 -118 12 -126', T, 4) + bochechas(32, -128, 8, 5, .7) +
+      // lacinho lilás
+      `<g transform="translate(26 -206) rotate(18)">` + P('M0 0 C -9 -12 -24 -10 -22 2 C -20 12 -8 9 0 0 Z', LACO, 4) + P('M0 0 C 9 -12 24 -10 22 2 C 20 12 8 9 0 0 Z', LACO, 4) + C(0, 0, 5.4, '#D2B6FF', 4) + `</g>` +
+      `</g>` + `<text x="56" y="-214" font-family="Fredoka" font-weight="600" font-size="22" fill="#9B7BFF" opacity=".75">z</text>` +
+      `<text x="70" y="-232" font-family="Fredoka" font-weight="600" font-size="16" fill="#9B7BFF" opacity=".6">z</text>`) +
+    // bracinhos compridos abertos para um abraço, com as três unhonas
+    parte('bracoE', membro('M-34 -94 Q -76 -96 -84 -60', PE, 17) + garra(-84, -58, 18)) +
+    parte('bracoD', membro('M34 -94 Q 76 -96 84 -60', PE, 17) + garra(84, -58, -18).replace('rotate(-18)', 'rotate(-18) scale(-1 1)'));
+}
+
+// ============================================================ 7. Gui (lobo-guará)
+function gui() {
+  const LA = '#E8743A', LAE = '#C95D28', CR = '#FFF4E2', PR = '#2E2433';
+  const orelha = (lado, rot) => `<g transform="rotate(${rot} ${lado * 30} -224)">` +
+    P(`M${lado * 18} -226 C ${lado * 26} -258 ${lado * 38} -284 ${lado * 52} -300 C ${lado * 60} -278 ${lado * 58} -248 ${lado * 48} -220 Z`, LA) +
+    P(`M${lado * 26} -228 C ${lado * 32} -252 ${lado * 42} -272 ${lado * 50} -284 C ${lado * 54} -266 ${lado * 52} -246 ${lado * 44} -228 Z`, CR, 0) + '</g>';
+  return sombra(70) +
+    parte('rabo', P('M-22 -76 C -58 -84 -84 -60 -84 -30 C -84 -16 -76 -8 -66 -10 C -66 -30 -54 -52 -24 -60 Z', LA) +
+      P('M-84 -30 C -84 -16 -76 -8 -66 -10 C -66 -18 -64 -26 -60 -32 C -70 -34 -78 -34 -84 -30 Z', CR, 4)) +
+    // pernas compridas de meia preta, joelhos para dentro (meio desastrado), um pé virado
+    parte('pernas', membro('M-13 -66 Q 0 -36 -16 -12', PR, 15) + membro('M13 -66 Q 2 -36 18 -12', PR, 15) +
+      E(-20, -8, 17, 8.5, PR) + E(16, -8, 17, 8.5, PR, 5, -16) +
+      `<g transform="rotate(-30 -7 -40)"><rect x="-17" y="-46" width="20" height="12" rx="4" fill="#F7D7A8" ${S(3.4)}/>` + C(-10, -40, 1.4, '#C99A66', 0) + C(-4, -40, 1.4, '#C99A66', 0) + `</g>`) +
+    parte('tronco', P('M0 -150 C 26 -150 36 -126 36 -100 C 36 -76 24 -62 0 -62 C -24 -62 -36 -76 -36 -100 C -36 -126 -26 -150 0 -150 Z', LA) +
+      P('M-16 -106 C -16 -126 -8 -132 0 -132 C 8 -132 16 -126 16 -106 C 16 -84 8 -72 0 -72 C -8 -72 -16 -84 -16 -106 Z', CR, 0) +
+      // juba escura no pescoço
+      P('M-40 -150 C -44 -166 -30 -170 -20 -162 C -14 -170 -4 -170 0 -162 C 4 -170 14 -170 20 -162 C 30 -170 44 -166 40 -150 C 30 -134 -30 -134 -40 -150 Z', PR, 4.5)) +
+    parte('cabeca',
+      orelha(-1, -4) + orelha(1, 22) +
+      P('M0 -238 C 34 -238 54 -216 54 -190 C 54 -168 46 -156 36 -150 L 0 -132 L -36 -150 C -46 -156 -54 -168 -54 -190 C -54 -216 -34 -238 0 -238 Z', LA) +
+      brilho(-30, -222, 14, 5, -30, .2) +
+      // focinho comprido e fino, claro, com o narizinho preto
+      P('M-30 -150 C -20 -138 -10 -132 0 -130 C 10 -132 20 -138 30 -150 L 0 -132 Z', CR, 0) + P('M-30 -152 C -22 -140 -10 -134 0 -132 C 10 -134 22 -140 30 -152 C 22 -146 10 -144 0 -146 C -10 -144 -22 -146 -30 -152 Z', CR, 0) +P('M-22 -168 C -20 -150 -12 -132 0 -128 C 12 -132 20 -150 22 -168 C 12 -174 -12 -174 -22 -168 Z', CR, 0) + P('M-9 -160 C -9 -148 -6 -138 0 -134 C 6 -138 9 -148 9 -160 C 4 -164 -4 -164 -9 -160 Z', PR, 0) +
+      E(0, -132, 8.5, 6.5, '#120C18', 0) + brilho(-2, -134, 3, 1.4, 0, .5) +
+      // língua para fora, de lado
+      P('M2 -122 C 4 -112 12 -108 16 -114 C 16 -118 12 -122 8 -124 Z', LINGUA, 3.4) + L('M-12 -124 Q 0 -118 12 -124', T, 3.6) +
+      olho(-22, -188, -1, { iris: '#D48A22', esc: .95 }) + olho(22, -188, 1, { iris: '#D48A22', esc: .95, ox: -2, oy: 2 }) +
+      L('M-32 -208 Q -22 -214 -12 -208 M12 -206 Q 22 -214 32 -210', T, 3.4) + bochechas(38, -164, 7, 4.5, .6)) +
+    parte('bracoE', membro('M-30 -136 Q -50 -108 -40 -86', PR, 13) + C(-40, -84, 9, PR)) +
+    parte('bracoD', membro('M30 -136 Q 56 -128 62 -150', PR, 13) + C(63, -153, 9, PR));
+}
+
+// ============================================================ 8. Juca (jabuti)
+function juca() {
+  const PEL = '#857864', PELE = '#6A5E4E', MANCHA = '#F2793E', CAS = '#5E4130', PLACA = '#F2B33D', PLAST = '#F6E1A4', MOC = '#3E8EDE', MOCE = '#2D6FB8';
+  const casco = 'M-74 -30 C -82 -100 -52 -148 0 -148 C 52 -148 82 -100 74 -30 C 52 -18 -52 -18 -74 -30 Z';
+  const placa = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">` + P('M-10 -12 L 10 -12 L 16 0 L 10 12 L -10 12 L -16 0 Z', '#7A5440', 3) + P('M-5 -6 L 5 -6 L 8 0 L 5 6 L -5 6 L -8 0 Z', PLACA, 0) + '</g>';
+  return sombra(80) +
+    parte('rabo', P('M44 -26 C 58 -26 66 -20 72 -12 C 62 -12 52 -14 44 -18 Z', PEL, 4)) +
+    parte('casco', P(casco, CAS) + placa(-58, -100, 1) + placa(58, -100, 1) + placa(-62, -62, .9) + placa(62, -62, .9) + placa(-36, -132, .85) + placa(36, -132, .85) +
+      brilho(-46, -128, 16, 6, -40, .2)) +
+    // a mochila, presa nas costas (aparece por cima do casco, do lado)
+    parte('mochila', `<rect x="-90" y="-150" width="46" height="60" rx="14" fill="${MOC}" ${S()}/>` + `<rect x="-84" y="-118" width="34" height="22" rx="7" fill="${MOCE}" ${S(3.6)}/>` + L('M-80 -108 h 26', '#fff', 2.4, .6)) +
+    parte('pernas', membro('M-18 -32 L -20 -16', PEL, 26) + membro('M18 -32 L 20 -16', PEL, 26) +
+      E(-22, -9, 20, 10, PEL) + E(22, -9, 20, 10, PEL) + C(-24, -26, 3, MANCHA, 0) + C(22, -28, 3, MANCHA, 0) +
+      L('M-36 -6 l -2 4 M-28 -3 l -1 4 M36 -6 l 2 4 M28 -3 l 1 4', '#fff', 3)) +
+    parte('tronco', P('M-38 -116 C -36 -128 36 -128 38 -116 L 40 -42 C 40 -28 -40 -28 -40 -42 Z', PLAST) +
+      L('M0 -126 L 0 -32 M-38 -96 L 38 -96 M-40 -66 L 40 -66', '#D8B970', 3.4) +
+      // alças da mochila
+      L('M-30 -124 C -34 -100 -36 -82 -38 -66 M30 -124 C 34 -100 36 -82 38 -66', T, 13) + L('M-30 -124 C -34 -100 -36 -82 -38 -66 M30 -124 C 34 -100 36 -82 38 -66', MOC, 6)) +
+    parte('cabeca', membro('M0 -126 L 0 -110', PEL, 30) +
+      P('M0 -212 C 34 -212 52 -190 52 -160 C 52 -130 32 -112 0 -112 C -32 -112 -52 -130 -52 -160 C -52 -190 -34 -212 0 -212 Z', PEL) +
+      C(-14, -198, 4.5, MANCHA, 0) + C(8, -202, 3.6, MANCHA, 0) + C(26, -194, 4, MANCHA, 0) + C(-34, -186, 3, MANCHA, 0) + C(40, -176, 3, MANCHA, 0) +
+      brilho(-28, -196, 14, 5, -30, .18) +
+      olho(-21, -160, -1, { iris: '#4FA65A', esc: .95, oy: -1 }) + olho(21, -160, 1, { iris: '#4FA65A', esc: .95, oy: -1 }) +
+      C(-4, -140, 1.8, PELE, 0) + C(4, -140, 1.8, PELE, 0) +
+      // boca de bico, larga e sabida
+      L('M-22 -132 Q 0 -120 22 -132', T, 4) + L('M-22 -132 l -3 -2 M22 -132 l 3 -2', T, 3) + bochechas(36, -138, 7, 4.5, .6)) +
+    // uma mão segura a alça; a outra levanta o dedinho (tem uma ideia!)
+    parte('bracoE', membro('M-38 -104 Q -52 -84 -40 -76', PEL, 16) + C(-38, -76, 10, PEL)) +
+    parte('bracoD', membro('M38 -104 Q 66 -110 62 -144', PEL, 16) + L('M62 -152 L 62 -168', T, 13) + L('M62 -152 L 62 -168', PEL, 6) + C(62, -148, 10, PEL) +
+      `<g transform="translate(86 -176)">` + P('M0 -12 Q 2.4 -2.4 12 0 Q 2.4 2.4 0 12 Q -2.4 2.4 -12 0 Q -2.4 -2.4 0 -12 Z', '#FFD23F', 3.4) + '</g>');
+}
+
+// ============================================================ Pipoca e Pulo (desenhos que já existem)
+const miolo = s => s.slice(s.indexOf('>') + 1, s.lastIndexOf('</svg>'));
+const pipoca = () => `<g data-parte="pipoca" transform="translate(-135 -263)">${miolo(PC.pipoca.svg('normal'))}</g>`;
+let puloSvg = '';
+const pulo = () => `<g data-parte="pulo" transform="scale(1.3) translate(-76 -121)">${puloSvg}</g>`;
+/** O Pulo vem do próprio sapinho.js (a função svgPulo é interna: lê o arquivo e usa só ela, sem copiar o desenho). */
+async function carregarPulo() {
+  try {
+    const src = await (await fetch('../js/atividades/sapinho.js')).text();
+    const ini = src.indexOf('function svgPulo()'), fim = src.indexOf('\n  }\n', ini);
+    const fn = new Function('PULO_VB', src.slice(ini, fim + 4) + '\nreturn svgPulo;')({ l: 150, a: 130, pe: 118 });
+    puloSvg = miolo(fn());
+  } catch (e) { puloSvg = '<text x="20" y="80" font-size="20">Pulo?</text>'; }
+}
+
+const TURMA = [
+  { nome: 'Professora Capi', fn: capi, larg: 190, frase: 'Capivara calma e carinhosa: fala baixinho, nunca tem pressa e sempre tem um giz no bolso.' },
+  { nome: 'Bolota', fn: bolota, larg: 190, frase: 'Tatu-bola tímido: quando fica com vergonha, se enrola numa bola.' },
+  { nome: 'Kiko', fn: kiko, larg: 180, frase: 'Quati curioso: fareja tudo, pergunta tudo e anda com a lupa na mão.' },
+  { nome: 'Tuca', fn: tuca, larg: 250, frase: 'Tucana falante e cantora: transforma qualquer coisa em música.' },
+  { nome: 'Jaci', fn: jaci, larg: 190, frase: 'Filhote de onça corajosa e esportista: a primeira a topar qualquer desafio.' },
+  { nome: 'Lelê', fn: lele, larg: 200, frase: 'Preguiça lenta e muito carinhosa: sempre com sono, sempre pronta para um abraço.' },
+  { nome: 'Gui', fn: gui, larg: 180, frase: 'Lobo-guará de pernas compridas: rápido, animado e meio desastrado.' },
+  { nome: 'Juca', fn: juca, larg: 200, frase: 'Jabuti organizado e sabidinho: a mochila dele tem um lugar para cada coisa.' },
+  { nome: 'Pulo', fn: pulo, larg: 190, frase: 'O sapinho do jogo do sapinho (desenho que já existe), agora colega de turma.' },
+];
+const em = (s, x, y, esc = 1, extra = '') => `<g transform="translate(${x} ${y}) scale(${esc})"${extra}>${s}</g>`;
+const rotulo = (txt, x, y, tam = 22) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="${tam}" fill="${T}">${txt}</text>`;
+
+function montarFila() {
+  const lista = [{ nome: 'Pipoca', fn: pipoca, larg: 190 }, ...TURMA];
+  let x = 0, corpo = '';
+  const CHAO = 360;
+  corpo += `<line x1="0" y1="${CHAO}" x2="99999" y2="${CHAO}" stroke="#B8D9A4" stroke-width="3"/>`;
+  for (const b of lista) {
+    x += b.larg / 2;
+    corpo += em(b.fn(), x, CHAO) + rotulo(b.nome.replace('Professora ', 'Prof. '), x, CHAO + 34);
+    x += b.larg / 2;
+  }
+  document.getElementById('fila').innerHTML = `<svg viewBox="-10 20 ${x + 20} 380" xmlns="http://www.w3.org/2000/svg">${corpo}</svg>`;
+}
+
+function montarCartoes() {
+  const g = document.getElementById('grade');
+  for (const b of TURMA) {
+    const el = document.createElement('div');
+    el.className = 'cartao';
+    el.innerHTML = `<svg viewBox="0 0 460 380" xmlns="http://www.w3.org/2000/svg">` +
+      em(pipoca(), 92, 362, 1, ' opacity=".3"') + em(b.fn(), 290, 362) + `</svg><h3>${b.nome}</h3><p>${b.frase}</p>`;
+    g.appendChild(el);
+  }
+}
+
+// ============================================================ a sala de aula, de lado (palco 1600 × 760, chão em y = 660)
+function montarSala() {
+  const CHAO = 660;
+  const livro = (x, y, w, h, cor) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${cor}" ${S(3.4)}/>`;
+  const mesa = x => `<rect x="${x - 95}" y="${CHAO - 112}" width="190" height="18" rx="7" fill="#F2B86B" ${S()}/>` +
+    L(`M${x - 78} ${CHAO - 94} L ${x - 78} ${CHAO - 4} M${x + 78} ${CHAO - 94} L ${x + 78} ${CHAO - 4}`, T, 15) + L(`M${x - 78} ${CHAO - 94} L ${x - 78} ${CHAO - 4} M${x + 78} ${CHAO - 94} L ${x + 78} ${CHAO - 4}`, '#D9934A', 6);
+  const cadeira = (x, vira = 1) => `<rect x="${x - 34}" y="${CHAO - 66}" width="68" height="14" rx="6" fill="#7FC8F8" ${S()}/>` +
+    `<rect x="${x + vira * 26 - 7}" y="${CHAO - 150}" width="14" height="90" rx="6" fill="#7FC8F8" ${S()}/>` +
+    L(`M${x - 24} ${CHAO - 52} L ${x - 24} ${CHAO - 4} M${x + 24} ${CHAO - 52} L ${x + 24} ${CHAO - 4}`, T, 6);
+  const papel = (x, y, rot, cor, desenho) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-40" y="-32" width="80" height="64" rx="4" fill="${cor}" ${S(3.4)}/>${desenho}` +
+    C(0, -30, 5, '#FF5D73', 3) + '</g>';
+  let s = '';
+  // parede, rodapé e chão de tábuas
+  s += `<rect width="1600" height="760" fill="#FFF3DA"/>` + `<rect y="470" width="1600" height="${CHAO - 470}" fill="#FCE2B6"/>` +
+    L('M0 470 H 1600', '#EBC48C', 6) + `<rect y="${CHAO}" width="1600" height="${760 - CHAO}" fill="#D9A46A"/>` +
+    L(`M0 ${CHAO} H 1600`, T, 6) + [700, 730].map(y => L(`M0 ${y} H 1600`, '#C48A52', 3)).join('') +
+    [140, 420, 760, 1050, 1330].map(x => L(`M${x} ${CHAO + 4} v 36 M${x + 140} 702 v 28 M${x + 60} 732 v 28`, '#C48A52', 3)).join('');
+  // janela alta com sol
+  s += `<rect x="60" y="70" width="230" height="170" rx="16" fill="#A9DDF7" ${S(6)}/>` + C(112, 120, 22, '#FFD23F', 4) +
+    L('M175 70 V 240 M60 155 H 290', T, 6) + `<path d="M190 210 C 200 196 222 196 230 206 C 244 200 262 210 260 224 L 190 224 Z" fill="#fff" opacity=".9"/>`;
+  // lousa verde com giz
+  s += `<rect x="370" y="120" width="560" height="270" rx="14" fill="#C98B4E" ${S(6)}/>` + `<rect x="388" y="138" width="524" height="234" rx="8" fill="#3F7A5A" ${S(4)}/>` +
+    `<text x="420" y="214" font-family="Fredoka" font-weight="600" font-size="58" fill="#fff" opacity=".9">1 2 3</text>` +
+    `<text x="420" y="320" font-family="Fredoka" font-weight="600" font-size="58" fill="#FFE07A" opacity=".9">A B C</text>` +
+    `<g opacity=".85" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">` + `<circle cx="800" cy="210" r="30"/>` +
+    [0, 45, 90, 135, 180, 225, 270, 315].map(a => { const r = a * Math.PI / 180; return `<path d="M${800 + 40 * Math.cos(r)} ${210 + 40 * Math.sin(r)} L ${800 + 54 * Math.cos(r)} ${210 + 54 * Math.sin(r)}"/>`; }).join('') +
+    `<path d="M720 330 Q 760 290 800 330 Q 840 290 880 330" stroke="#FFB3CF"/></g>` +
+    `<rect x="400" y="388" width="500" height="14" rx="5" fill="#B57A40" ${S(4)}/>` + `<rect x="560" y="378" width="34" height="9" rx="3" fill="#fff" ${S(2.6)}/>`;
+  // mural de desenhos (cortiça com papéis presos)
+  s += `<rect x="990" y="140" width="330" height="220" rx="14" fill="#D9A066" ${S(6)}/>` +
+    papel(1060, 205, -6, '#fff', C(-12, -4, 12, '#FFD23F', 3) + L('M-30 22 H 30', '#7CC85A', 6)) +
+    papel(1160, 200, 5, '#FFE3EE', P('M-20 20 L -20 -4 L 0 -20 L 20 -4 L 20 20 Z', '#FF8A5C', 3)) +
+    papel(1255, 210, -4, '#E3F4FF', C(0, 0, 14, '#FF7A9A', 3) + C(0, 0, 5, '#FFD23F', 0)) +
+    papel(1100, 300, 4, '#FFF8D6', L('M-26 14 Q -12 -16 0 6 Q 12 -16 26 14', '#3E8EDE', 5)) +
+    papel(1220, 300, -5, '#fff', C(-8, 0, 13, '#B8763E', 3) + C(-22, -10, 8, '#fff', 3) + C(6, -10, 8, '#fff', 3));
+  // porta, à direita
+  s += `<rect x="1410" y="250" width="160" height="${CHAO - 250}" rx="12" fill="#8FD18A" ${S(6)}/>` +
+    `<rect x="1438" y="282" width="104" height="110" rx="12" fill="#A9DDF7" ${S(4)}/>` + `<rect x="1438" y="420" width="104" height="${CHAO - 460}" rx="10" fill="#7CBF76" ${S(4)}/>` +
+    C(1430 + 22, 460, 9, '#FFD23F', 4) + `<rect x="1446" y="214" width="88" height="30" rx="10" fill="#FF8FC2" ${S(4)}/>` + rotulo('SALA 1', 1490, 236, 20);
+  // cantinho da leitura: estante baixa, tapete redondo e almofadas
+  s += `<rect x="30" y="${CHAO - 180}" width="190" height="180" rx="10" fill="#C98B4E" ${S(5)}/>` + L(`M34 ${CHAO - 92} H 216`, T, 5) +
+    livro(46, CHAO - 166, 18, 70, '#FF7A6E') + livro(66, CHAO - 160, 16, 64, '#FFD23F') + livro(84, CHAO - 168, 20, 72, '#7FC8F8') + livro(106, CHAO - 158, 16, 62, '#9BE07A') +
+    `<rect x="124" y="${CHAO - 154}" width="16" height="58" rx="3" transform="rotate(18 132 ${CHAO - 125})" fill="#C9A6FF" ${S(3.4)}/>` +
+    livro(46, CHAO - 78, 22, 70, '#9BE07A') + livro(70, CHAO - 72, 16, 64, '#FF9CC4') + livro(150, CHAO - 80, 20, 72, '#FFD23F') + livro(172, CHAO - 74, 18, 66, '#FF7A6E') +
+    rotulo('LEITURA', 160, CHAO - 196, 22) +
+    E(250, CHAO + 12, 150, 20, '#FF9CC4', 5) + E(250, CHAO + 12, 110, 12, '#FFC2DA', 0) +
+    E(340, CHAO - 16, 34, 20, '#FFD23F', 5) + E(178, CHAO - 14, 28, 17, '#7FC8F8', 5);
+  // mesinhas: Kiko, Jaci, Juca e Tuca atrás delas (a mesa cobre as pernas); o Pulo sentado em cima
+  const k = .72;
+  s += cadeira(790, 1) + cadeira(1170, 1) +
+    em(kiko(), 668, CHAO - 8, k) + em(jaci(), 800, CHAO - 8, k) + mesa(735) + em(pulo(), 735, CHAO - 112, .5) +
+    em(juca(), 1052, CHAO - 8, k) + em(tuca(), 1172, CHAO - 10, k) + mesa(1110);
+  s += em(lele(), 262, CHAO, k) + em(capi(), 470, CHAO, k) + em(bolota(), 1262, CHAO, k) + em(gui(), 1362, CHAO, k) + em(pipoca(), 1495, CHAO, k);
+  document.getElementById('sala').innerHTML = `<svg viewBox="0 0 1600 760" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+
+carregarPulo().then(() => { montarFila(); montarCartoes(); montarSala(); });
+</script>
+</body>
+</html>
