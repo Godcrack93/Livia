@@ -1,6 +1,6 @@
 # Mundo da Pipoca — proposta de mudança de rumo (para aprovar)
 
-Estado: **aprovado** (30/11/2026; decisões na seção 8). **Etapa 1 feita** (ver o fim da seção 7). Falta escolher os nomes dos pais (antes da etapa 3).
+Estado: **aprovado** (30/11/2026; decisões na seção 8). **Etapa 1 feita** (ver o fim da seção 7). **Etapa 2, o motor da história, feita em 01/12/2026** (ver `CAPITULO-1.md`, último item). Falta escolher os nomes dos pais (antes da etapa 3).
 
 ## Em uma frase
 
@@ -153,7 +153,7 @@ Assim a criança nunca perde o que já ganhou. Quando a assinatura acaba, a hist
 1. **Quarto dos pais:** o quarto de cima, que é grande (uns 4.000 px, quase três telas), é **dividido em dois**: o quarto da Pipoca e o dos pais, com uma parede e uma porta no meio.
 2. **Assinatura:** como na seção 6. Grátis: a casa inteira e a segunda-feira completa. Assinatura: o resto da semana, os fins de semana, os passeios e os capítulos novos.
 3. **Os pais falam palavras.** As falas deles entram no roteiro de gravação, mas **os áudios ainda não serão gerados**.
-4. **Nomes:** a dona escolhe entre os pares sugeridos abaixo. A Pipoca sempre os chama de "Mamãe" e "Papai"; o nome próprio aparece quando outros personagens falam com eles (a Capi, o Vovô Tufo) e na área dos pais.
+4. **Nomes:** **Canjica** (a Mamãe) e **Paçoca** (o Papai), escolhidos em 01/12/2026. A Pipoca sempre os chama de "Mamãe" e "Papai"; o nome próprio aparece quando outros personagens falam com eles (a Capi, o Vovô Tufo) e na área dos pais.
 5. **Jogo salvo:** começa do zero. O progresso das estações não é convertido.
 
 ### Pares de nomes sugeridos para os pais

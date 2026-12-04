@@ -160,8 +160,23 @@
   CASA.itemDoPremio = id => (String(id).indexOf('casa-') === 0 ? String(id).slice(5) : /^fig\d\d$/.test(id) ? 'bicho-' + id : null);
 
   // ---------------------------------------------------------------- a casa como ela vem
+  /* A CASA NOVA (capítulo 1, js/historia.js): a família acabou de se mudar, então a casa vem só com o que fica preso a ela
+     ou veio montado. O resto sai das caixas da mudança, uma por dia, e vai para o baú. (A casa cheia de antes ficou em
+     CASA.inicialCompleta, para as páginas de conferência.) */
   const Q = CASA.CIMA.piso, S = CASA.BAIXO.piso, G = CASA.CHAO;
   CASA.inicial = () => [
+    // quarto: a cama e o criado-mudo
+    { id: 'cama', x: 797, y: Q, k: .95 }, { id: 'criadoMudo', x: 1014, y: Q, k: .92 },
+    // banheiro: a pia, a banheira com a cortina e as toalhas
+    { id: 'toalhas', x: 5322, y: Q - 410 }, { id: 'piaBanheiro', x: 4982, y: Q }, { id: 'banheira', x: 7016, y: Q }, { id: 'cortina', x: 7026, y: Q - 494 },
+    // sala: o sofá e a foto do sagui (o Vovô Tufo)
+    { id: 'quadroSagui', x: 4060, y: S - 270 }, { id: 'sofa', x: 1600, y: S - 2 },
+    // cozinha: geladeira, pia e fogão
+    { id: 'geladeira', x: 4500, y: S }, { id: 'piaCozinha', x: 4800, y: S }, { id: 'fogao', x: 4995, y: S },
+    // quintal: o balanço pendurado na mangueira
+    { id: 'balanco', x: 8300, y: G },
+  ];
+  CASA.inicialCompleta = () => [
     // quarto: o canto de dormir e as coisas na parede
     { id: 'tapeteQuarto', x: 1200, y: Q + 10 }, { id: 'cama', x: 797, y: Q, k: .95 }, { id: 'criadoMudo', x: 1014, y: Q, k: .92 },
     { id: 'abajur', x: 1006, y: Q - 143, k: .95 },

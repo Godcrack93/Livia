@@ -125,6 +125,9 @@
     `);
   }
 
+  /** a arte da frente da casa, para a última cena da introdução (telas/intro.js) */
+  PC.abertura = { fachada, folhaDaPorta, PORTA };
+
   PC.telas.registrar('abertura', {
     voltarPara: null,          // na abertura, o voltar do Android fecha o app (o sistema cuida)
     criar(raiz) {
@@ -208,8 +211,10 @@
         PC.som.iniciar();
         calar(); PC.voz.parar();
         // a porta abre, a Pipoca dá um pulinho, e a tela mergulha pela porta: o jogo é o mundo, e começa na casa dela
-        cena.classList.add('porta-aberta');
         pular();
+        // a primeira vez: a introdução conta quem é a Pipoca e a mudança, e é ela que entra pela porta (telas/intro.js)
+        if (!PC.dados.extra('introVista') && PC.telas.existe('intro')) { depois(260, () => PC.telas.ir('intro')); return; }
+        cena.classList.add('porta-aberta');
         depois(380, () => { cena.classList.add('entrando'); raiz.classList.add('pc-abertura-saindo'); });   // (a placa e os botões somem: quem entra é a casa)
         depois(900, () => PC.telas.ir('livre', { lugar: 'casa' }));
       }, { icone: 'play', cor: '#5CC84A' });

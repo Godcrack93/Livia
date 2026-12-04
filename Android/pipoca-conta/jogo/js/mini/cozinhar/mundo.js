@@ -69,7 +69,8 @@
   /** só despeja quem está quase parado (px/s): passar por cima da panela a caminho de outra não derrama nada */
   const PARADO = 150;
   /** em quantas fatias cada ingrediente inteiro se corta */
-  const FATIAS = { tomate: 4, cebola: 4, cenoura: 6, batata: 5, banana: 6, pao: 5, queijo: 4 };
+  const FATIAS = { tomate: 4, cebola: 4, cenoura: 6, batata: 5, banana: 6, pao: 5, queijo: 4, bife: 4 };      // (o bife corta-se em tiras)
+  const PALITOS = 8;                        // em quantos palitos o cortador transforma uma batata inteira
   /** quantos lados cozinham separados (virar mostra o outro): os fininhos e os que derretem cozinham inteiros */
   const UM_LADO = { ovo: 1, milho: 1, manteiga: 1, queijo: 1 };
   const VELOCIDADE = { queijo: 1.2, milho: 1 };
@@ -81,7 +82,7 @@
     const PRATO = { x: L.prato.x, y: L.prato.y, R: 74 };
     const tabua = { x: L.tabua.x, y: L.tabua.y, vx: 0, vy: 0, tx: L.tabua.x, ty: L.tabua.y, pega: false, alto: 0, sobre: 0, inclina: 0, proxServe: 0 };
     const m = { t: 0, fogo: [0, 0], pecas: [], panelas: [], tabua, prato: PRATO, area: AREA, DUR,
-      tabuinha: null, forno: { aceso: false, temp: 0 }, liqui: { ings: [], formas: [], batendo: 0 }, tigela: { ings: [], formas: [] }, copo: null };
+      tabuinha: null, forno: { aceso: false, temp: 0 }, liqui: { ings: [], formas: [], estados: [], batendo: 0 }, tigela: { ings: [], formas: [], estados: [] }, copo: null };
     m.sorteio = () => { semente = (semente * 16807) % 2147483647; return (semente - 1) / 2147483646; };
 
     const nova = (id, boca, R, Rext) => ({ id, x: L.bocas[boca].x, y: L.bocas[boca].y, vx: 0, vy: 0, tx: L.bocas[boca].x, ty: L.bocas[boca].y, ax: 0, ay: 0,
@@ -99,7 +100,9 @@
       if (p.ing === 'milho') return e >= 2 ? 24 : 13;
       if (p.ing === 'manteiga') return 24 * (p.escala || 1);
       if (p.forma === 'mexido') return 52;
-      return d.raio;
+      if (p.forma === 'tira') return 30;
+      if (p.forma === 'palito') return 24;
+      return d.raio * (p.ing === 'bife' ? p.escala || 1 : 1);      // (o bife de que já se tiraram tiras é menor)
     }
     function novaPeca(ing, forma, x, y, extra) {
       const d = defDe(ing);
@@ -348,15 +351,32 @@
 
     // ---------------------------------------------------------------- o que a criança faz com a comida
     /** corta uma fatia do inteiro (na tábua): a fatia cai ao lado; a última leva o inteiro embora */
+    /** dá para cortar com a faca? o legume inteiro (em fatias) e o BIFE (em tiras: cru ou já cozido, como estiver) */
+    const cortavel = p => p.fatias > 0 && (p.forma === 'inteiro' || (p.ing === 'bife' && p.forma === 'pedaco'));
     function cortar(p) {
-      if (p.forma !== 'inteiro' || !p.fatias) return null;
+      if (!cortavel(p)) return null;
       p.fatias--;
-      const total = FATIAS[p.ing], k = total - p.fatias, ang = -0.6 + k * 1.05;
-      const f = novaPeca(p.ing, 'pedaco', p.x + Math.cos(ang) * 6, p.y + Math.sin(ang) * 6, { em: null, tela: p.tela, z: 12, vz: 160, vx: Math.cos(ang) * 150, vy: Math.sin(ang) * 110 + 30, semVirar: true });
-      p.escala = .55 + .45 * (p.fatias / total); p.r = (defDe(p.ing).raioInteiro || 44) * p.escala;
+      const total = FATIAS[p.ing], k = total - p.fatias, ang = -0.6 + k * 1.05, bife = p.ing === 'bife';
+      // (a tira do bife sai como o bife está: se ele já foi assado, a tira sai assada)
+      const f = novaPeca(p.ing, bife ? 'tira' : 'pedaco', p.x + Math.cos(ang) * 6, p.y + Math.sin(ang) * 6, Object.assign({ em: null, tela: p.tela, z: 12, vz: 160, vx: Math.cos(ang) * 150, vy: Math.sin(ang) * 110 + 30, semVirar: true },
+        bife ? { fatias: 0, ck: p.ck.slice(), marcou: p.marcou.slice(), sal: p.sal, pimenta: p.pimenta } : null));
+      p.escala = .55 + .45 * (p.fatias / total); p.r = raioDe(p) * (bife ? 1 : p.escala);
       if (!p.fatias) tirar(p);
       avisa('cortou', { p, fatia: f });
       return f;
+    }
+    /** O CORTADOR DE PALITOS apertado em cima de uma batata inteira (na tábua): ela vira palitos de uma vez, espalhados
+     *  em volta (os da batata frita). Só a batata; devolve os palitos, ou null. */
+    function cortarEmPalitos(p) {
+      if (p.ing !== 'batata' || p.forma !== 'inteiro' || !p.fatias) return null;
+      const n = Math.max(3, Math.round(PALITOS * p.fatias / FATIAS.batata)), feitos = [];
+      tirar(p);
+      for (let k = 0; k < n; k++) {
+        const a = k * 6.283 / n + m.sorteio() * .5, v = 90 + m.sorteio() * 110;
+        feitos.push(novaPeca('batata', 'palito', p.x + Math.cos(a) * 10, p.y + Math.sin(a) * 10, { em: null, tela: p.tela, fatias: 0, z: 10, vz: 150 + m.sorteio() * 90, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: m.sorteio() * 3.14, semVirar: true }));
+      }
+      avisa('palitos', { p, pecas: feitos });
+      return feitos;
     }
     /** o ovo inteiro quebra em cima de uma panela: a clara e a gema caem lá dentro */
     function quebrarOvo(p, pan) {
@@ -598,13 +618,15 @@
       return Math.PI * r * r;
     }
     /** entra no copo do liquidificador (enquanto couber; batendo, não entra) */
+    /** como o pedaço está agora (0 cru … 4 queimado): o lado mais cozido manda */
+    const estadoDe = p => (p.forma === 'inteiro' ? 0 : Math.min(4, Math.floor(Math.max(p.ck[0], p.ck[1]))));
     function cabeNoLiqui(p) {
       const cheio = m.liqui.ings.reduce((s, ing, k) => s + ocupa(ing, m.liqui.formas[k]), 0);
       return !(m.liqui.batendo > 0 || cheio + ocupa(p.ing, p.forma) > COPO_AREA || (m.cabeNoCopo && !m.cabeNoCopo(p)));
     }
     function porNoLiqui(p) {
       if (!cabeNoLiqui(p)) return false;
-      m.liqui.ings.push(p.ing); m.liqui.formas.push(p.forma); tirar(p);
+      m.liqui.ings.push(p.ing); m.liqui.formas.push(p.forma); m.liqui.estados.push(estadoDe(p)); tirar(p);
       avisa('noLiqui', { p });
       return true;
     }
@@ -634,7 +656,7 @@
     /** entra na tigela de misturar (até 6 coisas) */
     function porNaTigela(p) {
       if (m.tigela.ings.length >= 6) return false;                  // (entra qualquer coisa, até bife e milho: a cozinha é livre)
-      m.tigela.ings.push(p.ing); m.tigela.formas.push(p.forma); tirar(p);
+      m.tigela.ings.push(p.ing); m.tigela.formas.push(p.forma); m.tigela.estados.push(estadoDe(p)); tirar(p);
       avisa('naTigela', { p });
       return true;
     }
@@ -643,7 +665,7 @@
       if (!m.tigela.ings.length) return false;
       if (m.tigela.ings.indexOf('ovo') < 0) { avisa('semOvo', {}); return false; }
       const q = lugarNaBandeja(), massa = novaPeca('panqueca', 'inteiro', q.x, q.y, { em: 'bandeja', tela: 'preparo', a: 0, feitaDe: m.tigela.ings.slice() });
-      m.tigela.ings = []; m.tigela.formas = [];
+      m.tigela.ings = []; m.tigela.formas = []; m.tigela.estados = [];
       avisa('massa', { p: massa });
       return true;
     }
@@ -661,13 +683,13 @@
       separarPanelas();
       passoTabua(dt); passoTabuinha(dt);
       m.forno.temp += ((m.forno.aceso ? 1 : 0) - m.forno.temp) * (1 - Math.exp(-dt / 2));
-      if (m.liqui.batendo > 0) { m.liqui.batendo -= dt; if (m.liqui.batendo <= 0) { m.liqui.batendo = 0; m.copo = { cor: mistura(m.liqui.ings, m.liqui.formas), ings: m.liqui.ings.slice() }; m.liqui.ings = []; m.liqui.formas = []; avisa('suco', { copo: m.copo }); } }
+      if (m.liqui.batendo > 0) { m.liqui.batendo -= dt; if (m.liqui.batendo <= 0) { m.liqui.batendo = 0; m.copo = { cor: mistura(m.liqui.ings, m.liqui.formas), ings: m.liqui.ings.slice() }; m.liqui.ings = []; m.liqui.formas = []; m.liqui.estados = []; avisa('suco', { copo: m.copo }); } }
       m.panelas.forEach(pan => passoPanela(pan, dt));
       for (let k = m.pecas.length - 1; k >= 0; k--) passoPeca(m.pecas[k], dt);
       separar();
     }
 
-    return Object.assign(m, { passo, novaPeca, tirar, cortar, quebrarOvo, despejar, mexer, virar, chiado, ondeCai, estado, raioDe, grudada, moverPrato, FATIAS, TAMPO, BANDEJA, FORNO,
+    return Object.assign(m, { passo, novaPeca, tirar, cortar, cortavel, cortarEmPalitos, quebrarOvo, despejar, mexer, virar, chiado, ondeCai, estado, raioDe, grudada, moverPrato, FATIAS, TAMPO, BANDEJA, FORNO,
       grupos, pegarGrupo, paraBandeja, porNoForno, tirarDoForno, porNoLiqui, baterLiqui, porNaTigela, baterTigela, passandoDoPonto });
   }
 

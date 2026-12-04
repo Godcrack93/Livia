@@ -85,7 +85,13 @@
       const risq = d => `<path d="${d}" fill="none" stroke="${T}" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>`;
       if (tipo === 'aberta') return palma(12.2) + D.dedos([[-44, 20, 7], [-15, 22, 7], [15, 22, 7], [44, 20, 7], [-104, 16.5, 7.4]], cor) + `<circle r="12.1" fill="${cor}"/><ellipse cx="1" cy="1.5" rx="5.4" ry="4.2" fill="${escura}" opacity=".55"/>`;
       if (tipo === 'dedo') return palma(12.4) + D.dedos([[-4, 28, 7.6], [-80, 15.5, 7.4]], cor) + `<circle r="12.3" fill="${cor}"/>` + risq('M9 4.6 l 4 .8 M7 9.2 l 3.4 2');
-      if (tipo === 'joia') return palma(13.2) + D.dedos([[-90, 29, 9]], cor) + `<circle r="13.1" fill="${cor}"/>` + risq('M6 -6.4 q 5 .6 7 3.6 M7.6 -.6 q 4.6 1 5.8 4.2 M6.4 5 q 3.4 1.6 4.2 4.6');
+      // o JOINHA: o punho fechado visto de lado (os quatro dedos dobrados, um em cima do outro, do lado da frente) e o
+      // polegar curto e gordo para cima. (Antes era uma bolinha com um dedo fino e comprido: parecia um dedo apontando.)
+      if (tipo === 'joia') return `<path d="M-3 -6 V -23" fill="none" stroke="${T}" stroke-width="21" stroke-linecap="round"/>` +
+        `<rect x="-14" y="-12" width="30" height="26" rx="10" fill="${cor}" stroke="${T}" stroke-width="5.4"/>` +
+        `<path d="M-3 -4 V -23" fill="none" stroke="${cor}" stroke-width="11.5" stroke-linecap="round"/>` +
+        `<path d="M4 -4.5 H 13.5 M4 1.5 H 13.5 M4 7.5 H 12.5" fill="none" stroke="${T}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>` +
+        `<path d="M-8 -4 Q -3 -1 2 -4" fill="none" stroke="${T}" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>`;
       if (tipo === 'punho') return palma(13.2) + risq('M6 -7.4 q 5.2 1 7.2 4.2 M7.6 -1.6 q 4.6 1.2 5.8 4.4 M6.4 4.4 q 3.4 1.8 4 4.8');
       return `<ellipse cx="1" cy="0" rx="13.2" ry="12.4" fill="${cor}" stroke="${T}" stroke-width="5.4"/>` + risq('M8.6 -5.4 l 4.2 -.9 M10 0 h 4.4 M8.6 5.4 l 4.2 .9');
     },

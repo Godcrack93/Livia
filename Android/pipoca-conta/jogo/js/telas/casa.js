@@ -345,7 +345,8 @@
       if (C.registrarItens) C.registrarItens();          // (a escola monta a lista dos itens a partir das partes)
 
       // ------------------------------------------------------------ estado guardado
-      const guardado = (() => { const g = PC.dados.extra(C.chave); return g && g.v === VERSAO && Array.isArray(g.itens) ? g : null; })();
+      // (a casa guardada antes da história — a casa cheia — não vale mais: a história começa na casa nova, ver h: 1)
+      const guardado = (() => { const g = PC.dados.extra(C.chave); return g && g.v === VERSAO && Array.isArray(g.itens) && (!EH_CASA || g.h === 1) ? g : null; })();
       let itens = (guardado ? guardado.itens : C.inicial()).filter(i => C.ITENS[i.id])
         .map(i => ({ id: i.id, x: +i.x, y: +i.y, k: i.k || 1, rot: i.rot || 0, e: i.e && typeof i.e === 'object' ? i.e : {}, t: Number.isInteger(i.t) ? i.t : null }));
       // a geladeira ficou mais larga (nov/2026): pia e fogão que ainda estão no lugar de fábrica antigo vão para o novo
@@ -402,9 +403,9 @@
       const camIni = guardado && guardado.cam && !CHEGANDO ? guardado.cam : { x: pip.x - 760, y: pip.y + 70 - (TELA.a - (C.BAU ? BAU : 0)) };
       let timerSalvar = 0;
       let arrumando = false;       // "arrumar a casa": o que se guarda é a casa como ela vem (o resto volta para o baú)
-      const paraGuardar = () => (arrumando ? { v: VERSAO, modo, ligados: {}, zoom: Math.round(zoom * 100) / 100, novos: NOVIDADES, historiaTufo: historiaOuvida, luz: { noite, fechadas: {}, acesas: {} },
+      const paraGuardar = () => (arrumando ? { v: VERSAO, h: 1, modo, ligados: {}, zoom: Math.round(zoom * 100) / 100, novos: NOVIDADES, historiaTufo: historiaOuvida, luz: { noite, fechadas: {}, acesas: {} },
         itens: C.inicial().map(i => ({ id: i.id, x: i.x, y: i.y, k: i.k || 1, rot: i.rot || 0, e: {}, t: null })),
-        pipoca: { x: C.INICIO.x, y: C.INICIO.y }, cam: { x: Math.round(cam.x), y: Math.round(cam.y) }, bau: bauAberto } : { v: VERSAO, modo, ligados, zoom: Math.round(zoom * 100) / 100, novos: NOVIDADES, historiaTufo: historiaOuvida, luz: { noite, fechadas, acesas },
+        pipoca: { x: C.INICIO.x, y: C.INICIO.y }, cam: { x: Math.round(cam.x), y: Math.round(cam.y) }, bau: bauAberto } : { v: VERSAO, h: 1, modo, ligados, zoom: Math.round(zoom * 100) / 100, novos: NOVIDADES, historiaTufo: historiaOuvida, luz: { noite, fechadas, acesas },
         itens: itens.map(i => ({ id: i.id, x: Math.round(i.x), y: Math.round(i.y), k: i.k, rot: i.rot, e: i.e, t: i.t })),
         pipoca: Object.assign({ x: Math.round(pip.x), y: Math.round(pip.y) }, pip.em ? { em: { id: pip.em.i.id, k: pip.em.k }, dorme: !!pip.dorme } : {}),
         cam: { x: Math.round(cam.x), y: Math.round(cam.y) }, bau: bauAberto });
@@ -710,6 +711,7 @@
         if (frenteEl) camada.appendChild(frenteEl);
         if (visitas) visitas.reanexar();
         if (aula) aula.reanexar();
+        if (historia) historia.reanexar();
         itens.forEach(i => { if (acaoDe(i.id) && acaoDe(i.id).eletrico) desenharFio(i); });
         aplicarPortas();
       }
@@ -1150,6 +1152,7 @@
       const PK = 1.2;
       var visitas = null;                    // personagens de visita (js/casa/visita.js); criado lá embaixo, com a câmera pronta
       var aula = null;                       // o dia de aula (js/escola/aula.js): o roteiro que conduz a escola, quando há
+      var historia = null;                   // a história na casa (js/historia.js): as caixas da mudança, a plaquinha, a noite
       const pipEl = U.el('div', { class: 'pc-casa-pipoca', teste: 'pipoca', role: 'img', 'aria-label': 'Pipoca' });
       const rig = PC.pipoca.criar(pipEl, { pose: 'acena' });
       var porCima = [];                                                    // desenhos presos nela por um tempo (o ursinho no abraço, a pipa)
@@ -1651,6 +1654,7 @@
       const bOpcoes = PC.opcoes.botao({ aoAbrir: () => PC.ui.pipoca.calar() });
       bOpcoes.classList.add('pc-casa-opcoes');
       hud.append(bVoltar, bModo, bOpcoes, mapinha, bMais, bMenos);
+      if (EH_CASA && PC.historia) hud.appendChild(PC.historia.botaoLivro(raiz));   // (o livro da Pipoca: onde a história parou)
       if (C.BAU) hud.appendChild(bArrumar);            // (arrumar = guardar no baú)
       raiz.appendChild(hud);
 
@@ -1685,13 +1689,14 @@
       const ganhos = new Set();
       PC.dados.figurinhas().forEach(id => { const it = C.itemDoPremio(id); if (it) ganhos.add(it); });
       const tudo = !!(PC.dev && PC.dev.ativo && PC.dev.ativo());
-      const temItem = id => tudo || deSempre.has(id) || ganhos.has(id);
+      // (e o que já saiu das caixas da mudança: js/historia.js)
+      const temItem = id => tudo || deSempre.has(id) || ganhos.has(id) || (EH_CASA && PC.historia && PC.historia.descoberto(id));
       function montarCartas() {
         abasEl.querySelectorAll('.pc-casa-aba').forEach(el => el.classList.toggle('atual', el.__aba === aba));
         cartas.innerHTML = '';
         const lista = Object.values(C.ITENS).filter(it => it.aba === aba && !naCasa(it.id) && temItem(it.id));
         lista.forEach(it => {
-          const c = U.el('div', { class: 'pc-casa-carta', teste: 'carta-' + it.id, 'aria-label': it.nome });
+          const c = U.el('div', { class: 'pc-casa-carta' + (EH_CASA && PC.historia && PC.historia.novo(it.id) ? ' novo' : ''), teste: 'carta-' + it.id, 'aria-label': it.nome });
           c.innerHTML = miniatura(it.id, 90, 90);
           c.__id = it.id;
           cartas.appendChild(c);
@@ -2955,6 +2960,8 @@
           gesto = preso ? { tipo: 'cam', cx: cam.x, cy: cam.y, hist: [], preso } : a && a.solta ? { tipo: 'solta', i: a.solta, parte: a.parte } : a && a.item ? { tipo: 'item', i: a.item } : a && a.pipoca ? { tipo: 'pipoca' } : a && a.plugue ? { tipo: 'plugue', i: a.plugue }
             : { tipo: 'cam', cx: cam.x, cy: cam.y, hist: [] };
           gesto.ultimo = p;
+          // a caixa da mudança que a história espera ganha de quem está na frente dela (se for só um toque, sem arrastar)
+          if (historia) gesto.historia = historia.pega(telaParaMundo(p));
         },
         aoComecar: p => {
           const g = gesto; if (!g) return;
@@ -3033,6 +3040,7 @@
         },
         aoTocar: () => {
           const g = gesto; gesto = null;
+          if (historia && g && g.historia && historia.tocar(g.historia)) return;
           // o dia de aula vê o toque antes (é o gesto que ele espera? então é dele)
           if (aula && g) {
             const quem = g.tipo === 'item' || g.tipo === 'solta' ? g.i : g.preso;
@@ -3261,6 +3269,12 @@
           /** a câmera acompanha (x, y) sem animar (a fila andando) */
           seguir(x, y) { cancelAnimationFrame(glide); moverCam(x - TELA.l / 2 / zoom, y - (bauTopo() - M.y) / 2 / zoom); },
           item: itemDe,
+          /** a caixa de um desenho qualquer (texto SVG): { x, y, l, a } */
+          medirArte: arte => caixaArte(arte),
+          /** de noite? (com v: vira noite ou dia, devagar) */
+          noite(v) { if (v !== undefined && !!v !== noite) mudarNoite(!!v); return noite; },
+          /** o baú: abre (na aba dada) e refaz as cartinhas */
+          bau: { abrir(qual) { if (!C.BAU) return; if (qual) { aba = qual; rolagem = 0; } if (!bauAberto) { bauAberto = true; posBau(); moverCam(cam.x, cam.y); } montarCartas(); }, atualizar: () => montarCartas() },
           /** a caixa do item no mundo: { x0, y0, x1, y1 } */
           caixa(id) { const i = itemDe(id); if (!i) return null; const b = caixaDe(i); return { x0: i.x + b.x, y0: i.y + b.y, x1: i.x + b.x + b.l, y1: i.y + b.y + b.a }; },
           ctx(id) { const i = itemDe(id); return i ? contexto(i) : null; },
@@ -3285,6 +3299,10 @@
           pipoca: {
             el: pipEl, rig,
             pos: () => ({ x: pip.x, y: pip.y }),
+            /** o item onde ela está (a cama...), ou null */
+            emId: () => (pip.em ? pip.em.i.id : null),
+            /** dorme (ou acorda) no lugar onde está */
+            dormir: v => dormirNoLugar(!!v),
             mover(x, y = pip.y) { pip.x = x; pip.y = y; posPipoca(); },
             diz: texto => pipocaDiz(texto),
             /** de pé e livre (sai do móvel, solta o que tem na mão) */
@@ -3344,11 +3362,13 @@
       }
       // ------------------------------------------------------------ o dia de aula (a escola tem; js/escola/aula.js)
       if (C.aula && PC.aula) aula = PC.aula.criar(apiDaAula(), { chegando: CHEGANDO, params: params || {} });
+      if (EH_CASA && PC.historia) historia = PC.historia.naCasa(apiDaAula(), { chegando: CHEGANDO });
       pedacosPerto().then(() => { if (vivo) setTimeout(carregarRestante, U.duracao(400)); });
       const boasVindas = setTimeout(() => {
         if (!vivo) return;
         if (CHEGANDO) return;                 // (chegando de carro, quem fala é a chegada)
         if (aula && aula.conduz()) return;    // (no dia de aula, quem fala é a aula)
+        if (historia && historia.falou()) return;   // (a história começou agora: quem fala é ela)
         pipocaDiz(guardado ? C.falas.voltou : C.falas.primeira)
           .then(() => { if (vivo && !pip.em) rig.pose('normal'); });   // (num móvel, a pose é a do lugar)
         primeiraFala = false;
@@ -3358,6 +3378,9 @@
       if (!PC.modoApp && PC.debug) {
         PC.debug.casa = {
           lugar: C.id,
+          /** a história (js/historia.js): o estado e as caixas na casa; e a Pipoca posta num lugar (a cama: ocupar('cama')) */
+          historia: () => (historia ? historia.estado() : null),
+          ocupar: (id, k = 0) => apiDaAula().pipoca.ocupar(id, k),
           /** põe a Pipoca num ponto do mundo (para testar o que depende de ela estar perto de uma coisa) e diz onde um item está */
           pipocaEm: (x, y) => { pip.x = x; if (y != null) pip.y = y; posPipoca(); return [pip.x, pip.y]; },
           ondeEsta: id => { const i = itens.find(o => o.id === id); return i ? [i.x, i.y] : null; },
@@ -3431,6 +3454,7 @@
           Object.keys(pedacos).forEach(soltarPedaco);
           desligar.forEach(f => { try { f(); } catch (e) { console.error(e); } });
           if (aula) { try { aula.destruir(); } catch (e) { console.error(e); } }
+          if (historia) { try { historia.destruir(); } catch (e) { console.error(e); } }
           if (visitas) visitas.destruir();
           if (PC.debug && PC.debug.casa) delete PC.debug.casa;
         },

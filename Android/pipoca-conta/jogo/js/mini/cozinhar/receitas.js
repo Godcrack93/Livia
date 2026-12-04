@@ -56,7 +56,10 @@
     { id: 'bifeAcebolado', passos: [[['cebola'], 'cortar'], [['oleo', 'bife:fatia', 'cebola:fatia'], 'frigideira'], [['espatula'], 'frigideira']], nome: 'bife acebolado', tem: c => c.bife && c.cebola && c.tipos === 2,
       como: 'Corte a cebola na tábua. Frite o bife com óleo, virando com a espátula, e doure a cebola junto.',
       prato: () => em(-6, 0, I('bife').pedaco(2), .78, -10) + em(30, -24, I('cebola').pedaco(2), .7) + em(-34, 26, I('cebola').pedaco(2), .7) },
-    { id: 'batataDourada', passos: [[['batata'], 'cortar'], [['oleo', 'batata:fatia'], 'frigideira'], [['espatula'], 'frigideira']], nome: 'batata dourada', tem: c => c.batata && c.tipos === 1,
+    { id: 'batataFrita', passos: [[['batata'], 'palitos'], [['oleo', 'batata:palito'], 'frigideira'], [['espatula'], 'frigideira']], nome: 'batata frita', tem: c => c.palito && c.palito === c.batata && c.tipos === 1,
+      como: 'Ponha a batata inteira na tábua e aperte o cortador de palitos em cima dela. Frite os palitos com óleo, mexendo, até dourarem.',
+      prato: () => [[-22, -26, 12], [16, -22, -24], [-4, -4, 64], [24, 6, 96], [-28, 14, -12], [6, 28, 30]].map(([x, y, g]) => em(x, y, I('batata').palito(2), .78, g)).join('') },
+    { id: 'batataDourada', passos: [[['batata'], 'cortar'], [['oleo', 'batata:fatia'], 'frigideira'], [['espatula'], 'frigideira']], nome: 'batata dourada', tem: c => c.batata && !c.palito && c.tipos === 1,
       como: 'Corte a batata em rodelas e frite com óleo, virando, até ficar dourada.',
       prato: () => [[-28, -20], [26, -22], [0, 14], [-34, 30], [34, 30]].map(([x, y], k) => em(x, y, I('batata').pedaco(2), .75, k * 40)).join('') },
     { id: 'queijoQuente', passos: [[['pao', 'queijo'], 'cortar'], [['pao:fatia', 'queijo:fatia'], 'frigideira']], nome: 'queijo quente', tem: c => c.pao && c.queijo && c.tipos === 2,
@@ -87,6 +90,7 @@
       if (!c[p.ing]) { c[p.ing] = 0; c.tipos++; }
       c[p.ing]++; c.total++;
       if (p.forma === 'bolo') c.bolo = (c.bolo || 0) + 1;
+      if (p.forma === 'palito') c.palito = (c.palito || 0) + 1;
       if (p.ing === 'ovo') { const k = p.forma === 'mexido' ? 'ovoMexido' : 'ovoFrito'; c[k] = (c[k] || 0) + 1; }
     });
     return c;

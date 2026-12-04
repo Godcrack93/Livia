@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Os pais da Pipoca (motor de bonecos)</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  html, body { overflow: auto !important; height: auto !important; position: static !important; }
+  body { margin: 0; padding: 18px; background: #F3E9DA; font-family: Fredoka, sans-serif; color: #3A2A5A; width: 1564px; }
+  h2 { margin: 6px 0 8px; font-size: 26px; }
+  .cena-pais { position: relative; height: 760px; background: #FFF4E6; border-radius: 26px; overflow: hidden; }
+  .chao { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #E8C9A0; border-top: 4px solid #C9A274; }
+  .boneco { position: absolute; bottom: 42px; }
+  .boneco svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .nome { position: absolute; bottom: 8px; font-size: 24px; font-weight: 700; transform: translateX(-50%); }
+  .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .botoes button { font: 600 18px Fredoka, sans-serif; padding: 8px 14px; border-radius: 14px; border: 3px solid #3A2A5A; background: #fff; cursor: pointer; }
+  .tira { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pose { background: #fff; border-radius: 18px; padding: 6px; text-align: center; width: 176px; }
+  .pose svg { width: 166px; height: 232px; }
+  .pose p { margin: 0; font-size: 15px; }
+  .vistas .pose { width: 236px; } .vistas .pose svg { width: 226px; height: 316px; }
+</style>
+</head>
+<body>
+<!-- A folha dos pais da Pipoca: os dois vivos ao lado da Pipoca (mesma escala) e todas as poses paradas.
+     ?semBotoes: sem a fileira de botões (para a foto). -->
+<h2>A Mamãe Canjica, a Pipoca e o Papai Paçoca (mesma escala)</h2>
+<div class="cena-pais" id="cenaPais"><div class="chao"></div>
+  <div class="boneco" id="mae" style="left: 210px; width: 480px; height: 672px"></div>
+  <div class="boneco" id="pip" style="left: 610px; width: 400px; height: 432px; bottom: 54px"></div>
+  <div class="boneco" id="pai" style="left: 920px; width: 480px; height: 672px"></div>
+  <div class="nome" style="left: 450px">Mamãe Canjica</div>
+  <div class="nome" style="left: 810px">Pipoca</div>
+  <div class="nome" style="left: 1160px">Papai Paçoca</div>
+</div>
+<div class="botoes" id="botoes"></div>
+<h2>As três vistas: de frente, de perfil (para os dois lados) e de costas</h2>
+<div class="tira vistas" id="vistas"></div>
+<h2>O joinha novo (todos os personagens)</h2>
+<div class="tira vistas" id="joias"></div>
+<h2>Mamãe Canjica: as poses</h2>
+<div class="tira" id="tiraMae"></div>
+<h2>Papai Paçoca: as poses</h2>
+<div class="tira" id="tiraPai"></div>
+<script src="../js/nucleo.js"></script>
+<script src="../js/arte.js"></script>
+<script src="../js/pipoca.js"></script>
+<script src="../js/boneco.js"></script>
+<script src="../js/personagens/capi.js"></script>
+<script src="../js/personagens/pais.js"></script>
+<script>
+  const pip = PC.pipoca.criar(document.getElementById('pip'), { pose: 'feliz' });
+  const mae = PC.boneco.criar('canjica', document.getElementById('mae'), { pose: 'acena' });
+  const pai = PC.boneco.criar('pacoca', document.getElementById('pai'), { pose: 'normal' });
+  Object.assign(window, { pip, mae, pai });
+  const botoes = document.getElementById('botoes');
+  const botao = (texto, fn) => { const b = document.createElement('button'); b.textContent = texto; b.onclick = fn; botoes.appendChild(b); };
+  PC.boneco.poses('canjica').forEach(nome => botao(nome, () => { mae.pose(nome); pai.pose(nome); }));
+  botao('falar', () => { mae.falar(true); pai.falar(true); setTimeout(() => { mae.falar(false); pai.falar(false); }, 2500); });
+  botao('pular', () => { mae.pular(24); pai.pular(24); });
+  if (new URLSearchParams(location.search).has('semBotoes')) botoes.style.display = 'none';
+  const cartao = (onde, svg, nome, espelha) => { const d = document.createElement('div'); d.className = 'pose'; d.innerHTML = svg + '<p>' + nome + '</p>'; if (espelha) d.firstChild.style.transform = 'scaleX(-1)'; document.getElementById(onde).appendChild(d); };
+  ['canjica', 'pacoca'].forEach(nome => {
+    cartao('vistas', PC.boneco.svg(nome, 'solta'), 'de frente');
+    cartao('vistas', PC.pais.perfil(nome), 'perfil (direita)');
+    cartao('vistas', PC.pais.perfil(nome), 'perfil (esquerda)', true);
+    cartao('vistas', PC.pais.costas(nome), 'de costas');
+  });
+  cartao('joias', PC.pipoca.svg('joia'), 'Pipoca'); cartao('joias', PC.boneco.svg('capi', 'joia'), 'Capi');
+  cartao('joias', PC.boneco.svg('canjica', 'joia'), 'Mamãe'); cartao('joias', PC.boneco.svg('pacoca', 'joia'), 'Papai');
+  [['canjica', 'tiraMae'], ['pacoca', 'tiraPai']].forEach(([nome, onde]) => {
+    const tira = document.getElementById(onde);
+    PC.boneco.poses(nome).forEach(p => {
+      const d = document.createElement('div'); d.className = 'pose';
+      d.innerHTML = PC.boneco.svg(nome, p) + '<p>' + p + '</p>';
+      tira.appendChild(d);
+    });
+  });
+</script>
+</body>
+</html>

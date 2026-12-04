@@ -34,3 +34,32 @@ A decidir junto: a tela da coleção continua se chamando "álbum"? (A sugestão
 - Nenhuma fala nova foi criada na Casa da Pipoca (etapas 1 a 5 e ajustes de 12/11/2026): as reações usam só sons e
   falas que já tinham gravação.
 - As falas das estações de desafio vão mudar com a revisão em andamento (outra sessão): ver o que ela anotar.
+
+## 3. O motor da história (capítulo 1, 01/12/2026)
+
+Falas novas da Pipoca em `js/historia.js` (`PC.historia.FALA`). Sem gravação, aparecem só no balão.
+
+| Chave | Fala |
+|---|---|
+| `chegada` | Chegamos na casa nova! Quanta caixa! |
+| `novaCaixa` | Uma caixa da mudança! O que será que tem dentro? |
+| `outroDia` | Essa caixa é para outro dia! |
+| `cheia` | Tudo no baú! Agora é só arrumar. |
+| `noite` | Já está de noite. Que sono! |
+| `bomDia` + dia | Bom dia! Segunda! (um áudio por dia: Domingo, Segunda, Terça, Quarta, Quinta, Sexta, Sábado) |
+| `fim` | A casa nova está arrumadinha! |
+
+## 4. A introdução (01/12/2026)
+
+Narração (hoje aparece só escrita, no alto da tela), em `js/telas/intro.js`:
+
+| Cena | Fala |
+|---|---|
+| 1 | Esta é a Pipoca! |
+| 2 | Ela mora com a Mamãe e o Papai. |
+| 3 | Hoje é dia de mudança! |
+| 3 | Tchau, apartamento! Vamos para a casa nova. |
+| 4 | Lá vai a família, com o caminhão da mudança atrás! |
+| 4 | Olha a escola nova da Pipoca! |
+| 5 | Chegamos! Esta é a casa nova. |
+| 5 | Vamos entrar? |

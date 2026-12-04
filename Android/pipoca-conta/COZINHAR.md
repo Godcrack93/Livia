@@ -317,3 +317,11 @@ A cor do suco hoje e a media simples das cores dos ingredientes (`COR_DE` e `mis
 ## 23. Bife e milho liberados (01/12/2026)
 
 A dona pediu: o bife entra no liquidificador e na tigela, e o milho entra na tigela (antes eram recusados por escolha minha). Suco com bife continua sendo "suco maluco" (so banana, cenoura e tomate dao a receita de suco).
+
+## 24. Carne em tiras, batata frita e o copo mostrando a comida como ela esta (01/12/2026)
+
+- **A carne corta-se em tiras** (4), com a faca ou com toques, na tabua; a tira sai como o bife esta (cru ou ja cozido). Forma nova `tira` (`cortavel` e `cortar` em `mundo.js`).
+- **Cortador de palitos** (utensilio novo do preparo, ao lado dos temperos): levado ate uma batata inteira na tabua, encaixa nela, aperta e ela vira 8 palitos de uma vez. Forma nova `palito` (`cortarEmPalitos`; `passoCortador` em `tela.js`). Receita nova: **batata frita** (13 no caderno); a batata dourada continua sendo a de rodelas.
+- Os desenhos dos cortes novos (de cima e de lado) e o cortador estao em `ingredientes-cortes.js`.
+- **No liquidificador e na tigela a comida aparece como esta:** a carne assada entra assada (antes aparecia sempre crua). O mundo guarda o estado de cada coisa que entrou (`liqui.estados`, `tigela.estados`).
+- **A massa no liquidificador** parecia nao fazer nada: virava uma faixa clarinha parada no fundo. Agora um fio grosso cai da boca do copo e o caldo amarelo sobe, com a beirada mais escura e um brilho.

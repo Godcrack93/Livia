@@ -119,6 +119,7 @@
     ['faca', 'preparo', LP.faca, [-50, 0], [-118, 0, 182, 2, 22], () => A.faca()],
     ['sal', 'preparo', LP.sal, [0, -34], [0, -34, 42], () => A.tempero(false)],
     ['pimenta', 'preparo', LP.pimenta, [0, -34], [0, -34, 42], () => A.tempero(true)],
+    ['palitos', 'preparo', LP.palitos, [0, 0], [0, -14, 74], () => A.cortadorDePalitos()],
   ];
 
   // ======================================================================== as figurinhas (cada SVG vira uma imagem)
@@ -349,12 +350,13 @@
         else if (tipo === 'noForno') { tocar('encaixar'); abreAte = m.t + .55; }                 // (a porta fica aberta um instante e fecha)
         else if (tipo === 'saiuDoForno') { if (d.n) tocar('plim'); abreAte = m.t + .9; }
         else if (tipo === 'serviu' && d.pan === 'forno') abreAte = m.t + .8;
-        else if (tipo === 'cortou') { tocar('corte'); if (noPreparo) fx.respingo(p.x, p.y, '#FFE9B0', 3); }
+        else if (tipo === 'cortou') { tocar('corte'); if (noPreparo) fx.respingo(p.x, p.y, p.ing === 'bife' ? '#F2A0A8' : '#FFE9B0', 3); }
+        else if (tipo === 'palitos') { tocar('corte'); tocar('flop'); if (noPreparo) fx.respingo(p.x, p.y, '#FFF3C4', 8); pipoca('feliz', 1000); }
         else if (tipo === 'ovo') { tocar('ovoQuebra'); if (noFogao) fx.respingo(d.x, d.y, '#FFF6D8', 6); }
         else if (tipo === 'despejou') tocar(d.ing === 'milho' ? 'chocalho' : 'gole');
         else if (tipo === 'mexido') pipoca('joia', 1200);
         else if (tipo === 'derreteu') { tocar('tss'); if (noFogao) fx.vapor(p.x, p.y); }
-        else if (tipo === 'noLiqui') { tocar('flop'); porNaJarra(p.ing, p.forma, p.x); }
+        else if (tipo === 'noLiqui') { tocar('flop'); porNaJarra(p.ing, p.forma, p.x, p.forma === 'inteiro' ? 0 : Math.max(p.ck[0], p.ck[1])); }
         else if (tipo === 'escorre') { if (telaAgora === 'fogao' && Math.random() < .5) fx.grao(d.pan.x - 110, d.pan.y + 96, d.pan.agua > .04 ? '#8FD3F2' : '#FFD23F', null); }
         else if (tipo === 'naoCoube') { tocar('quase'); pipoca('pensa', 1000); }
         else if (tipo === 'naTigela') { tocar(p.ing === 'ovo' ? 'ovoQuebra' : 'flop'); if (noPreparo) fx.respingo(LP.tigela.x, LP.tigela.y, p.ing === 'ovo' ? '#FFF6D8' : m.corDe([p.ing]), 4); }
@@ -527,13 +529,13 @@
         p.vx = d.vx * k * .6; p.vy = d.vy * k * .6; p.vz = 0; p.semVirar = true; p.em = null;
         const onde = m.ondeCai(p.x, p.y, p.r, p.tela);
         // um toque no legume inteiro que está na tábua: corta uma fatia (para quem ainda não usa a faca)
-        if (toque && p.forma === 'inteiro' && p.fatias && onde === 'tabua') { m.cortar(p); return; }
+        if (toque && m.cortavel(p) && onde === 'tabua') { m.cortar(p); return; }
       }
 
       // ---------------------------------------------------------------- os utensílios na mão
       function usarFerramenta(d, q) {
         const f = d.alvo;
-        if (f.id === 'faca') { f.dedo = { x: q.x + d.dx, y: q.y + d.dy }; return; }      // (quem leva a faca é passoFaca)
+        if (f.id === 'faca' || f.id === 'palitos') { f.dedo = { x: q.x + d.dx, y: q.y + d.dy }; return; }      // (quem leva a faca e o cortador são passoFaca e passoCortador)
         f.x = q.x + d.dx; f.y = q.y + d.dy;
         const v = hip(d.vx, d.vy);
         if (f.id === 'colher') { const c = pontoDe(f, 0, -116); m.mexer(c.x, c.y, 34 * f.k, d.vx, d.vy); }
@@ -562,7 +564,7 @@
         const d = f.dedo || (f.dedo = { x: f.x, y: f.y }), alc = LAMINA * f.k, cx = d.x, cy = d.y - alc;
         let alvo = null, dm = 1e9;
         for (const p of m.pecas) {
-          if (p.forma !== 'inteiro' || !p.fatias || p.em !== 'tabua' || p.pega || p.z > 0) continue;
+          if (!m.cortavel(p) || p.em !== 'tabua' || p.pega || p.z > 0) continue;
           const q = hip(cx - p.x, cy - p.y);
           if (q < p.r + (f.alvo === p ? 90 : 46) && q < dm) { dm = q; alvo = p; }      // (encaixada, só solta se o dedo for longe)
         }
@@ -582,10 +584,33 @@
         f.rot += (rot - f.rot) * Math.min(1, dt * 24);
         f.alto += (1 - f.alto) * Math.min(1, dt * 12);
       }
+      /* O CORTADOR DE PALITOS na mão. Como a faca, anda com o dedo e ENCAIXA sozinho na batata inteira que está na tábua
+         quando chega perto dela; encaixado, APERTA (desce e amassa um instante) e a batata sai em palitos, de uma vez. Só
+         serve para a batata. */
+      function passoCortador(f, dt) {
+        const d = f.dedo || (f.dedo = { x: f.x, y: f.y });
+        let alvo = null, dm = 1e9;
+        for (const p of m.pecas) {
+          if (p.ing !== 'batata' || p.forma !== 'inteiro' || !p.fatias || p.em !== 'tabua' || p.pega || p.z > 0) continue;
+          const q = hip(d.x - p.x, d.y - p.y);
+          if (q < p.r + (f.alvo === p ? 100 : 60) && q < dm) { dm = q; alvo = p; }
+        }
+        f.alvo = alvo;
+        let tx = d.x, ty = d.y;
+        if (alvo) {
+          tx = alvo.x; ty = alvo.y;
+          if (hip(f.x - tx, f.y - ty) < 16) { f.fase = (f.fase || 0) + dt / .34; if (f.fase >= 1) { m.cortarEmPalitos(alvo); f.alvo = null; f.fase = 0; f.aperto = .22; } } else f.fase = 0;
+        } else f.fase = 0;
+        const k = Math.min(1, dt * 16);
+        f.x += (tx - f.x) * k; f.y += (ty - f.y) * k;
+        f.aperto = Math.max(0, (f.aperto || 0) - dt);
+        f.alto += ((alvo ? 1 - (f.fase || 0) * 1.6 : 1) - f.alto) * Math.min(1, dt * 18);         // (encaixado, ele DESCE em cima da batata)
+      }
       /** os utensílios a cada quadro: quem está solto volta para o lugar; o óleo e a jarra despejam quando estão por cima de uma panela */
       function passoFerramentas(dt) {
         for (const f of FERR) {
           if (f.id === 'faca' && f.pega) { passoFaca(f, dt); continue; }
+          if (f.id === 'palitos' && f.pega) { passoCortador(f, dt); continue; }
           let rotAlvo = f.casa.rot || 0;
           if (f.pega) {
             const pan = m.panelas.find(o => hip(f.x - o.x - 40 * f.k, f.y - 70 * f.k - o.y) < o.R + 20);
@@ -680,14 +705,14 @@
         frigideira: () => A.lambidas(2, 0, 150) + A.frigideira({ semSombra: true }), panela: () => A.lambidas(2, 0, 135) + A.panela({ semSombra: true }),
         cortar: () => A.tabua() + `<g transform="translate(34 30) rotate(-58) scale(.9)">${A.faca()}</g>`,
         oleo: () => A.oleo(), manteiga: () => A.manteigueira(), tampa: () => A.tampa({ semSombra: true }), colher: () => A.colher(), espatula: () => A.espatula(),
-        sineta: () => A.sineta(), massa: () => COZ.ING.panqueca.inteiro(),
+        sineta: () => A.sineta(), massa: () => COZ.ING.panqueca.inteiro(), palitos: () => A.cortadorDePalitos(),
       };
       const iconeFeito = {};
       /** a figurinha `nome` (um ICONE, 'ing', 'ing:fatia' ou um svg já pronto em `desenho`) como um <svg> justo no desenho */
       function icone(nome, desenho) {
         if (!desenho && iconeFeito[nome]) return iconeFeito[nome];
         const partes = nome.split(':'), g = COZ.ING[partes[0]];
-        const dentro = desenho || (ICONES[nome] ? ICONES[nome]() : g ? (partes[1] === 'fatia' ? g.pedaco(0) : g.inteiro()) : '');
+        const dentro = desenho || (ICONES[nome] ? ICONES[nome]() : g ? (partes[1] === 'fatia' ? g.pedaco(0) : partes[1] && g[partes[1]] ? g[partes[1]](0) : g.inteiro()) : '');
         const medidor = document.createElementNS(NS, 'svg');
         medidor.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:visible;visibility:hidden');
         medidor.innerHTML = `<g>${dentro}</g>`;
@@ -865,7 +890,8 @@
         const P = pivoDe(f), a = f.rot * Math.PI / 180, px = P.x, py = P.y - f.alto * 10;
         const c = Math.cos(a), s = Math.sin(a), ox = -f.pivo[0] * f.k, oy = -f.pivo[1] * f.k;
         if (f.id === 'tampa') fig('tampa:sombra', f.x + 9 + f.alto * 14, f.y + 11 + f.alto * 18, 0, 1, 1, .17);
-        fig(f.id, px + ox * c - oy * s, py + ox * s + oy * c, (f.rot - (f.casa.rot || 0)) * Math.PI / 180);
+        const am = f.aperto > 0 ? 1 - Math.sin(f.aperto / .22 * Math.PI) * .1 : 1;                 // (o cortador amassa um instante quando corta)
+        fig(f.id, px + ox * c - oy * s, py + ox * s + oy * c, (f.rot - (f.casa.rot || 0)) * Math.PI / 180, am, 2 - am);
       }
       const opc = { suave: true, oleo: true, quente: true, agua: true, miudos: true, nuvens: true, lambe: true };
       /** o que fica por cima de tudo numa tela: os miúdos, a comida no ar, o que está na mão e as nuvens */
@@ -878,11 +904,11 @@
       }
       /** a figurinha de uma comida que foi posta no liquidificador ou na tigela (a de verdade: a fatia, o legume inteiro...),
        *  encolhida para caber num círculo de raio r. (O ovo inteiro, lá dentro, já aparece quebrado.) */
-      function miniatura(ing, forma, x, y, r, rot = 0, op = 1) {
+      function miniatura(ing, forma, x, y, r, rot = 0, op = 1, estado = 0) {
         const g = COZ.ING[ing];
         if (!g) return;
         if (ing === 'ovo' && forma === 'inteiro') forma = 'pedaco';
-        const chave = forma === 'inteiro' || !g[forma] ? ing + ':inteiro' : ing + ':' + forma + ':0', s = figs[chave];
+        const chave = forma === 'inteiro' || !g[forma] ? ing + ':inteiro' : ing + ':' + forma + ':' + lim(Math.floor(estado), 0, 4), s = figs[chave];
         if (!s) return;
         // (cabe pelo tamanho REAL do desenho, o lado maior: a cenoura inteira é comprida e, medida pelo raio, saía do copo)
         fig(chave, x, y, rot, Math.min(1.5, 2 * r / Math.max(s.w - 20, s.h - 20)), undefined, op);
@@ -902,6 +928,7 @@
            - o BIFE entra também (a cozinha é livre): o suco fica marrom e a Pipoca acha maluco;
            - a tigelinha de MASSA: despeja — vira um caldo no fundo do copo (caldos), e não uma tigela lá dentro. */
       const caldos = [];
+      let despejo = -9, caldoAlto = 0;       // quando a massa começou a ser despejada; a altura do caldo agora (sobe aos poucos)
       let tampa = 0, tampaAte = 0;           // quanto a tampa do copo está aberta (0 a 1); fica aberta até (m.t)
       let naJarra = 0;                       // quantas coisas do mundo já estão representadas aqui
       function corpoNaJarra(chave, xMundo, k = 1, atraso = 0) {
@@ -910,20 +937,21 @@
         jarra.push({ nasceu: m.t, chave, esc, r: curto / 2 * esc * .86, x: lim(xMundo - LP.liquidificador.x, -26 * KL, 26 * KL) + (Math.random() - .5) * 20, y: -238 * KL - atraso * 500, vx: (Math.random() - .5) * 90, vy: 160,
           a: comprido ? (w > h ? 1.5708 : 0) + (Math.random() - .5) * .35 : Math.random() * 6.283, w: comprido ? 0 : (Math.random() - .5) * 7, comprido });
       }
-      function porNaJarra(ing, forma, xMundo) {
+      function porNaJarra(ing, forma, xMundo, estado = 0) {
         const g = COZ.ING[ing];
         naJarra++;
         if (!g) return;
         if (ing === 'milho' && forma === 'inteiro') { for (let k = 0; k < 14; k++) corpoNaJarra('milho:pedaco:0', xMundo, 1.25, k * .05); tocar('chocalho'); return; }
-        if (ing === 'panqueca' && forma === 'inteiro') { caldos.push('#FFE9A8'); tocar('gole'); return; }
+        if (ing === 'panqueca' && forma === 'inteiro') { caldos.push('#F3CF6E'); despejo = m.t; tocar('gole'); tocar('splash'); return; }
         if (ing === 'ovo' && forma === 'inteiro') { corpoNaJarra('ovo:pedaco:0', xMundo, .8); tocar('ovoQuebra'); return; }
-        corpoNaJarra(forma === 'inteiro' || !g[forma] ? ing + ':inteiro' : ing + ':' + forma + ':0', xMundo);
+        // (como ela ESTÁ: a carne assada entra assada, e não crua)
+        corpoNaJarra(forma === 'inteiro' || !g[forma] ? ing + ':inteiro' : ing + ':' + forma + ':' + lim(Math.floor(estado), 0, 4), xMundo);
       }
       /** a pilha de dentro do copo ainda deixa essa coisa passar pela boca? (o mundo pergunta antes de deixar entrar) */
       m.cabeNoCopo = p => {
         const g = COZ.ING[p.ing], chave = p.forma === 'inteiro' || !g[p.forma] ? p.ing + ':inteiro' : p.ing + ':' + p.forma + ':0', s = figs[chave];
         const alto = p.forma === 'inteiro' && (p.ing === 'milho' || p.ing === 'panqueca') ? 36 * KL : s ? Math.min(s.w, s.h) - 20 : 60;
-        let topo = -84 * KL - Math.min(150, 34 * caldos.length) * KL;
+        let topo = -84 * KL - Math.min(150, 46 * caldos.length) * KL;
         // (só o que já ASSENTOU: o que acabou de entrar ainda está lá em cima, caindo, e não é pilha. Antes contava, o copo
         // parecia cheio logo depois de cada coisa cair, e a tábua desistia de despejar no meio)
         jarra.forEach(o => { if (m.t - o.nasceu > .7 && Math.abs(o.vy) < 260) topo = Math.min(topo, o.y - o.r); });
@@ -947,8 +975,9 @@
         if (quer && tampa < .05 && telaAgora === 'preparo') tocar('clique');
         tampa += ((quer ? 1 : 0) - tampa) * Math.min(1, dt * (quer ? 16 : 8));
         if (!quer && tampa < .02) tampa = 0;
-        if (!lq.ings.length) { jarra.length = 0; caldos.length = 0; naJarra = 0; return; }
-        while (naJarra < lq.ings.length) porNaJarra(lq.ings[naJarra], (lq.formas || [])[naJarra] || 'pedaco', LP.liquidificador.x);   // (posto por fora, sem cair)
+        caldoAlto += (Math.min(150, 46 * caldos.length) - caldoAlto) * Math.min(1, dt * 4);
+        if (!lq.ings.length) { jarra.length = 0; caldos.length = 0; naJarra = 0; caldoAlto = 0; return; }
+        while (naJarra < lq.ings.length) porNaJarra(lq.ings[naJarra], (lq.formas || [])[naJarra] || 'pedaco', LP.liquidificador.x, (lq.estados || [])[naJarra] || 0);   // (posto por fora, sem cair)
         for (let v = 0; v < 2; v++) {
           const h = dt / 2;
           jarra.forEach((o, k) => {
@@ -981,11 +1010,16 @@
           solto(); ctx.save();
           ctx.beginPath(); ctx.moveTo(x - 47 * KL, y - 240 * KL); ctx.lineTo(x + 47 * KL, y - 240 * KL); ctx.lineTo(x + 37 * KL, y - 81 * KL); ctx.lineTo(x - 37 * KL, y - 81 * KL); ctx.closePath(); ctx.clip();
           const u = bate ? lim(1 - lq.batendo / 2.2, 0, 1) : 0;
-          if (caldos.length && !bate) {                               // a massa despejada: um caldo no fundo
-            const alto = Math.min(150, 34 * caldos.length) * KL, lg = (38 + 12 * alto / (162 * KL)) * KL;
-            solto(); ctx.fillStyle = caldos[0]; ctx.globalAlpha = .96;
-            ctx.beginPath(); ctx.moveTo(x - lg, y - 82 * KL - alto); ctx.quadraticCurveTo(x, y - 82 * KL - alto - 7, x + lg, y - 82 * KL - alto); ctx.lineTo(x + 38 * KL, y - 82 * KL); ctx.lineTo(x - 38 * KL, y - 82 * KL); ctx.closePath(); ctx.fill();
-            ctx.globalAlpha = 1;
+          if (caldos.length && !bate) {
+            /* a MASSA despejada: um fio grosso cai da boca do copo por meio segundo, e o caldo amarelo sobe no fundo, com a
+               beirada de cima mais escura e um brilho (antes era uma faixa clarinha parada, que nem se via) */
+            const alto = caldoAlto * KL, lg = (38 + 12 * alto / (162 * KL)) * KL, topo = y - 82 * KL - alto, caindo = m.t - despejo < .55;
+            solto();
+            if (caindo) { const larg = 16 * KL * Math.sin(Math.min(1, (m.t - despejo) / .55) * Math.PI) + 6; ctx.fillStyle = caldos[0]; ctx.fillRect(x - larg / 2 + Math.sin(m.t * 30) * 2, y - 240 * KL, larg, 240 * KL - 82 * KL - alto + 6); }
+            ctx.fillStyle = caldos[0]; ctx.globalAlpha = .97;
+            ctx.beginPath(); ctx.moveTo(x - lg, topo); ctx.quadraticCurveTo(x, topo - (caindo ? 12 : 6), x + lg, topo); ctx.lineTo(x + 38 * KL, y - 82 * KL); ctx.lineTo(x - 38 * KL, y - 82 * KL); ctx.closePath(); ctx.fill();
+            ctx.globalAlpha = 1; ctx.strokeStyle = '#D9A93C'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - lg, topo); ctx.quadraticCurveTo(x, topo - (caindo ? 12 : 6), x + lg, topo); ctx.stroke();
+            ctx.strokeStyle = '#FFF3C4'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - lg * .6, topo + 14); ctx.lineTo(x - lg * .15, topo + 12); ctx.stroke();
           }
           jarra.forEach(o => fig(o.chave, x + o.x, y + o.y, o.a, o.esc * (1 - u * .55), undefined, Math.max(0, 1 - u * 1.4)));
           if (bate) {
@@ -1005,7 +1039,7 @@
       function pintarTigela() {
         const G = LP.tigela, ings = m.tigela.ings;
         if (ings.length) {
-          ings.forEach((ing, k) => { const a = k * 1.05 + .4, d = ings.length > 1 ? 30 : 0; miniatura(ing, (m.tigela.formas || [])[k] || 'pedaco', G.x + Math.cos(a) * d, G.y + Math.sin(a) * d, 30, k * 1.3); });
+          ings.forEach((ing, k) => { const a = k * 1.05 + .4, d = ings.length > 1 ? 30 : 0; miniatura(ing, (m.tigela.formas || [])[k] || 'pedaco', G.x + Math.cos(a) * d, G.y + Math.sin(a) * d, 30, k * 1.3, 1, (m.tigela.estados || [])[k] || 0); });
         }
         if (m.t < dicaOvo) {
           const u = dicaOvo - m.t, pisca = .55 + .45 * Math.sin(m.t * 9);

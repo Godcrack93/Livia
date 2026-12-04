@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>O motor de andar de lado</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  html, body { overflow: auto !important; height: auto !important; position: static !important; }
+  body { margin: 0; padding: 18px; background: #F3E9DA; font-family: Fredoka, sans-serif; color: #3A2A5A; width: 1564px; }
+  h2 { margin: 6px 0 8px; font-size: 26px; }
+  .esteira { position: relative; height: 560px; background: #FFF4E6; border-radius: 26px; overflow: hidden; }
+  .chao { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: #E8C9A0; border-top: 4px solid #C9A274; }
+  .marcas { position: absolute; left: -200px; bottom: 30px; width: 2400px; height: 12px;
+    background: repeating-linear-gradient(90deg, #C9A274 0 40px, transparent 40px 200px); }
+  .ator { position: absolute; left: 0; top: 0; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .botoes button { font: 600 18px Fredoka, sans-serif; padding: 8px 14px; border-radius: 14px; border: 3px solid #3A2A5A; background: #fff; cursor: pointer; }
+  .tira { display: flex; gap: 4px; background: #fff; border-radius: 18px; padding: 8px; margin-bottom: 10px; }
+  .tira .q { position: relative; flex: 1; text-align: center; font-size: 14px; }
+  .tira .q > div { margin: 0 auto; }
+</style>
+</head>
+<body>
+<!-- O motor de andar de lado (personagens/andar.js): os três andando de verdade, com o pé plantado (as marcas do chão
+     ficam paradas debaixo do pé de apoio), e as tiras de quadros de um ciclo. ?tiras: só as tiras (para a foto). -->
+<h2>Os três andando (o chão não escorrega debaixo do pé)</h2>
+<div class="esteira" id="esteira"><div class="chao"></div><div class="marcas"></div></div>
+<div class="botoes" id="botoes"></div>
+<h2 class="g">A virada de verdade: a cabeça gira e o corpo vai em estágios</h2>
+<div class="esteira g" id="giros" style="height:520px"><div class="chao"></div></div>
+<div class="botoes g" id="botoesG"></div>
+<h2 class="g2">A virada em 9 ângulos (de frente até de costas)</h2>
+<div id="tirasG"></div>
+<h2>Um ciclo em 8 quadros (contato, descida, passagem, impulso; e a outra perna)</h2>
+<div id="tiras"></div>
+<script src="../js/nucleo.js"></script>
+<script src="../js/arte.js"></script>
+<script src="../js/pipoca.js"></script>
+<script src="../js/boneco.js"></script>
+<script src="../js/personagens/andar.js"></script>
+<script src="../js/personagens/pais.js"></script>
+<script>
+  const par = new URLSearchParams(location.search), A = PC.andante;
+  const CHAO = 490, ALT = { canjica: 400, pacoca: 400, pipoca: 258 };
+  const esteira = document.getElementById('esteira');
+  /** um andante posto pelos pés em (x, CHAO), que anda de verdade pela esteira e volta quando chega na beirada */
+  function ator(nome, x) {
+    const el = document.createElement('div'); el.className = 'ator';
+    esteira.appendChild(el);
+    const b = A.criar(nome, el), M = b.medidas, alt = ALT[nome] * M.alt, larg = ALT[nome] * M.larg;
+    el.style.width = larg + 'px'; el.style.height = alt + 'px';
+    const k = alt / +el.firstChild.getAttribute('viewBox').split(' ')[3];      // px por unidade do desenho
+    const a = { b, x, nome };
+    const por = () => { el.style.transform = `translate(${a.x - larg / 2}px, ${CHAO - alt * M.pe}px)`; };
+    b.aoAndar = dx => { a.x += dx * k; if (a.x > 1480) b.virar(-1); if (a.x < 90) b.virar(1); por(); };
+    por();
+    return a;
+  }
+  const atores = par.has('tiras') ? [] : [ator('canjica', 300), ator('pipoca', 700), ator('pacoca', 1100)];
+  window.atores = atores;
+  const botoes = document.getElementById('botoes');
+  const botao = (texto, fn) => { const b = document.createElement('button'); b.textContent = texto; b.onclick = fn; botoes.appendChild(b); };
+  let andando = false, carga = false;
+  botao('andar / parar', () => { andando = !andando; atores.forEach(a => a.b.velocidade(andando ? 1 : 0)); });
+  botao('devagar', () => atores.forEach(a => a.b.velocidade(.5)));
+  botao('carregar peso', () => { carga = !carga; atores.forEach(a => a.b.carregar(carga)); });
+  botao('boca aberta', () => atores.forEach(a => a.b.boca('abre')));
+  botao('sorrir', () => atores.forEach(a => a.b.boca('sorri')));
+  botao('virar', () => atores.forEach(a => A.virada(a.b.el, () => a.b.virar(-a.b.direcao()))));
+  if (par.has('tiras')) { esteira.style.display = 'none'; botoes.style.display = 'none'; document.querySelector('h2').style.display = 'none'; }
+  // ---- a virada: os três em pé, e os botões levam cada um a um lado
+  const caixaG = (nome, onde, alt, x, y) => { const G = document.createElement('div'); onde.appendChild(G); const b = A.giro(nome, G); G.style.height = alt + 'px'; G.style.width = alt * (nome === 'pipoca' ? 250 / 270 : 300 / 420) + 'px'; if (x != null) { G.style.position = 'absolute'; G.style.left = x + 'px'; G.style.top = y + 'px'; } return b; };
+  const gs = par.has('tiras') || par.has('giros') ? [] : [caixaG('canjica', document.getElementById('giros'), 400, 220, 66), caixaG('pipoca', document.getElementById('giros'), 258, 660, 204), caixaG('pacoca', document.getElementById('giros'), 400, 1000, 66)];
+  window.gs = gs;
+  [['de frente', 0], ['para a direita', 90], ['de costas', 180], ['para a esquerda', -90]].forEach(([t, a]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => gs.forEach(g => g.virar(a)); document.getElementById('botoesG').appendChild(b); });
+  { const b = document.createElement('button'); b.textContent = 'só a cabeça para a direita'; b.onclick = () => gs.forEach(g => g.cabeca(g.olha() + 60)); document.getElementById('botoesG').appendChild(b); }
+  if (par.has('giros')) {
+    document.querySelectorAll('h2:not(.g2), .esteira, .botoes, #tiras').forEach(e => { e.style.display = 'none'; });
+    ['canjica', 'pacoca', 'pipoca'].forEach(nome => {
+      const t = document.createElement('div'); t.className = 'tira';
+      for (let q = 0; q < 9; q++) { const c = document.createElement('div'); c.className = 'q'; const b = caixaG(nome, c, nome === 'pipoca' ? 150 : 230); b.el.style.margin = '0 auto'; b.angulo(q * 22.5); c.appendChild(document.createTextNode(q * 22.5 + '°')); t.appendChild(c); }
+      document.getElementById('tirasG').appendChild(t);
+    });
+  } else if (par.has('tiras')) document.querySelectorAll('.g, .g2').forEach(e => { e.style.display = 'none'; });
+  // as tiras: 8 instantes do ciclo, parados
+  const tiras = document.getElementById('tiras');
+  (par.has('giros') ? [] : [['canjica', 0], ['pacoca', 0], ['pipoca', 0], ['pacoca', 1]]).forEach(([nome, carga]) => {
+    const t = document.createElement('div'); t.className = 'tira';
+    for (let q = 0; q < 8; q++) {
+      const c = document.createElement('div'); c.className = 'q';
+      const d = document.createElement('div'); c.appendChild(d);
+      const b = A.criar(nome, d), M = b.medidas, alt = (nome === 'pipoca' ? 150 : 230);
+      d.style.width = alt * M.alt * M.larg / M.alt + 'px'; d.style.height = alt * M.alt + 'px';
+      b.posar(q / 8, 1, carga);
+      c.appendChild(document.createTextNode((carga ? 'com peso · ' : '') + ['contato', 'descida', 'passagem', 'impulso'][q % 4]));
+      t.appendChild(c);
+    }
+    tiras.appendChild(t);
+  });
+</script>
+</body>
+</html>

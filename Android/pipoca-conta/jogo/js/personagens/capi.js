@@ -73,7 +73,7 @@
       d: { eMao: 'aberta', dMao: 'aberta' }, entrada: 'pulinho',
     },
     joia: {
-      p: { dX: 240, dY: 236, dCurva: 10, dGira: 33, palD: 1, fecCurva: 1, cabRot: 5, bAbre: .5, bLarg: 13, bSorriso: 1.1, corar: .8, corpoX: 2, eX: 142, eY: 296, eCurva: 22 },
+      p: { dX: 244, dY: 210, dCurva: 10, dGira: 33, palD: 1, fecCurva: 1, cabRot: 5, bAbre: .5, bLarg: 13, bSorriso: 1.1, corar: .8, corpoX: 2, eX: 142, eY: 296, eCurva: 22 },
       d: { dMao: 'joia' },
       ciclo(t, o) { o.dY = -5 * Math.abs(Math.sin(t * 4)); },
     },

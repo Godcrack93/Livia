@@ -218,7 +218,7 @@
       // (o sal e a pimenta acima da tábua; a tigela à direita da faca; o liquidificador, maior, no canto de cima à direita)
       // (a Pipoca não fica mais aqui: a LIXEIRA, grande, tomou o canto dela, e tudo o que despeja pode ser esvaziado nela)
       tabua: { x: 360, y: 428, k: 1.45 }, faca: { x: 660, y: 448, rot: -90, k: .95 },
-      sal: { x: 250, y: 230 }, pimenta: { x: 324, y: 230 },
+      sal: { x: 250, y: 230 }, pimenta: { x: 324, y: 230 }, palitos: { x: 462, y: 182, k: .78 },      // (o cortador de palitos, ao lado dos temperos)
       tigela: { x: 820, y: 470 }, liquidificador: { x: 1226, y: 490, k: 1.5 }, copo: { x: 1426, y: 410 },
       bandeja: { x: 1296, y: 606, l: 310, a: 208 }, lixeira: { x: 124, y: 772, k: 1.5 },
       gaveta: COZ.LUGAR.gaveta, pipoca: COZ.LUGAR.pipoca,

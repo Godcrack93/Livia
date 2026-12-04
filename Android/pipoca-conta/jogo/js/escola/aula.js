@@ -762,6 +762,8 @@
 
   PC.aula = {
     criar,
+    /** o estilo da plaquinha de missão (a história usa a mesma plaquinha na casa: js/historia.js) */
+    estilo: () => U.estilo('aula', CSS),
     /** registra o roteiro de um dia: { preparar(h), momentos: [async (h, retomado) => ...], lembranca } */
     dia(nome, def) { DIAS[nome] = def; },
     dias: () => Object.keys(DIAS),

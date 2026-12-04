@@ -393,8 +393,12 @@
       return palma(12.4) + d.fora + d.dentro + `<circle r="12.3" fill="${C.pele}"/>` + risquinhos('M9 4.6 l 4 .8 M7 9.2 l 3.4 2');
     }
     if (tipo === 'joia') {
-      const d = dedos([[-90, 29, 9]]);
-      return palma(13.2) + d.fora + d.dentro + `<circle r="13.1" fill="${C.pele}"/>` + risquinhos('M6 -6.4 q 5 .6 7 3.6 M7.6 -.6 q 4.6 1 5.8 4.2 M6.4 5 q 3.4 1.6 4.2 4.6');
+      // o punho de lado (os quatro dedos dobrados na frente) e o polegar curto e gordo para cima (igual ao de js/boneco.js)
+      return `<path d="M-3 -6 V -23" fill="none" stroke="${T}" stroke-width="21" stroke-linecap="round"/>` +
+        `<rect x="-14" y="-12" width="30" height="26" rx="10" fill="${C.pele}" stroke="${T}" stroke-width="5.4"/>` +
+        `<path d="M-3 -4 V -23" fill="none" stroke="${C.pele}" stroke-width="11.5" stroke-linecap="round"/>` +
+        `<path d="M4 -4.5 H 13.5 M4 1.5 H 13.5 M4 7.5 H 12.5" fill="none" stroke="${T}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>` +
+        `<path d="M-8 -4 Q -3 -1 2 -4" fill="none" stroke="${T}" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>`;
     }
     if (tipo === 'punho') {
       return palma(13.2) + risquinhos('M6 -7.4 q 5.2 1 7.2 4.2 M7.6 -1.6 q 4.6 1.2 5.8 4.4 M6.4 4.4 q 3.4 1.8 4 4.8') +
